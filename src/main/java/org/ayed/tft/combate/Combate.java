@@ -1,0 +1,58 @@
+package org.ayed.tft.combate;
+
+import org.ayed.tft.rng.RNG;
+import org.ayed.tft.tablero.Tablero;
+
+/**
+ * Combate entre los campeones desplegados sobre un tablero.
+ * <p>
+ * Al comenzar, los campeones de la mitad superior del tablero forman el bando
+ * enemigo y los de la mitad inferior el bando aliado. Cada campeón conserva su
+ * bando durante todo el combate, aunque se desplace a la otra mitad.
+ * <p>
+ * El combate avanza en ciclos discretos. Un campeón vuelve a actuar recién
+ * cuando pasaron tantos ciclos como indica su cadencia, de modo que ningún
+ * campeón puede quedar postergado indefinidamente.
+ */
+public class Combate {
+    /**
+     * Constructor de Combate.
+     * <p>
+     * Todos los campeones del tablero quedan con la vida completa y sin maná, de
+     * modo que el desgaste de un combate anterior no se arrastra al siguiente.
+     *
+     * @param tablero       Tablero con los campeones ya desplegados.
+     *                      No puede ser nulo.
+     * @param rng           Fuente de aleatoriedad del combate.
+     *                      No puede ser nula.
+     * @param ciclosMaximos Cantidad de ciclos tras los cuales el combate empata.
+     *                      Debe ser mayor a cero.
+     * @throws IllegalArgumentException si el tablero o la fuente de aleatoriedad son
+     *                                  nulos, o los ciclos no son mayores a cero.
+     */
+    public Combate(Tablero tablero, RNG rng, int ciclosMaximos) {
+        // TODO: Completar.
+    }
+
+    /**
+     * Avanza el combate un ciclo.
+     * <p>
+     * Resuelve las acciones de todos los campeones que deban actuar en ese
+     * instante. No tiene efecto si el combate ya terminó.
+     */
+    public void avanzar() {
+        // TODO: Completar.
+    }
+
+    /**
+     * Obtiene el estado en el que se encuentra el combate.
+     *
+     * @return EN_CURSO mientras queden campeones vivos en ambos bandos y no se
+     *         hayan agotado los ciclos; GANAN_ALIADOS o GANAN_ENEMIGOS cuando un
+     *         bando se quedó sin campeones vivos; EMPATE si se agotaron los ciclos.
+     */
+    public Resultado obtenerResultado() {
+        // TODO: Completar.
+        return null;
+    }
+}
