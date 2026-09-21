@@ -24,7 +24,7 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico() {
-        // TODO: Completar.
+        this.datos = (T[]) new Object[CAPACIDAD_INICIAL];
     }
 
     /**
@@ -35,7 +35,15 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico(VectorDinamico<T> otro) {
-        // TODO: Completar.
+        if (otro == null) {
+            throw new IllegalArgumentException();
+        } else {
+            this.datos = (T[]) new Object[otro.datos.length];
+            this.cantidadElementos = otro.cantidadElementos;
+            for (int i=0; i<otro.datos.length;i++) {
+                this.datos[i] = otro.datos[i];
+            }
+        }
     }
 
     /**
@@ -46,7 +54,24 @@ public class VectorDinamico<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        int capacidadVectorAgregado;
+        if (this.cantidadElementos == this.datos.length){
+            if (this.datos.length == 0) {
+                capacidadVectorAgregado = 1;
+            } else {
+                capacidadVectorAgregado = this.datos.length * 2;
+            }
+            T[] vectorAgregado = (T[]) new Object[capacidadVectorAgregado];
+
+            for (int i=0;i<this.datos.length;i++) {
+                vectorAgregado[i] = this.datos[i];
+            }
+
+            this.datos = vectorAgregado; //CAMBIA EL PUNTERO, y el gestor de basura vacía memoria vieja
+            this.cantidadElementos++;
+            this.datos[this.cantidadElementos] = dato;
+
+        }
     }
 
     /**
@@ -67,20 +92,42 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor que el tamaño lógico.
      */
     public void agregar(T dato, int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice > this.cantidadElementos) {
+            throw new IndiceFueraDeRangoException();
+        } else {
+            this.agregar(dato);
+            for (int i=this.cantidadElementos-1;i>indice;i--) {
+                this.datos[i] = this.datos[i-1];
+            }
+            this.datos[indice] = dato;
+        }
     }
 
     /**
      * Elimina el último dato del vector.
      * <p>
      * Reduce la capacidad del vector si es necesario, dependiendo de la estrategia.
-     *
+     * // La estrategía será achicar el vector a la mitad si su capacidad esta al 25%
      * @return el dato eliminado.
      * @throws VectorVacioException si el vector está vacío.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        T eliminado;
+        if (this.cantidadElementos == 0) {
+            throw new VectorVacioException();
+        } else {
+            eliminado = this.datos[cantidadElementos-1];
+            this.datos[cantidadElementos-1] = null;
+            this.cantidadElementos--;
+            if (cantidadElementos <= (this.datos.length / 4)) {
+                T[] vectorChico = (T[]) new Object[this.datos.length / 2];
+                for (int i = 0; i < this.cantidadElementos; i++) {
+                    vectorChico[i] = this.datos[i];
+                }
+                this.datos = vectorChico;
+            }
+        }
+        return eliminado;
     }
 
     /**
@@ -89,7 +136,7 @@ public class VectorDinamico<T> {
      * Ejemplo:
      * <pre>
      * {@code
-     * Vector<Integer> v = ...; // [1, 2, 3]
+     * Vector<Integer> v = ...; // [1, 2 3],
      * v.eliminar(1);           // [1, 3]
      * }
      * </pre>
@@ -101,8 +148,22 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T eliminar(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        T eliminado;
+        if (this.cantidadElementos == 0) {
+            throw new VectorVacioException();
+        } else {
+            if (indice < 0 || indice >= this.cantidadElementos) {
+                throw new IndiceFueraDeRangoException();
+            } else {
+                eliminado = this.datos[indice];
+                for (int i=indice;i<this.cantidadElementos-1;i++) {
+                    this.datos[i] = this.datos[i+1];
+                }
+                this.datos[cantidadElementos-1] = null;
+            }
+        }
+
+        return eliminado;
     }
 
     /**
