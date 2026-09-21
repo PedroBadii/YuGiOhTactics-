@@ -20,9 +20,14 @@ public class VectorEstatico<T> {
      * @param tamanio Tamaño fijo del vector.
      * @throws TamanioInvalidoException si el tamaño es negativo.
      */
+
     @SuppressWarnings("unchecked")
     public VectorEstatico(int tamanio) {
-        // TODO: Completar.
+        if (tamanio<0){
+            throw new TamanioInvalidoException();
+        } else {
+            this.datos = (T[]) new Object[tamanio]; //uso tipo object que es generico para que funcione
+        }
     }
 
     /**
@@ -33,9 +38,17 @@ public class VectorEstatico<T> {
      * @param otro Vector a copiar.
      * @throws IllegalArgumentException si el vector a copiar es nulo.
      */
+
     @SuppressWarnings("unchecked")
     public VectorEstatico(VectorEstatico<T> otro) {
-        // TODO: Completar.
+        if (otro == null) {
+            throw new IllegalArgumentException();
+        } else {
+            this.datos = (T[]) new Object[otro.datos.length];
+            for (int i=0; i<otro.datos.length;i++){
+                this.datos[i] = otro.datos[i];
+            }
+        }
     }
 
     /**
@@ -47,8 +60,11 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (indice<0 || indice>=this.datos.length) {
+            throw new IndiceFueraDeRangoException();
+        } else {
+            return this.datos[indice];
+        }
     }
 
     /**
@@ -60,7 +76,11 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void asignar(int indice, T dato) {
-        // TODO: Completar.
+        if (indice<0 || indice >=this.datos.length) {
+            throw new IndiceFueraDeRangoException();
+        } else {
+            this.datos[indice] = dato;
+        }
     }
 
     /**
@@ -73,7 +93,11 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void limpiar(int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice >= this.datos.length) {
+            throw new IndiceFueraDeRangoException();
+        } else {
+            this.datos[indice] = null;
+        }
     }
 
     /**
@@ -81,8 +105,7 @@ public class VectorEstatico<T> {
      *
      * @return La capacidad total del vector.
      */
-    public int tamanio() {
-        // TODO: Completar.
-        return 0;
+    public int tamanio(){
+        return this.datos.length;
     }
 }
