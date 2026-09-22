@@ -55,23 +55,20 @@ public class VectorDinamico<T> {
      */
     public void agregar(T dato) {
         int capacidadVectorAgregado;
-        if (this.cantidadElementos == this.datos.length){
+        if (this.cantidadElementos == this.datos.length) {
             if (this.datos.length == 0) {
                 capacidadVectorAgregado = 1;
             } else {
                 capacidadVectorAgregado = this.datos.length * 2;
             }
             T[] vectorAgregado = (T[]) new Object[capacidadVectorAgregado];
-
             for (int i=0;i<this.datos.length;i++) {
                 vectorAgregado[i] = this.datos[i];
             }
-
             this.datos = vectorAgregado; //CAMBIA EL PUNTERO, y el gestor de basura vacía memoria vieja
-            this.cantidadElementos++;
-            this.datos[this.cantidadElementos] = dato;
-
         }
+        this.datos[cantidadElementos] = dato;
+        this.cantidadElementos++;
     }
 
     /**
@@ -119,7 +116,7 @@ public class VectorDinamico<T> {
             eliminado = this.datos[cantidadElementos-1];
             this.datos[cantidadElementos-1] = null;
             this.cantidadElementos--;
-            if (cantidadElementos <= (this.datos.length / 4)) {
+            if (cantidadElementos <= (this.datos.length / 2)) {
                 T[] vectorChico = (T[]) new Object[this.datos.length / 2];
                 for (int i = 0; i < this.cantidadElementos; i++) {
                     vectorChico[i] = this.datos[i];
@@ -156,13 +153,13 @@ public class VectorDinamico<T> {
                 throw new IndiceFueraDeRangoException();
             } else {
                 eliminado = this.datos[indice];
-                for (int i=indice;i<this.cantidadElementos-1;i++) {
+                for (int i=indice;i<this.cantidadElementos-1;i++) {  // [1, 2 3]
                     this.datos[i] = this.datos[i+1];
                 }
                 this.datos[cantidadElementos-1] = null;
+                this.cantidadElementos--;
             }
         }
-
         return eliminado;
     }
 
@@ -175,12 +172,15 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (indice < 0 || indice >= this.cantidadElementos) {
+            throw new IndiceFueraDeRangoException();
+        } else {
+            return this.datos[indice];
+        }
     }
 
     /**
-     * Modifica el dato del vector en el índice indicado.
+     * Modifica ;el dato del vector en el índice indicado.
      *
      * @param indice Índice del dato a modificar.
      *               Debe estar entre 0 y tamaño lógico - 1.
@@ -188,7 +188,11 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public void cambiar(int indice, T dato) {
-        // TODO: Completar.
+        if (indice < 0 || indice >= this.cantidadElementos) {
+            throw new IndiceFueraDeRangoException();
+        } else {
+            this.datos[indice] = dato;
+        }
     }
 
     /**
@@ -197,8 +201,7 @@ public class VectorDinamico<T> {
      * @return el tamaño del vector.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadElementos;
     }
 
     /**
@@ -218,7 +221,10 @@ public class VectorDinamico<T> {
      * @return true si el vector está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return false;
+        boolean vacio = false;
+        if (this.cantidadElementos == 0) {
+            vacio = true;
+        }
+        return vacio;
     }
 }
