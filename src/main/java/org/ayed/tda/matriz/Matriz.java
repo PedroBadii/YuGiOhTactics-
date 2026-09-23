@@ -6,6 +6,11 @@ package org.ayed.tda.matriz;
  * @param <T> Tipo de dato a almacenar en la matriz.
  */
 public class Matriz<T> {
+
+    /**Aca declado la variable datos al igual que en vector dinámico, para trabajar con eso
+     * en toda la clase
+      */
+    private T[][] datos;
     /**
      * Constructor para matriz cuadrada inicializada con un valor.
      *
@@ -15,7 +20,16 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int tamanio, T valor) {
-        // TODO: Completar.
+        if (tamanio < 1) {
+            throw new IllegalArgumentException();
+        } else {
+            this.datos = (T[][]) new Object[tamanio][tamanio];
+            for (int i=0;i<tamanio-1;i++) {
+                for (int j=0;j<tamanio;j++) {
+
+                }
+            }
+        }
     }
 
     /**
