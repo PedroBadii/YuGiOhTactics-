@@ -24,9 +24,9 @@ public class Matriz<T> {
             throw new IllegalArgumentException();
         } else {
             this.datos = (T[][]) new Object[tamanio][tamanio];
-            for (int i=0;i<tamanio-1;i++) {
+            for (int i=0;i<tamanio;i++) {
                 for (int j=0;j<tamanio;j++) {
-
+                    this.datos[i][j] = valor;
                 }
             }
         }
@@ -40,7 +40,11 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int tamanio) {
-        // TODO: Completar.
+        if (tamanio < 1) {
+            throw new IllegalArgumentException();
+        } else {
+            this.datos = (T[][]) new Object[tamanio][tamanio];
+        }
     }
 
     /**
@@ -53,7 +57,16 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int filas, int columnas, T valor) {
-        // TODO: Completar.
+        if (filas < 1 || columnas < 1) {
+            throw new IllegalArgumentException();
+        } else {
+            this.datos = (T[][]) new Object[filas][columnas];
+            for (int i=0; i<filas;i++) {
+                for (int j=0; j<columnas;j++){
+                    this.datos[i][j] = valor;
+                }
+            }
+        }
     }
 
     /**
@@ -65,7 +78,11 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int filas, int columnas) {
-        // TODO: Completar.
+        if (filas < 1 || columnas < 1) {
+            throw new IllegalArgumentException();
+        } else {
+            this.datos = (T[][]) new Object[filas][columnas];
+        }
     }
 
     /**
@@ -76,7 +93,16 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(Matriz<T> otra) {
-        // TODO: Completar.
+        if (otra == null) {
+            throw new IllegalArgumentException();
+        } else {
+            this.datos = (T[][]) new Object[otra.filas()][otra.columnas()];
+            for (int i=0; i<otra.filas();i++) {
+                for (int j = 0; j < otra.columnas(); j++) {
+                    this.datos[i][j] = otra.datos[i][j];
+                }
+            }
+        }
     }
 
     /**
@@ -90,8 +116,11 @@ public class Matriz<T> {
      * @throws IndiceNoValidoException Si el índice está fuera de rango.
      */
     public T elemento(int i, int j) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (i<0 || i>=this.filas() || j<0 || j>=this.columnas()) {
+            throw new IndiceNoValidoException();
+            } else {
+            return this.datos[i][j];
+        }
     }
 
     /**
@@ -105,7 +134,11 @@ public class Matriz<T> {
      * @throws IndiceNoValidoException Si el índice está fuera de rango.
      */
     public void asignar(int i, int j, T valor) {
-        // TODO: Completar.
+        if (i<0 || i>=this.filas() || j<0 || j>=this.columnas()) {
+            throw new IndiceNoValidoException();
+        } else {
+            this.datos[i][j] = valor;
+        }
     }
 
     /**
@@ -114,8 +147,7 @@ public class Matriz<T> {
      * @return Cantidad de filas.
      */
     public int filas() {
-        // TODO: Completar.
-        return 0;
+        return this.datos.length;
     }
 
     /**
@@ -124,7 +156,6 @@ public class Matriz<T> {
      * @return Cantidad de columnas.
      */
     public int columnas() {
-        // TODO: Completar.
-        return 0;
+        return this.datos[0].length;
     }
 }
