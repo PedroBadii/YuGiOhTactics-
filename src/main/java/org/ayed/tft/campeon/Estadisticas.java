@@ -20,9 +20,29 @@ public class Estadisticas {
      * @param manaPorAtaque Maná ganado por ataque. No puede ser negativo.
      * @throws IllegalArgumentException si algún valor no cumple su precondición.
      */
+
+    //-----CODIGO AGREGADO-----//
+    //acá tengo que declarar las variables para ponerles los parámetros
+    private final int vida;
+    private final int danio;
+    private final int rango;
+    private final int cadencia;
+    private final int manaMaximo;
+    private final int manaPorAtaque;
+    //-------------------------//
+
     public Estadisticas(int vida, int danio, int rango, int cadencia,
                         int manaMaximo, int manaPorAtaque) {
-        // TODO: Completar.
+        if (vida <= 0 || danio <= 0 || rango <= 0 || cadencia <= 0 || manaMaximo < 0 || manaPorAtaque < 0) {
+            throw new IllegalArgumentException();
+        } else {
+            this.vida = vida;
+            this.danio = danio;
+            this.rango = rango;
+            this.cadencia = cadencia;
+            this.manaMaximo = manaMaximo;
+            this.manaPorAtaque = manaPorAtaque;
+        }
     }
 
     /**
@@ -34,7 +54,19 @@ public class Estadisticas {
      * @throws IllegalArgumentException si la estadística es nula.
      */
     public int obtenerValor(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+        //uso switch para evitar los ifs, pero tengo que usar varios returns
+        if (estadistica == null) {
+            throw new IllegalArgumentException();
+        } else {
+            return switch (estadistica) {
+                case VIDA -> this.vida;
+                case DANIO -> this.danio;
+                case RANGO -> this.rango;
+                case CADENCIA -> this.cadencia;
+                case MANA_MAXIMO -> this.manaMaximo;
+                case MANA_POR_ATAQUE -> this.manaPorAtaque;
+            };
+        }
     }
+
 }

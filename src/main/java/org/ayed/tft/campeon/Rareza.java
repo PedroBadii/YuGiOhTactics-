@@ -8,11 +8,30 @@ package org.ayed.tft.campeon;
  * menos copias hay.
  */
 public enum Rareza {
-    COMUN,
-    POCO_COMUN,
-    RARA,
-    EPICA,
-    LEGENDARIA;
+    /**
+     * anotación personal: enum es una clase especial
+     * Esto es lo que hace el renglón "COMUN":
+     * public static final Rareza COMUN = new Rareza()
+     */
+    //le agrego los datos de coste y cantidad de copias
+    COMUN(1,30),
+    POCO_COMUN(2,25),
+    RARA(3,18),
+    EPICA(4,12),
+    LEGENDARIA(5,9);
+    //todas estas instancias de la clase suceden cuando se compila este archivo
+
+    //-------CÓDIGO AGREGADO------//
+    //declaro donde debe guardar esos numeros
+    private final int costo;
+    private final int cantidadCopias;
+
+    //creo el constructor para que lo anterior funcione
+    Rareza(int costo, int cantidadCopias){
+        this.costo = costo;
+        this.cantidadCopias = cantidadCopias;
+    }
+    //---------------------------//
 
     /**
      * Obtiene el costo en oro de un campeón de esta rareza.
@@ -20,8 +39,7 @@ public enum Rareza {
      * @return el costo en oro.
      */
     public int obtenerCosto() {
-        // TODO: Completar.
-        return 0;
+        return this.costo;
     }
 
     /**
@@ -31,7 +49,6 @@ public enum Rareza {
      * @return la cantidad de copias iniciales.
      */
     public int obtenerCopiasIniciales() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadCopias;
     }
 }
