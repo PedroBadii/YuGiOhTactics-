@@ -1,6 +1,7 @@
 package org.ayed.tft.objeto;
 
 import org.ayed.tft.Estadistica;
+import java.util.Objects;
 
 /**
  * Objeto básico, que bonifica una única estadística.
@@ -8,6 +9,8 @@ import org.ayed.tft.Estadistica;
  * Dos componentes pueden combinarse para formar un objeto más poderoso, que
  * ocupa un único espacio en el campeón que lo lleva.
  */
+
+// es decir que este código debe servir para objetos solos y fusionados
 public class Componente implements Objeto {
     /**
      * Constructor de Componente.
@@ -19,20 +22,38 @@ public class Componente implements Objeto {
      * @param bonificacion Cantidad que suma a esa estadística.
      * @throws IllegalArgumentException si el nombre es nulo o vacío, o la estadística es nula.
      */
+
+    private final String nombre;
+    private final Estadistica estadistica;
+    private final int bonificacion;
+
     public Componente(String nombre, Estadistica estadistica, int bonificacion) {
-        // TODO: Completar.
+        if (nombre == null || nombre.equals("") || estadistica == null) {
+           throw new IllegalArgumentException();
+        } else {
+            this.nombre = nombre;
+            this.estadistica = estadistica;
+            this.bonificacion = bonificacion;
+        }
     }
 
     @Override
     public String obtenerNombre() {
-        // TODO: Completar.
-        return "";
+        return this.nombre;
     }
 
     @Override
+    //se va a usar para componentes y fusionados, y los fusionados van a tener más estadisticas
+    //por eso se pasa la estadística como parámetro
     public int obtenerBonificacion(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+        //capturo el error de que pidan una estadística que no está bonificada
+        int aumento;
+        if (estadistica != this.estadistica) {
+            aumento = 0;
+        } else {
+            aumento = this.bonificacion;
+        }
+        return aumento;
     }
 
     /**
@@ -46,8 +67,21 @@ public class Componente implements Objeto {
      */
     @Override
     public boolean equals(Object otro) {
-        // TODO: Completar.
-        return false;
+        //no puedo hacer el return de una porque el parametro el Object, tengo que transpormarlo primero
+        //reviso que no este en el mismo lugar de memoria
+        boolean esIgual = false;
+
+        if (this == otro) {
+            esIgual = true;
+        } else if (otro instanceof Componente){//pregunto si otro es instancia de Componente
+            Componente otroComponente = (Componente) otro; //acá me creo una copia para sacar los datos
+            if (this.nombre.equals(otroComponente.nombre)
+                    && this.estadistica == otroComponente.estadistica
+                    && this.bonificacion == otroComponente.bonificacion) {
+                esIgual = true;
+            }
+        }
+        return esIgual;
     }
 
     /**
@@ -59,7 +93,6 @@ public class Componente implements Objeto {
      */
     @Override
     public int hashCode() {
-        // TODO: Completar.
-        return 0;
+        return Objects.hash(this.nombre, this.estadistica, this.bonificacion);
     }
 }
