@@ -28,7 +28,7 @@ public class Componente implements Objeto {
     private final int bonificacion;
 
     public Componente(String nombre, Estadistica estadistica, int bonificacion) {
-        if (nombre == null || nombre.equals("") || estadistica == null) {
+        if (nombre == null || nombre.isEmpty() || estadistica == null) {
            throw new IllegalArgumentException();
         } else {
             this.nombre = nombre;
