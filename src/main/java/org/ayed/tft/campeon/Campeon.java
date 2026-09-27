@@ -28,8 +28,37 @@ public class Campeon {
      * @throws IllegalArgumentException si el nombre es nulo o vacío, o la rareza o las
      *                                  estadísticas son nulas.
      */
+
+    private final String nombre;
+    private final Rareza rareza;
+    private final Estadisticas base;
+    private int nivelEstrella;
+    private int vidaActual;
+    private int manaActual;
+
+    /** ----- NOTA PERSONAL -----
+    también creo el lugar para almacenar objetos. Se usa una interfaz "Objeto" para que
+    sirva tanto para componentes como para objetos completos
+     Objeto[] dice dos cosas: que es un vector y que en ese vector solo van instancias
+     de la interfaz objeto
+     */
+    private Objeto[] equipamiento;
+    private int cantidadObjetos;
+
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
-        // TODO: Completar.
+        if (nombre == null || nombre.isEmpty() || rareza == null || base == null) {
+            throw new IllegalArgumentException();
+        } else {
+            this.nombre = nombre;
+            this.rareza = rareza;
+            this.base = base;
+            this.nivelEstrella = 1;
+            this.vidaActual = base.obtenerValor(Estadistica.VIDA);
+            //tengo que decirle de donde sacar VIDA, por eso Estadictica.VIDA. Por ser enum
+            this.manaActual = 0;
+            this.equipamiento = new Objeto[3];
+            this.cantidadObjetos = 0;
+        }
     }
 
     /**
@@ -43,7 +72,18 @@ public class Campeon {
      * @throws IllegalArgumentException si el campeón es nulo.
      */
     public Campeon(Campeon campeon) {
-        // TODO: Completar.
+        if (campeon == null) {
+            throw new IllegalArgumentException();
+        } else {
+            this.nombre = campeon.nombre;
+            this.rareza = campeon.rareza;
+            this.base = campeon.base;
+            this.nivelEstrella = campeon.nivelEstrella;
+            this.vidaActual = campeon.base.obtenerValor(Estadistica.VIDA);
+            this.manaActual = 0;
+            this.equipamiento = new Objeto[3];
+            this.cantidadObjetos = 0;
+        }
     }
 
     /**
@@ -52,8 +92,7 @@ public class Campeon {
      * @return el nombre del campeón.
      */
     public String obtenerNombre() {
-        // TODO: Completar.
-        return "";
+        return this.nombre;
     }
 
     /**
@@ -62,8 +101,7 @@ public class Campeon {
      * @return la rareza del campeón.
      */
     public Rareza obtenerRareza() {
-        // TODO: Completar.
-        return null;
+        return this.rareza;
     }
 
     /**
@@ -73,8 +111,7 @@ public class Campeon {
      *         puede alcanzar.
      */
     public int obtenerEstrellas() {
-        // TODO: Completar.
-        return 0;
+        return this.nivelEstrella;
     }
 
     /**
@@ -85,7 +122,13 @@ public class Campeon {
      * @throws IllegalStateException si el campeón ya alcanzó el máximo de estrellas.
      */
     public void subirEstrella() {
-        // TODO: Completar.
+        if (this.nivelEstrella == 3) {
+            throw new IllegalStateException();
+        } else {
+            this.nivelEstrella++;
+            this.vidaActual = this.base.obtenerValor(Estadistica.VIDA);
+            this.manaActual = 0;
+        }
     }
 
     /**
@@ -100,8 +143,11 @@ public class Campeon {
      * @throws IllegalArgumentException si la estadística es nula.
      */
     public int obtenerEstadistica(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+        if (estadistica == null) {
+            throw new IllegalArgumentException();
+        } else {
+            return this.base.obtenerValor(estadistica);
+        }
     }
 
     /**
@@ -113,7 +159,15 @@ public class Campeon {
      * @throws ObjetosLlenosException   si el campeón ya lleva la cantidad máxima de objetos.
      */
     public void equipar(Objeto objeto) {
-        // TODO: Completar.
+        if (objeto == null) {
+            throw new IllegalArgumentException();
+        } else if (this.cantidadObjetos == 3){
+            throw new ObjetosLlenosException();
+        } else {
+            //uso cantidadObjetos como indice para colocar uno nuevo
+            this.equipamiento[this.cantidadObjetos] = objeto;
+            this.cantidadObjetos++;
+        }
     }
 
     /**
@@ -124,9 +178,21 @@ public class Campeon {
      * @return el objeto que ocupaba esa posición.
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
+
     public Objeto desequipar(int indice) {
-        // TODO: Completar.
-        return null;
+        Objeto objetoRemovido;
+        if (indice < 0 || indice > this.obtenerCantidadObjetos()-1) {
+            throw new PosicionInvalidaException();
+        } else {
+            objetoRemovido = this.equipamiento[indice];
+            for (int i = indice; i < this.cantidadObjetos-1; i++) {
+                this.equipamiento[i] = this.equipamiento[i+1];
+            }
+            this.cantidadObjetos--;
+            //corto la referencia al último objeto, porque el garbaje collector al no se va a dar cuenta
+            this.equipamiento[this.cantidadObjetos] = null;
+        }
+        return objetoRemovido;
     }
 
     /**
@@ -135,8 +201,7 @@ public class Campeon {
      * @return la cantidad de objetos equipados.
      */
     public int obtenerCantidadObjetos() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadObjetos;
     }
 
     /**
@@ -148,8 +213,11 @@ public class Campeon {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Objeto obtenerObjeto(int indice) {
-        // TODO: Completar.
-        return null;
+        if (indice < 0 || indice > this.obtenerCantidadObjetos()-1) {
+            throw new PosicionInvalidaException();
+        } else {
+            return this.equipamiento[indice];
+        }
     }
 
     /**
@@ -159,7 +227,8 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-        // TODO: Completar.
+        this.vidaActual = this.base.obtenerValor(Estadistica.VIDA); //paramétro enum
+        this.manaActual = 0;
     }
 
     /**
@@ -168,8 +237,7 @@ public class Campeon {
      * @return la vida actual, nunca menor a cero.
      */
     public int obtenerVidaActual() {
-        // TODO: Completar.
-        return 0;
+        return this.vidaActual;
     }
 
     /**
@@ -182,7 +250,11 @@ public class Campeon {
      * @throws IllegalArgumentException si el daño es negativo.
      */
     public void recibirDanio(int danio) {
-        // TODO: Completar.
+        if (danio < 0) {
+            throw new IllegalArgumentException();
+        } else {
+            this.vidaActual -= danio;
+        }
     }
 
     /**
@@ -191,8 +263,11 @@ public class Campeon {
      * @return true si le queda vida, false si fue derrotado.
      */
     public boolean estaVivo() {
-        // TODO: Completar.
-        return false;
+        boolean vivo = true;
+        if (vidaActual > 0) {
+            vivo = false;
+        }
+        return vivo;
     }
 
     /**
@@ -201,8 +276,7 @@ public class Campeon {
      * @return el maná actual.
      */
     public int obtenerMana() {
-        // TODO: Completar.
-        return 0;
+        return this.manaActual;
     }
 
     /**
@@ -219,7 +293,13 @@ public class Campeon {
      * @throws IllegalStateException    si el campeón atacante fue derrotado.
      */
     public void atacar(Campeon objetivo, RNG rng) {
-        // TODO: Completar.
+        if (objetivo == null || rng == null) {
+            throw new IllegalArgumentException();
+        } else if (this.vidaActual == 0) {
+            throw new IllegalStateException();
+        } else {
+            objetivo.vidaActual -=
+        }
     }
 
     /**
