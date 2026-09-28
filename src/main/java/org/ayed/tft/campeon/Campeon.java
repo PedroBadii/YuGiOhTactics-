@@ -1,9 +1,11 @@
 package org.ayed.tft.campeon;
 
+import org.ayed.tda.vector.VectorEstatico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.objeto.Objeto;
+import org.ayed.tda.vector.VectorDinamico;
 
 import java.util.EmptyStackException;
 import java.util.Objects;
@@ -45,7 +47,7 @@ public class Campeon {
      Objeto[] dice dos cosas: que es un vector y que en ese vector solo van instancias
      de la interfaz objeto
      */
-    private Objeto[] equipamiento;
+    private VectorEstatico<Objeto> equipamiento;
     private int cantidadObjetos;
 
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
@@ -59,7 +61,7 @@ public class Campeon {
             this.vidaActual = base.obtenerValor(Estadistica.VIDA);
             //tengo que decirle de donde sacar VIDA, por eso Estadictica.VIDA. Por ser enum
             this.manaActual = 0;
-            this.equipamiento = new Objeto[3];
+            this.equipamiento = new VectorEstatico<Objeto>(3);
             this.cantidadObjetos = 0;
         }
     }
@@ -84,7 +86,7 @@ public class Campeon {
             this.nivelEstrella = campeon.nivelEstrella;
             this.vidaActual = campeon.base.obtenerValor(Estadistica.VIDA);
             this.manaActual = 0;
-            this.equipamiento = new Objeto[3];
+            this.equipamiento = new VectorEstatico<Objeto>(3);
             this.cantidadObjetos = 0;
         }
     }
@@ -157,7 +159,7 @@ public class Campeon {
         } else {
             int bonificacionObjetos = 0;
             for (int i = 0; i < this.obtenerCantidadObjetos(); i++ ) {
-                bonificacionObjetos += this.equipamiento[i].obtenerBonificacion(estadistica);
+                bonificacionObjetos += this.equipamiento.obtener(i).obtenerBonificacion(estadistica);
             }
             int multiplicadorEstrella = 1; //lo estoy igualando a 1 porque el compilador se queja
 
@@ -186,7 +188,7 @@ public class Campeon {
             throw new ObjetosLlenosException();
         } else {
             //uso cantidadObjetos como indice para colocar uno nuevo
-            this.equipamiento[this.cantidadObjetos] = objeto;
+            this.equipamiento.asignar(this.cantidadObjetos, objeto);
             this.cantidadObjetos++;
         }
     }
@@ -205,13 +207,13 @@ public class Campeon {
         if (indice < 0 || indice > this.obtenerCantidadObjetos()-1) {
             throw new PosicionInvalidaException();
         } else {
-            objetoRemovido = this.equipamiento[indice];
+            objetoRemovido = this.equipamiento.obtener(indice);
             for (int i = indice; i < this.cantidadObjetos-1; i++) {
-                this.equipamiento[i] = this.equipamiento[i+1];
+                this.equipamiento.asignar(i, this.equipamiento.obtener(i+1));
             }
             this.cantidadObjetos--;
             //corto la referencia al último objeto, porque el garbaje collector al no se va a dar cuenta
-            this.equipamiento[this.cantidadObjetos] = null;
+            this.equipamiento.asignar(indice, null);
         }
         return objetoRemovido;
     }
@@ -237,7 +239,7 @@ public class Campeon {
         if (indice < 0 || indice > this.obtenerCantidadObjetos()-1) {
             throw new PosicionInvalidaException();
         } else {
-            return this.equipamiento[indice];
+            return this.equipamiento.obtener(indice);
         }
     }
 
