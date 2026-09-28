@@ -67,14 +67,14 @@ public class Componente implements Objeto {
      */
     @Override
     public boolean equals(Object otro) {
-        //no puedo hacer el return de una porque el parametro el Object, tengo que transpormarlo primero
+        //no puedo hacer el return de una porque el parametro el Object(por ser overdrive), tengo que transpormarlo primero
         //reviso que no este en el mismo lugar de memoria
         boolean esIgual = false;
 
         if (this == otro) {
             esIgual = true;
         } else if (otro instanceof Componente){//pregunto si otro es instancia de Componente
-            Componente otroComponente = (Componente) otro; //acá me creo una copia para sacar los datos
+            Componente otroComponente = (Componente) otro; //acá me creo una copia para sacar los datos, cambio el tipo
             if (this.nombre.equals(otroComponente.nombre)
                     && this.estadistica == otroComponente.estadistica
                     && this.bonificacion == otroComponente.bonificacion) {

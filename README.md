@@ -75,7 +75,7 @@ Estas son las suites de cada entrega:
 | 2 | `ListaTest`, `PilaTest`, `ColaTest`, `ColaPrioridadTest`, `DiccionarioOrdenadoTest`, `ConjuntoOrdenadoTest`, `CampeonCombateTest`, `CombinadorTest`, `CombateTest` |
 | 3 | `DiccionarioTest`, `ConjuntoTest` |
 
-## Aclaraciones para el corrector
+MVN ## Aclaraciones para el corrector
 
 Si necesitás aclarar o justificar alguna decisión de implementación,
 lo podés hacer escribiendo en esta sección del README.

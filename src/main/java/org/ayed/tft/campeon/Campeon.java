@@ -5,6 +5,9 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.objeto.Objeto;
 
+import java.util.EmptyStackException;
+import java.util.Objects;
+
 /**
  * Campeón del juego.
  * <p>
@@ -126,7 +129,8 @@ public class Campeon {
             throw new IllegalStateException();
         } else {
             this.nivelEstrella++;
-            this.vidaActual = this.base.obtenerValor(Estadistica.VIDA);
+            this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);// de este forma obtenerEstadistica() cura
+            //hasta el nuevo valor de la estadistica, luego de subir de estrella
             this.manaActual = 0;
         }
     }
@@ -141,12 +145,29 @@ public class Campeon {
      *                    No puede ser nula.
      * @return el valor efectivo de esa estadística.
      * @throws IllegalArgumentException si la estadística es nula.
+     * ----- ANOTACIÓN PERSONAL -----
+     * Al parecer acá hay que hacer que las estadística crezca x2 si es 2estrellas y x4 si es 3 estrellas
+     * Solo y solo sí la estadística es VIDA o DANIO
+     * NO tienne que crecer nada si no es una de esas dos
+     * -------------------------------
      */
     public int obtenerEstadistica(Estadistica estadistica) {
         if (estadistica == null) {
             throw new IllegalArgumentException();
         } else {
-            return this.base.obtenerValor(estadistica);
+            int bonificacionObjetos = 0;
+            for (int i = 0; i < this.obtenerCantidadObjetos(); i++ ) {
+                bonificacionObjetos += this.equipamiento[i].obtenerBonificacion(estadistica);
+            }
+            int multiplicadorEstrella = 1; //lo estoy igualando a 1 porque el compilador se queja
+
+            if (estadistica == Estadistica.VIDA || estadistica == Estadistica.DANIO) {
+                switch (this.nivelEstrella){
+                    case 2 -> multiplicadorEstrella = 2;
+                    case 3 -> multiplicadorEstrella = 4;
+                }
+            }
+            return (this.base.obtenerValor(estadistica)*multiplicadorEstrella + bonificacionObjetos);
         }
     }
 
@@ -253,7 +274,11 @@ public class Campeon {
         if (danio < 0) {
             throw new IllegalArgumentException();
         } else {
-            this.vidaActual -= danio;
+            if ((this.vidaActual - danio) <= 0) {
+                this.vidaActual = 0;
+            } else {
+                this.vidaActual -= danio;
+            }
         }
     }
 
@@ -293,12 +318,18 @@ public class Campeon {
      * @throws IllegalStateException    si el campeón atacante fue derrotado.
      */
     public void atacar(Campeon objetivo, RNG rng) {
-        if (objetivo == null || rng == null) {
+        if (objetivo == null || rng == null || !objetivo.estaVivo()) { //"el objetivo no puede ser nulo y debe estar vivo"
             throw new IllegalArgumentException();
         } else if (this.vidaActual == 0) {
             throw new IllegalStateException();
         } else {
-            objetivo.vidaActual -=
+            int danioBase = this.obtenerEstadistica(Estadistica.DANIO);
+            //aca calculo el rng para probar queda hardcodeado para pruebas fecha 27-9
+            int danioRng = rng.entero(-2, 2);
+            int danioTotal = danioBase + danioRng;
+            objetivo.recibirDanio(danioTotal);
+
+            this.manaActual += this.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE);
         }
     }
 
@@ -313,8 +344,17 @@ public class Campeon {
      */
     @Override
     public boolean equals(Object otro) {
-        // TODO: Completar.
-        return false;
+        boolean iguales = false;
+        if (this == otro ) {
+            iguales = true;
+        } else if (otro instanceof Campeon) {
+            Campeon otroCampeon = (Campeon) otro;
+            if (this.nombre == otroCampeon.obtenerNombre() &&
+                this.nivelEstrella == otroCampeon.obtenerEstrellas()) {
+                iguales = true;
+            }
+        }
+        return iguales;
     }
 
     /**
@@ -326,7 +366,6 @@ public class Campeon {
      */
     @Override
     public int hashCode() {
-        // TODO: Completar.
-        return 0;
+        return Objects.hash(this.nombre, this.nivelEstrella);
     }
 }
