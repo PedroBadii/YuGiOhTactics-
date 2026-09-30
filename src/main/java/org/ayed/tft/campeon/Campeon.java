@@ -41,12 +41,12 @@ public class Campeon {
     private int vidaActual;
     private int manaActual;
 
-    /** ----- NOTA PERSONAL -----
-    también creo el lugar para almacenar objetos. Se usa una interfaz "Objeto" para que
-    sirva tanto para componentes como para objetos completos
-     Objeto[] dice dos cosas: que es un vector y que en ese vector solo van instancias
-     de la interfaz objeto
-     */
+    // ----- NOTA PERSONAL -----
+    // también creo el lugar para almacenar objetos. Se usa una interfaz "Objeto" para que
+    //sirva tanto para componentes como para objetos completos
+    // Objeto[] dice dos cosas: que es un vector y que en ese vector solo van instancias
+    // de la interfaz objeto
+     //
     private VectorEstatico<Objeto> equipamiento;
     private int cantidadObjetos;
 
