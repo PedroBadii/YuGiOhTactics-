@@ -1,6 +1,9 @@
 package org.ayed.tft.tienda;
 
+import org.ayed.tda.vector.VectorDinamico;
+import org.ayed.tda.vector.VectorEstatico;
 import org.ayed.tft.PosicionInvalidaException;
+import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 
@@ -14,7 +17,17 @@ import org.ayed.tft.campeon.Campeon;
  * <p>
  * Un mismo campeón puede aparecer en más de una oferta del mismo refresco.
  */
+
+
+
 public class Tienda {
+
+    private VectorDinamico<Campeon> pool;
+    private RNG rng;
+    private VectorEstatico<Campeon> ofertas;
+    final int TAMANIO_OFERTA = 5;
+    private Catalogo catalogo;
+
     /**
      * Constructor de Tienda.
      * <p>
@@ -27,8 +40,108 @@ public class Tienda {
      *                 No puede ser nula.
      * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
      */
+
     public Tienda(Catalogo catalogo, RNG rng) {
-        // TODO: Completar.
+
+        if (catalogo == null || rng == null) {
+            throw new IllegalArgumentException();
+        }
+
+        this.pool = new VectorDinamico<>();
+        this.rng = rng;
+        this.ofertas = new VectorEstatico<Campeon>(TAMANIO_OFERTA);
+        this.catalogo = catalogo;
+
+        //esto es para crear una lista de rarezas y poder iterarla
+        Rareza[] listaRarezas = Rareza.values(); //se hace así por Rareza ser un enum
+
+        //itero cada rareza
+        for (int i=0; i < listaRarezas.length; i++) {
+            Rareza rarezaActual = listaRarezas[i];
+            int cantCampeones = catalogo.obtenerCantidad(rarezaActual);
+
+            //itero cada campeón dentro de cada rareza
+            for (int j=0; j < cantCampeones; j++) {
+                Campeon campeonAInsertar = catalogo.obtener(rarezaActual, j);
+
+                //agrego el campeon la cantidad de veces que diga la rareza
+                for (int k=0; k < rarezaActual.obtenerCopiasIniciales(); k++) {
+                    //uso el metodo de copia para usar un nuevo espacio de memoria
+                    pool.agregar(new Campeon(campeonAInsertar));
+                }
+            }
+        }
+
+        this.refrescar();
+    }
+
+
+    /**
+     * Sortea una rareza entre las que todavía tienen copias disponibles en la tienda
+     *
+     * @return
+     */
+    //el uso es para el mét odo refrescar
+
+    public Rareza sortearRareza() {
+
+        Rareza rarezaGanadora = null;
+
+        VectorDinamico<Rareza> rarezasValidas = new VectorDinamico<>();
+        for (int i = 0; i < Rareza.values().length; i++) {
+            Rareza rarezaActual = Rareza.values()[i];
+
+            boolean rarezaTieneStock = false;
+            int j = 0;
+            while (j < pool.tamanio() && !rarezaTieneStock) {
+                if (rarezaActual == pool.obtener(j).obtenerRareza()) {
+                    rarezasValidas.agregar(pool.obtener(j).obtenerRareza());
+                    rarezaTieneStock = true;
+                }
+                j++;
+            }
+        }
+        if (rarezasValidas.tamanio() > 0) {
+            int indiceGanador = rng.entero(0, rarezasValidas.tamanio());
+            rarezaGanadora = rarezasValidas.obtener(indiceGanador);
+        }
+        return rarezaGanadora;
+    }
+
+    /**
+     * Sortea un campeon de entre los campeones del pool de una cierta rareza que aún tienen copias
+     */
+
+    public Campeon sortearCampeon(Rareza rareza) {
+        Campeon campeonGanador = null;
+
+        if (rareza != null) {
+            VectorDinamico<Campeon> campeonesValidos = new VectorDinamico<>();
+
+            for (int i = 0; i < pool.tamanio(); i++) {
+                Campeon campeonActual = pool.obtener(i);
+
+                if (campeonActual.obtenerRareza() == rareza) {
+                    boolean yaEstaGuardado = false;
+
+                    int j = 0;
+                    while (j < campeonesValidos.tamanio() && !yaEstaGuardado) {
+                        if (campeonesValidos.obtener(j).obtenerNombre().equals(campeonActual.obtenerNombre())) {
+                            yaEstaGuardado = true;
+                        }
+                        j++;
+                    }
+                    if (!yaEstaGuardado) {
+                        campeonesValidos.agregar(campeonActual);
+                    }
+                }
+            }
+            if (campeonesValidos.tamanio() > 0) {
+                int indiceGanador = rng.entero(0, campeonesValidos.tamanio());
+                campeonGanador = campeonesValidos.obtener(indiceGanador);
+            }
+        }
+        return campeonGanador;
     }
 
     /**
@@ -39,8 +152,13 @@ public class Tienda {
      * tienen copias. Una oferta queda vacía solamente si ningún campeón del
      * catálogo tiene copias disponibles.
      */
+
     public void refrescar() {
-        // TODO: Completar.
+        for (int i = 0; i < TAMANIO_OFERTA; i++) {
+            Rareza rarezaSorteada = sortearRareza();
+            Campeon campeonSorteado = sortearCampeon(rarezaSorteada);
+            ofertas.asignar(i, campeonSorteado);
+        }
     }
 
     /**
@@ -49,8 +167,7 @@ public class Tienda {
      * @return la cantidad de ofertas.
      */
     public int obtenerCantidadOfertas() {
-        // TODO: Completar.
-        return 0;
+        return TAMANIO_OFERTA;
     }
 
     /**
@@ -62,8 +179,11 @@ public class Tienda {
      * @throws PosicionInvalidaException si la oferta está fuera de rango.
      */
     public Campeon obtenerOferta(int indice) {
-        // TODO: Completar.
-        return null;
+        if (indice < 0 || indice > obtenerCantidadOfertas()-1) {
+            throw new PosicionInvalidaException();
+        }
+
+        return ofertas.obtener(indice);
     }
 
     /**
@@ -79,8 +199,31 @@ public class Tienda {
      * @throws OfertaVaciaException      si la oferta está vacía.
      */
     public Campeon comprar(int indice) {
-        // TODO: Completar.
-        return null;
+
+        if (indice < 0 || indice > obtenerCantidadOfertas()-1) {
+            throw new PosicionInvalidaException();
+        }
+        if (ofertas.obtener(indice) == null) {
+            throw new OfertaVaciaException();
+        }
+        Campeon campeonParaComparar = ofertas.obtener(indice);
+        Campeon campeonComprado = null;
+
+        int i =0;
+        boolean encontrado = false;
+        while (i < pool.tamanio() && !encontrado) {
+            //comparo con el campeon creado para eso, para pasar los tests
+            if (campeonParaComparar.obtenerNombre().equals(pool.obtener(i).obtenerNombre())) {
+                campeonComprado = pool.obtener(i);
+                pool.eliminar(i);
+                encontrado = true;
+            }
+            i++;
+        }
+
+        ofertas.limpiar(indice);
+
+        return campeonComprado;
     }
 
     /**
@@ -95,7 +238,25 @@ public class Tienda {
      * @throws CampeonNoEncontradoException si el campeón no pertenece al catálogo.
      */
     public void devolver(Campeon campeon) {
-        // TODO: Completar.
+        if (campeon == null) {
+            throw new IllegalArgumentException();
+        }
+
+        Campeon campeonParaCopiar = catalogo.obtener(campeon.obtenerNombre());
+        //si no está el campeón, catalogo va a tirar el error
+
+        int multiplicadorEstrella = 1;
+        if (campeon.obtenerEstrellas() == 3) {
+            multiplicadorEstrella = 9;
+        } else if (campeon.obtenerEstrellas() == 2) {
+            multiplicadorEstrella = 3;
+        }
+
+        for (int j=0; j < multiplicadorEstrella; j++) {
+            pool.agregar(new Campeon(campeonParaCopiar));
+        }
+
+
     }
 
     /**
@@ -108,7 +269,18 @@ public class Tienda {
      * @throws CampeonNoEncontradoException si no hay un campeón con ese nombre en el catálogo.
      */
     public int obtenerCopiasDisponibles(String nombre) {
-        // TODO: Completar.
-        return 0;
+        if (nombre == null) {
+            throw new IllegalArgumentException();
+        }
+        catalogo.obtener(nombre); //si no está en el catálogo, este méto do se encarga de tirar
+        //la excepcion
+
+        int copiasRestantes = 0;
+        for (int i=0; i < pool.tamanio(); i++) {
+            if (nombre.equals(pool.obtener(i).obtenerNombre())) {
+                copiasRestantes++;
+            }
+        }
+        return copiasRestantes;
     }
 }

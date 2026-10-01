@@ -23,7 +23,7 @@ public class Catalogo {
 
     private VectorDinamico<Campeon> catalogo;
     public Catalogo() {
-       catalogo = new VectorDinamico<>();
+        catalogo = new VectorDinamico<>();
     }
 
     /**
