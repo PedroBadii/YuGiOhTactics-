@@ -35,7 +35,7 @@ public class Tablero {
     }
 
     //creo un métod-o privado para chequear si una posición está dentro del tablero
-    private boolean esPosicionValida(int fila, int columna) {
+    public boolean esPosicionValida(int fila, int columna) {
         boolean esValida = true;
         if (fila < 0 || columna < 0 || fila >= this.filas || columna >= this.columnas) {
             esValida = false;

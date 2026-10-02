@@ -75,6 +75,10 @@ public class Tienda {
         this.refrescar();
     }
 
+    public Catalogo obtenerCatalogo() {
+        return catalogo;
+    }
+
 
     /**
      * Sortea una rareza entre las que todavía tienen copias disponibles en la tienda
@@ -227,6 +231,23 @@ public class Tienda {
     }
 
     /**
+     * Método administrativo para ajustar el stock al cargar una partida.
+     */
+    public void setearReserva(String nombre, int cantidadDeseada) {
+        int actuales = obtenerCopiasDisponibles(nombre);
+        int aEliminar = actuales - cantidadDeseada;
+
+        for (int j = 0; j < aEliminar; j++) {
+            for (int i = 0; i < pool.tamanio(); i++) {
+                if (pool.obtener(i).obtenerNombre().equals(nombre)) {
+                    pool.eliminar(i);
+                    break; // Corta el ciclo interno al borrar uno, y sigue con el próximo a eliminar
+                }
+            }
+        }
+    }
+
+    /**
      * Devuelve a la reserva las copias que representa un campeón.
      * <p>
      * Un campeón de una estrella devuelve una copia, uno de dos estrellas devuelve
@@ -255,8 +276,6 @@ public class Tienda {
         for (int j=0; j < multiplicadorEstrella; j++) {
             pool.agregar(new Campeon(campeonParaCopiar));
         }
-
-
     }
 
     /**

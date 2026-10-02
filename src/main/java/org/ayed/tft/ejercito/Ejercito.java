@@ -1,6 +1,9 @@
 package org.ayed.tft.ejercito;
 
+import org.ayed.tda.vector.VectorDinamico;
+import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
+import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
@@ -11,6 +14,17 @@ import org.ayed.tft.tienda.CampeonNoEncontradoException;
 import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.OfertaVaciaException;
 import org.ayed.tft.tienda.Tienda;
+
+//estos son para el guardado
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.io.IOException;
+
+//esto es para recuperar el guardado
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 /**
  * Ejército del jugador.
@@ -23,7 +37,20 @@ import org.ayed.tft.tienda.Tienda;
  * El jugador solamente puede desplegar en su mitad del tablero, y a lo sumo
  * tantos campeones como indique su nivel.
  */
+
+//lo voy a hacer vector dinámico
 public class Ejercito {
+
+    private int nivel;
+    private Tienda tienda;
+    private Banco banco;
+    private Tablero tablero; //esto se va a usar para guardar los campeones desplegados
+    private VectorDinamico<Objeto> inventario;
+    private int oro;
+
+    private final int ORO_PARA_REFRESCAR = 2;
+    private final int MAXIMA_FILA_JUGADOR = 4;
+
     /**
      * Constructor de Ejercito.
      * <p>
@@ -38,7 +65,18 @@ public class Ejercito {
      * @throws IllegalArgumentException si algún parámetro es nulo.
      */
     public Ejercito(Tienda tienda, Banco banco, Tablero tablero) {
-        // TODO: Completar.
+
+        if (tienda == null || banco == null || tablero == null) {
+            throw new IllegalArgumentException();
+        }
+
+        nivel = 1;
+        this.tienda = tienda;
+        this.banco = banco;
+        this.tablero = tablero;
+        inventario = new VectorDinamico<>();
+        oro = 0;
+
     }
 
     /**
@@ -47,8 +85,7 @@ public class Ejercito {
      * @return la cantidad de oro disponible.
      */
     public int obtenerOro() {
-        // TODO: Completar.
-        return 0;
+        return oro;
     }
 
     /**
@@ -59,7 +96,10 @@ public class Ejercito {
      * @throws IllegalArgumentException si la cantidad es negativa.
      */
     public void agregarOro(int cantidad) {
-        // TODO: Completar.
+        if (cantidad < 0) {
+            throw new IllegalArgumentException();
+        }
+        oro += cantidad;
     }
 
     /**
@@ -68,15 +108,93 @@ public class Ejercito {
      * @return el nivel actual, que es también el máximo de campeones desplegables.
      */
     public int obtenerNivel() {
-        // TODO: Completar.
-        return 0;
+        return nivel;
     }
 
     /**
      * Sube al jugador un nivel, permitiéndole desplegar un campeón más.
      */
     public void subirNivel() {
-        // TODO: Completar.
+        nivel++;
+    }
+
+    //metodo agregado por mi
+    private int obtenerCantidadCopias(Campeon campeon) {
+        int contadorCopias = 0;
+
+        //itero el banco y voy sumando copias
+
+        for (int i=0; i < banco.obtenerCapacidad(); i++) {
+            //tengo que comparar por nombre y por estrella, si uso el campeon completo estoy comparando
+            //el espacio de memoria y fallan las pruebas
+            if (banco.obtener(i) != null && banco.obtener(i).obtenerNombre().equals(campeon.obtenerNombre()) &&
+                    banco.obtener(i).obtenerEstrellas() == campeon.obtenerEstrellas()) {
+                contadorCopias++;
+            }
+        }
+
+        //itero el ejercito y voy sumando copias
+        for (int fila = 0; fila < tablero.obtenerFilas(); fila++) {
+            for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
+                Campeon enTablero = tablero.obtener(fila, columna);
+
+                if (enTablero != null &&
+                        enTablero.obtenerNombre().equals(campeon.obtenerNombre()) &&
+                        enTablero.obtenerEstrellas() == campeon.obtenerEstrellas()) {
+                    contadorCopias++;
+                }
+            }
+        }
+
+        return contadorCopias;
+    }
+
+    //metodo agregado por mi
+    //le saca los objetos al campeon y los agrega al inventario
+    public void retirarObjetos(Campeon campeon) {
+        while (campeon.obtenerCantidadObjetos() > 0) {
+            inventario.agregar(campeon.desequipar(0));
+        }
+    }
+
+    //metodo agregado por mi
+    private void combinarCampeones(Campeon campeon) {
+        int estrellasCampeon = campeon.obtenerEstrellas();
+        campeon.subirEstrella();
+
+        int eliminados = 0;
+
+        //itero el banco
+        int k = 0;
+        while (eliminados < 2 && k < banco.obtenerCapacidad()) {
+            Campeon enBanco = banco.obtener(k);
+
+            if (enBanco != null &&
+                    enBanco.obtenerNombre().equals(campeon.obtenerNombre()) &&
+                    enBanco.obtenerEstrellas() == estrellasCampeon) {
+
+                retirarObjetos(enBanco);
+                banco.quitar(k);
+                eliminados++;
+            }
+            k++;
+        }
+
+        //itero el tablero
+        for (int fila = 0; fila < tablero.obtenerFilas() && eliminados < 2; fila++) {
+            for (int columna = 0; columna < tablero.obtenerColumnas() && eliminados < 2; columna++) {
+                Campeon enTablero = tablero.obtener(fila, columna);
+
+                if (enTablero != null &&
+                        enTablero.obtenerNombre().equals(campeon.obtenerNombre()) &&
+                        enTablero.obtenerEstrellas() == estrellasCampeon) {
+
+                    retirarObjetos(enTablero);
+                    tablero.quitar(fila, columna);
+                    eliminados++;
+                }
+            }
+        }
     }
 
     /**
@@ -100,7 +218,33 @@ public class Ejercito {
      * @throws BancoLlenoException       si no hay lugar en el banco.
      */
     public void comprar(int oferta) {
-        // TODO: Completar.
+
+        Campeon campeonComprado = null;
+
+        if (oferta < 0 || oferta > tienda.obtenerCantidadOfertas()-1) {
+            throw new PosicionInvalidaException();
+        }
+        if (tienda.obtenerOferta(oferta) == null) {
+            throw new OfertaVaciaException();
+        }
+        if (oro < tienda.obtenerOferta(oferta).obtenerRareza().obtenerCosto()) { //oro<=costo según rareza
+            throw new OroInsuficienteException();
+        }
+        if (banco.obtenerCantidad() == banco.obtenerCapacidad()) {
+            throw new BancoLlenoException();
+        }
+
+        oro -= tienda.obtenerOferta(oferta).obtenerRareza().obtenerCosto();
+        campeonComprado = tienda.comprar(oferta);
+        banco.colocar(campeonComprado);
+        int cantidadCopias = obtenerCantidadCopias(campeonComprado);
+
+        //cantidadCopias ya tiene incorporado que sean del mismo nivel
+        while (cantidadCopias >= 3 && campeonComprado.obtenerEstrellas() < 3) {
+            combinarCampeones(campeonComprado);
+            //vuelvo a preguntar cuantas copias quedan luego de combinar
+            cantidadCopias = obtenerCantidadCopias(campeonComprado);
+        }
     }
 
     /**
@@ -115,7 +259,16 @@ public class Ejercito {
      * @throws PosicionInvalidaException si el índice está fuera de rango o la posición está libre.
      */
     public void venderDelBanco(int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice > banco.obtenerCapacidad()-1 || banco.obtener(indice) == null) {
+            throw new PosicionInvalidaException();
+        }
+        Campeon campeonVenta = banco.obtener(indice);
+
+        oro += (campeonVenta.obtenerRareza().obtenerCosto()*campeonVenta.obtenerEstrellas());
+        retirarObjetos(campeonVenta);
+        tienda.devolver(campeonVenta);
+        banco.quitar(indice);
+
     }
 
     /**
@@ -131,7 +284,18 @@ public class Ejercito {
      * @throws ZonaNoPermitidaException  si la celda no pertenece a la mitad del jugador.
      */
     public void venderDelTablero(int fila, int columna) {
-        // TODO: Completar.
+        if (!tablero.esPosicionValida(fila, columna) || tablero.obtener(fila, columna) == null) {
+            throw new PosicionInvalidaException();
+        }
+        if (fila > MAXIMA_FILA_JUGADOR) {
+            throw new ZonaNoPermitidaException();
+        }
+
+        Campeon campeonVenta = tablero.obtener(fila, columna);
+        oro += (campeonVenta.obtenerRareza().obtenerCosto()*campeonVenta.obtenerEstrellas());
+        retirarObjetos(campeonVenta);
+        tienda.devolver(campeonVenta);
+        tablero.quitar(fila, columna);
     }
 
     /**
@@ -141,7 +305,11 @@ public class Ejercito {
      *                                  refrescarla.
      */
     public void refrescarTienda() {
-        // TODO: Completar.
+        if (oro < ORO_PARA_REFRESCAR) {
+            throw new OroInsuficienteException();
+        }
+        oro -= ORO_PARA_REFRESCAR;
+        tienda.refrescar();
     }
 
     /**
@@ -158,7 +326,23 @@ public class Ejercito {
      *                                     campeones como su nivel.
      */
     public void desplegar(int indiceBanco, int fila, int columna) {
-        // TODO: Completar.
+        if (!tablero.esPosicionValida(fila,columna) || indiceBanco < 0
+                || indiceBanco >= banco.obtenerCapacidad() || banco.obtener(indiceBanco) == null) {
+            throw new PosicionInvalidaException();
+        }
+        if (fila < (tablero.obtenerFilas() / 2)) {
+            throw new ZonaNoPermitidaException();
+        }
+        if (tablero.obtener(fila, columna) != null) {
+            throw new EspacioOcupadoException();
+        }
+        if (tablero.obtenerCantidad() == nivel) {
+            throw new LimiteDeUnidadesException();
+        }
+
+        Campeon campeonDesplegado = banco.quitar(indiceBanco);
+        tablero.colocar(fila, columna, campeonDesplegado);
+
     }
 
     /**
@@ -171,8 +355,19 @@ public class Ejercito {
      * @throws BancoLlenoException       si no hay lugar en el banco.
      */
     public void replegar(int fila, int columna) {
-        // TODO: Completar.
+        if (!tablero.esPosicionValida(fila, columna)) {
+            throw new PosicionInvalidaException();
+        }
+        if (fila < (tablero.obtenerFilas() / 2)) {
+            throw new ZonaNoPermitidaException();
+        }
+        if (banco.obtenerCapacidad() == banco.obtenerCantidad()) {
+            throw new BancoLlenoException();
+        }
+        Campeon campeonReplegado = tablero.quitar(fila, columna);
+        banco.colocar(campeonReplegado);
     }
+
 
     /**
      * Agrega un objeto al inventario del jugador.
@@ -182,7 +377,10 @@ public class Ejercito {
      * @throws IllegalArgumentException si el objeto es nulo.
      */
     public void agregarObjeto(Objeto objeto) {
-        // TODO: Completar.
+        if (objeto == null) {
+            throw new IllegalArgumentException();
+        }
+        inventario.agregar(objeto);
     }
 
     /**
@@ -201,7 +399,24 @@ public class Ejercito {
      *                                   objetos.
      */
     public void equiparDesdeInventario(int indiceObjeto, int fila, int columna) {
-        // TODO: Completar.
+        if (!tablero.esPosicionValida(fila, columna) || indiceObjeto >= inventario.tamanio() || indiceObjeto < 0) {
+            throw new PosicionInvalidaException();
+        }
+
+        if (fila < (tablero.obtenerFilas() / 2)) {
+            throw new ZonaNoPermitidaException();
+        }
+
+        if (tablero.obtener(fila, columna) == null) {
+            throw new PosicionInvalidaException();
+        }
+
+        if (tablero.obtener(fila, columna).obtenerCantidadObjetos() == 3) {
+            throw new ObjetosLlenosException();
+        }
+        Objeto objetoEquipar = inventario.eliminar(indiceObjeto);
+        tablero.obtener(fila, columna).equipar(objetoEquipar);
+
     }
 
     /**
@@ -210,8 +425,7 @@ public class Ejercito {
      * @return la cantidad de objetos sin equipar.
      */
     public int obtenerCantidadObjetos() {
-        // TODO: Completar.
-        return 0;
+        return inventario.tamanio();
     }
 
     /**
@@ -223,8 +437,10 @@ public class Ejercito {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Objeto obtenerObjeto(int indice) {
-        // TODO: Completar.
-        return null;
+        if (indice < 0 || indice >= inventario.tamanio()) {
+            throw new PosicionInvalidaException();
+        }
+        return inventario.obtener(indice);
     }
 
     /**
@@ -233,8 +449,7 @@ public class Ejercito {
      * @return la capacidad del banco.
      */
     public int obtenerCapacidadDelBanco() {
-        // TODO: Completar.
-        return 0;
+        return banco.obtenerCapacidad();
     }
 
     /**
@@ -246,8 +461,10 @@ public class Ejercito {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Campeon obtenerDelBanco(int indice) {
-        // TODO: Completar.
-        return null;
+        if (indice < 0 || indice >= banco.obtenerCapacidad()) {
+            throw new PosicionInvalidaException();
+        }
+        return banco.obtener(indice);
     }
 
     /**
@@ -256,8 +473,7 @@ public class Ejercito {
      * @return la cantidad de filas.
      */
     public int obtenerFilasDelTablero() {
-        // TODO: Completar.
-        return 0;
+        return tablero.obtenerFilas();
     }
 
     /**
@@ -266,8 +482,7 @@ public class Ejercito {
      * @return la cantidad de columnas.
      */
     public int obtenerColumnasDelTablero() {
-        // TODO: Completar.
-        return 0;
+        return tablero.obtenerColumnas();
     }
 
     /**
@@ -279,8 +494,10 @@ public class Ejercito {
      * @throws PosicionInvalidaException si la celda está fuera del tablero.
      */
     public Campeon obtenerDelTablero(int fila, int columna) {
-        // TODO: Completar.
-        return null;
+        if (!tablero.esPosicionValida(fila, columna)) {
+            throw new PosicionInvalidaException();
+        }
+        return tablero.obtener(fila, columna);
     }
 
     /**
@@ -293,8 +510,10 @@ public class Ejercito {
      * @throws CampeonNoEncontradoException si no hay un campeón con ese nombre en el catálogo.
      */
     public int obtenerCopiasEnReserva(String nombre) {
-        // TODO: Completar.
-        return 0;
+        if (nombre == null) {
+            throw new IllegalArgumentException();
+        }
+        return tienda.obtenerCopiasDisponibles(nombre);
     }
 
     /**
@@ -309,7 +528,54 @@ public class Ejercito {
      * @throws IllegalArgumentException si la ruta es nula o vacía.
      */
     public void guardar(String ruta) {
-        // TODO: Completar.
+        if (ruta == null || ruta.isEmpty()) {
+            throw new IllegalArgumentException();
+        }
+
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+            escritor.println("ORO;" + oro);
+            escritor.println("NIVEL;" + nivel);
+
+            for (int i = 0; i < banco.obtenerCapacidad(); i++) {
+                Campeon enBanco = banco.obtener(i);
+                if (enBanco != null) {
+                    String linea = "BANCO;" + i + ";" + enBanco.obtenerNombre() + ";" + enBanco.obtenerEstrellas();
+                    for (int j = 0; j < enBanco.obtenerCantidadObjetos(); j++) {
+                        // Casteamos a Componente para recuperar los datos exactos
+                        Componente comp = (Componente) enBanco.obtenerObjeto(j);
+                        linea += ";" + comp.obtenerNombre() + "," + comp.obtenerEstadistica().name() + "," + comp.obtenerBonificacionBase();
+                    }
+                    escritor.println(linea);
+                }
+            }
+
+            for (int f = 0; f < tablero.obtenerFilas(); f++) {
+                for (int c = 0; c < tablero.obtenerColumnas(); c++) {
+                    Campeon enTablero = tablero.obtener(f, c);
+                    if (enTablero != null) {
+                        String linea = "TABLERO;" + f + ";" + c + ";" + enTablero.obtenerNombre() + ";" + enTablero.obtenerEstrellas();
+                        for (int j = 0; j < enTablero.obtenerCantidadObjetos(); j++) {
+                            Componente comp = (Componente) enTablero.obtenerObjeto(j);
+                            linea += ";" + comp.obtenerNombre() + "," + comp.obtenerEstadistica().name() + "," + comp.obtenerBonificacionBase();
+                        }
+                        escritor.println(linea);
+                    }
+                }
+            }
+
+            for (int i = 0; i < inventario.tamanio(); i++) {
+                Componente comp = (Componente) inventario.obtener(i);
+                escritor.println("INVENTARIO;" + comp.obtenerNombre() + "," + comp.obtenerEstadistica().name() + "," + comp.obtenerBonificacionBase());
+            }
+
+            for (int i = 0; i < tienda.obtenerCatalogo().obtenerCantidad(); i++) {
+                String nombre = tienda.obtenerCatalogo().obtenerPorIndice(i).obtenerNombre();
+                escritor.println("RESERVA;" + nombre + ";" + tienda.obtenerCopiasDisponibles(nombre));
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error al guardar el archivo: " + e.getMessage());
+        }
     }
 
     /**
@@ -328,7 +594,93 @@ public class Ejercito {
      *                                      en el catálogo.
      */
     public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
-        // TODO: Completar.
-        return null;
+        if (ruta == null || ruta.isEmpty() || catalogo == null || rng == null) {
+            throw new IllegalArgumentException();
+        }
+
+        // Instanciamos el ejército con sus dependencias reales
+        Tienda tiendaReconstruida = new Tienda(catalogo, rng);
+        Banco bancoReconstruido = new Banco(9);
+        Tablero tableroReconstruido = new Tablero(8,8);
+        Ejercito ejercitoReconstruido = new Ejercito(tiendaReconstruida, bancoReconstruido, tableroReconstruido);
+
+        try (BufferedReader lector = new BufferedReader(new FileReader(ruta))) {
+            String linea;
+
+            while ((linea = lector.readLine()) != null) {
+                String[] partes = linea.split(";");
+                String clave = partes[0];
+
+                switch (clave) {
+                    case "ORO":
+                        ejercitoReconstruido.oro = Integer.parseInt(partes[1]);
+                        break;
+
+                    case "NIVEL":
+                        ejercitoReconstruido.nivel = Integer.parseInt(partes[1]);
+                        break;
+
+                    case "BANCO":
+                        int indiceBanco = Integer.parseInt(partes[1]);
+                        String nombreBanco = partes[2];
+                        int estrellasBanco = Integer.parseInt(partes[3]);
+
+                        Campeon baseBanco = catalogo.obtener(nombreBanco);
+                        Campeon clonBanco = new Campeon(baseBanco);
+
+                        while (clonBanco.obtenerEstrellas() < estrellasBanco) {
+                            clonBanco.subirEstrella();
+                        }
+
+                        for (int i = 4; i < partes.length; i++) {
+                            // Separamos el string del objeto por su coma
+                            String[] datosObj = partes[i].split(",");
+                            clonBanco.equipar(new Componente(datosObj[0], Estadistica.valueOf(datosObj[1]), Integer.parseInt(datosObj[2])));
+                        }
+
+                        ejercitoReconstruido.banco.colocar(clonBanco);
+                        break;
+
+                    case "TABLERO":
+                        int fila = Integer.parseInt(partes[1]);
+                        int col = Integer.parseInt(partes[2]);
+                        String nombreTablero = partes[3];
+                        int estrellasTablero = Integer.parseInt(partes[4]);
+
+                        Campeon baseTablero = catalogo.obtener(nombreTablero);
+                        Campeon clonTablero = new Campeon(baseTablero);
+
+                        while (clonTablero.obtenerEstrellas() < estrellasTablero) {
+                            clonTablero.subirEstrella();
+                        }
+
+                        for (int i = 5; i < partes.length; i++) {
+                            String[] datosObj = partes[i].split(",");
+                            clonTablero.equipar(new Componente(datosObj[0], Estadistica.valueOf(datosObj[1]), Integer.parseInt(datosObj[2])));
+                        }
+
+                        ejercitoReconstruido.tablero.colocar(fila, col, clonTablero);
+                        break;
+
+                    case "INVENTARIO":
+                        String[] datosObjInv = partes[1].split(",");
+                        ejercitoReconstruido.inventario.agregar(new Componente(datosObjInv[0], Estadistica.valueOf(datosObjInv[1]), Integer.parseInt(datosObjInv[2])));
+                        break;
+
+                    case "RESERVA":
+                        String nombreReserva = partes[1];
+                        int cantidad = Integer.parseInt(partes[2]);
+                        ejercitoReconstruido.tienda.setearReserva(nombreReserva, cantidad);
+                        break;
+                }
+            }
+
+        } catch (FileNotFoundException e) {
+            throw new ArchivoNoExistenteException();
+        } catch (IOException e) {
+            throw new ArchivoNoExistenteException();
+        }
+
+        return ejercitoReconstruido;
     }
 }

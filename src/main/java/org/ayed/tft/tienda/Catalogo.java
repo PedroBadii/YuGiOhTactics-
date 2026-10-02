@@ -76,6 +76,10 @@ public class Catalogo {
         throw new CampeonNoEncontradoException(); //acá solo se llega si no se encontró al campeón
     }
 
+    public Campeon obtenerPorIndice(int indice) {
+        return catalogo.obtener(indice);
+    }
+
     /**
      * Obtiene la cantidad de campeones del catálogo.
      *

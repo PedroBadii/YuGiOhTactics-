@@ -37,6 +37,14 @@ public class Componente implements Objeto {
         }
     }
 
+    public Estadistica obtenerEstadistica() {
+        return estadistica;
+    }
+
+    public int obtenerBonificacionBase() {
+        return bonificacion;
+    }
+
     @Override
     public String obtenerNombre() {
         return this.nombre;
