@@ -43,31 +43,37 @@ class IteradorLista<T> implements Iterador<T> {
 
     @Override
     public boolean haySiguiente() {
-        boolean haySiguiente = false;
-         if (cursor != null && cursor.siguiente != null) {
-             haySiguiente = true;
-         }
-        return haySiguiente;
+        return indice < lista.tamanio();
     }
 
     @Override
     public void siguiente() {
+        if (!haySiguiente()) {
+            throw new ExcepcionNoHayDato("No hay dato siguiente");
+        }
         cursor = cursor.siguiente;
         indice++;
     }
 
     @Override
     public boolean hayAnterior() {
-        boolean hayAnterior = false;
-        if (cursor != null && cursor.anterior != null) {
-            hayAnterior = true;
-        }
-        return hayAnterior;
+        return indice > 0;
     }
 
     @Override
     public void anterior() {
-        cursor = cursor.anterior;
+
+        if (!hayAnterior()) {
+            throw new ExcepcionNoHayDato("No hay dato anterior");
+        }
+
+        if (cursor == null) {
+            cursor = lista.ultimo;
+
+        } else {
+            cursor = cursor.anterior;
+        }
+
         indice--;
     }
 
@@ -96,11 +102,9 @@ class IteradorLista<T> implements Iterador<T> {
 
         lista.eliminar(indice);
 
-        if (lista.vacio()) {
+        if (indice == lista.tamanio()) {
             cursor = null;
-        } else if (indice == lista.tamanio()) {
-            cursor = lista.iterar(indice - 1);
-            indice--;
+
         } else {
             cursor = lista.iterar(indice);
         }
