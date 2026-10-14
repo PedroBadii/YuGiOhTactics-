@@ -1,5 +1,7 @@
 package org.ayed.tda.lista;
 
+import org.ayed.tda.iterador.ExcepcionNoHayDato;
+
 public class Pila<T> {
     private Nodo<T> ultimo;
     private int cantidadDatos;
@@ -8,7 +10,8 @@ public class Pila<T> {
      * Constructor de Pila.
      */
     public Pila() {
-        // TODO: Completar.
+        ultimo = null;
+        cantidadDatos = 0;
     }
 
     /**
@@ -19,7 +22,29 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila es nula.
      */
     public Pila(Pila<T> pila) {
-        // TODO: Completar.
+        //uso un cursor para ir hasta el principi
+        if (pila == null) {
+            throw new ExcepcionLista("No hay pila a copiar");
+        }
+
+        ultimo = null;
+        cantidadDatos = 0;
+
+        if (ultimo != null) {
+
+            Nodo<T> iterador = pila.ultimo;
+
+            //llevo el cursor hasta el principio
+            while (iterador.anterior != null) {
+                iterador = iterador.anterior;
+            }
+
+            //copio desde el principio
+            while (iterador != null) {
+                agregar(iterador.dato);
+                iterador = iterador.siguiente;
+            }
+        }
     }
 
     /**
@@ -28,7 +53,14 @@ public class Pila<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        Nodo<T> nuevoNodo = new Nodo<>(dato,ultimo,null);
+
+        if (ultimo != null) {
+            ultimo.siguiente = nuevoNodo;
+        }
+
+        ultimo = nuevoNodo;
+        cantidadDatos++;
     }
 
     /**
@@ -38,8 +70,23 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (ultimo == null) {
+            throw new ExcepcionLista("La pila esta vacia");
+        }
+
+        T dato = ultimo.dato;
+
+        //caso 1 solo elemento en la pila
+        if (ultimo.anterior == null) {
+            ultimo = null;
+        } else {
+            ultimo = ultimo.anterior;
+            ultimo.siguiente = null;
+        }
+
+        cantidadDatos--;
+
+        return dato;
     }
 
     /**
@@ -49,8 +96,11 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (ultimo == null) {
+            throw new ExcepcionLista("La pila esta vacia");
+        }
+
+        return ultimo.dato;
     }
 
     /**
@@ -59,8 +109,7 @@ public class Pila<T> {
      * @return el tamaño de la pila.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -69,7 +118,6 @@ public class Pila<T> {
      * @return true si la pila está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return (ultimo == null);
     }
 }
