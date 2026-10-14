@@ -1,5 +1,6 @@
 package org.ayed.tda.lista;
 
+import org.ayed.tda.iterador.ExcepcionNoHayDato;
 import org.ayed.tda.iterador.Iterador;
 
 class IteradorLista<T> implements Iterador<T> {
@@ -13,7 +14,9 @@ class IteradorLista<T> implements Iterador<T> {
      * @param lista Lista a iterar.
      */
     IteradorLista(Lista<T> lista) {
-        // TODO: Completar.
+        this.lista = lista;
+        cursor = lista.primero;
+        indice = 0;
     }
 
     /**
@@ -23,50 +26,89 @@ class IteradorLista<T> implements Iterador<T> {
      * @param indice Índice inicial del iterador.
      */
     IteradorLista(Lista<T> lista, int indice) {
-        // TODO: Completar.
+        //pongo this. para que distinga atributo de parametro
+        this.lista = lista;
+        this.indice = indice;
+        cursor = lista.iterar(indice);
     }
 
     @Override
+    //entiendo que devuelve el dato en el que está el cursor
     public T dato() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (cursor == null) {
+            throw new ExcepcionNoHayDato("No hay dato para leer");
+        }
+        return cursor.dato;
     }
 
     @Override
     public boolean haySiguiente() {
-        // TODO: Completar.
-        return true;
+        return indice < lista.tamanio();
     }
 
     @Override
     public void siguiente() {
-        // TODO: Completar.
+        if (!haySiguiente()) {
+            throw new ExcepcionNoHayDato("No hay dato siguiente");
+        }
+        cursor = cursor.siguiente;
+        indice++;
     }
 
     @Override
     public boolean hayAnterior() {
-        // TODO: Completar.
-        return true;
+        return indice > 0;
     }
 
     @Override
     public void anterior() {
-        // TODO: Completar.
+
+        if (!hayAnterior()) {
+            throw new ExcepcionNoHayDato("No hay dato anterior");
+        }
+
+        if (cursor == null) {
+            cursor = lista.ultimo;
+
+        } else {
+            cursor = cursor.anterior;
+        }
+
+        indice--;
     }
 
     @Override
     public void agregar(T dato) {
-        // TODO: Completar.
+        lista.agregar(dato,indice);
+        indice++;
     }
 
     @Override
     public void modificarDato(T dato) {
-        // TODO: Completar.
+        if (cursor == null) {
+            throw new ExcepcionNoHayDato("No hay dato para leer");
+        }
+        cursor.dato = dato;
     }
 
     @Override
+    //el return es el dato eliminado
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (cursor == null) {
+            throw new ExcepcionNoHayDato("No hay dato para leer");
+        }
+
+        T dato = cursor.dato;
+
+        lista.eliminar(indice);
+
+        if (indice == lista.tamanio()) {
+            cursor = null;
+
+        } else {
+            cursor = lista.iterar(indice);
+        }
+
+        return dato;
     }
 }
