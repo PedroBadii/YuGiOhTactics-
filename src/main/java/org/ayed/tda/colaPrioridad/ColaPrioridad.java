@@ -1,7 +1,9 @@
 package org.ayed.tda.colaPrioridad;
 
 import org.ayed.tda.comparador.Comparador;
+import org.ayed.tda.lista.ExcepcionLista;
 import org.ayed.tda.vector.VectorDinamico;
+import org.ayed.tda.vector.VectorEstatico;
 
 public class ColaPrioridad<T> {
     // NOTA: Implementar el vector con factor-of-two
@@ -17,7 +19,11 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si el comparador es nulo.
      */
     public ColaPrioridad(Comparador<T> comparador) {
-        // TODO: Completar.
+        if (comparador == null) {
+            throw new ExcepcionColaPrioridad("El comparador no existe");
+        }
+        datos = new VectorDinamico<>();
+        this.comparador = comparador;
     }
 
     /**
@@ -28,7 +34,18 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola es nula.
      */
     public ColaPrioridad(ColaPrioridad<T> colaPrioridad) {
-        // TODO: Completar.
+        if (colaPrioridad == null) {
+            throw new ExcepcionColaPrioridad("No hay cola");
+        }
+
+        datos = new VectorDinamico<>();
+        this.comparador = colaPrioridad.comparador;
+
+        VectorDinamico <T> copia = new VectorDinamico<T>();
+
+        for (int i = 0; i < colaPrioridad.datos.tamanio(); i++) {
+            datos.agregar(colaPrioridad.datos.obtener(i), i);
+        }
     }
 
     /**
@@ -38,7 +55,28 @@ public class ColaPrioridad<T> {
      * Inicia en el último dato del vector.
      */
     private void heapificarHaciaArriba() {
-        // TODO: Completar.
+
+        int indiceHijo = datos.tamanio()-1;
+        boolean ordenado = false;
+
+        while (indiceHijo > 0 && !ordenado) { //hasta que llego a la raiz, indice cero del vector
+            int indicePadre = (indiceHijo-1)/2;
+
+            T hijo = datos.obtener(indiceHijo);
+            T padre = datos.obtener(indicePadre);
+
+            if (comparador.comparar(hijo, padre) == 1) {
+
+                T cambiar = padre;
+                datos.cambiar(indicePadre, hijo);
+                datos.cambiar(indiceHijo, cambiar);
+                indiceHijo = indicePadre;
+            } else {
+                ordenado = true;
+            }
+        }
+
+
     }
 
     /**
@@ -48,7 +86,48 @@ public class ColaPrioridad<T> {
      * invariante. Inicia en el primer dato del vector.
      */
     private void heapificarHaciaAbajo() {
-        // TODO: Completar.
+        int indicePadre = 0;
+        boolean ordenado = false;
+
+        while ((indicePadre*2)+1 < datos.tamanio() && !ordenado) {
+            int indiceHijoIzq = (indicePadre*2)+1;
+            int indiceHijoDer = (indicePadre*2)+2;
+
+            int indiceMayor = indicePadre;
+
+            T datoMayor = datos.obtener(indiceMayor);
+            T hijoIzq = datos.obtener(indiceHijoIzq);
+
+            //comparacion contra el hijo izq
+            if (comparador.comparar(hijoIzq, datoMayor) == 1) {
+                indiceMayor = indiceHijoIzq;
+                datoMayor = hijoIzq;
+            }
+
+            //comparacion del que haya resultado mas grande contra el hijo derecho
+            if (indiceHijoDer < datos.tamanio()) { //hay que chequear que exista porque solo
+                                                   // habia pedido que tenga hijo izquierdo
+                T hijoDer = datos.obtener(indiceHijoDer);
+
+                if (comparador.comparar(hijoDer, datoMayor) == 1) {
+                    indiceMayor = indiceHijoDer;
+                }
+            }
+
+            if (indiceMayor != indicePadre) { // solo se hace el cambio si se encontro uno mas grande
+
+                T padreOriginal = datos.obtener(indicePadre);
+                T hijoGanador = datos.obtener(indiceMayor);
+                datos.cambiar(indicePadre, hijoGanador);
+                datos.cambiar(indiceMayor, padreOriginal);
+
+                indicePadre = indiceMayor;
+            } else {
+                ordenado = true;
+            }
+
+
+        }
     }
 
     /**
@@ -58,7 +137,8 @@ public class ColaPrioridad<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        datos.agregar(dato);
+        heapificarHaciaArriba();
     }
 
     /**
@@ -69,8 +149,18 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (this.vacio()) {
+            throw new ExcepcionColaPrioridad("La cola está vacia");
+        }
+
+        T dato = datos.obtener(0);
+
+        datos.cambiar(0, datos.obtener(datos.tamanio()-1));
+        datos.eliminar();
+
+        heapificarHaciaAbajo();
+
+        return  dato;
     }
 
     /**
@@ -80,8 +170,10 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (this.vacio()) {
+            throw new ExcepcionColaPrioridad("La cola está vacia");
+        }
+        return datos.obtener(0);
     }
 
     /**
@@ -90,8 +182,7 @@ public class ColaPrioridad<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return datos.tamanio();
     }
 
     /**
@@ -100,7 +191,6 @@ public class ColaPrioridad<T> {
      * @return true si la cola está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return datos.tamanio() == 0;
     }
 }
