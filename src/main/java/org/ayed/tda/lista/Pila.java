@@ -41,7 +41,7 @@ public class Pila<T> {
 
             //copio desde el principio
             while (iterador != null) {
-                agregar(iterador.dato);
+                agregar(iterador.dato); //agregar se encarga de la cantidad y las referencias
                 iterador = iterador.siguiente;
             }
         }

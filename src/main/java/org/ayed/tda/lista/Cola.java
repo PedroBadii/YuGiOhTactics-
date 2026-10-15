@@ -9,7 +9,9 @@ public class Cola<T> {
      * Constructor de Cola.
      */
     public Cola() {
-        // TODO: Completar.
+        primero = null;
+        ultimo = null;
+        cantidadDatos = 0;
     }
 
     /**
@@ -20,7 +22,20 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola es nula.
      */
     public Cola(Cola<T> cola) {
-        // TODO: Completar.
+        if (cola == null) {
+            throw new ExcepcionLista("No hay lista a copiar");
+        }
+
+        primero = null;
+        ultimo = null;
+        cantidadDatos = 0;
+
+        Nodo<T> iterador = cola.primero;
+
+        while (iterador != null) {
+            agregar(iterador.dato); //agregar se encarga de la cantidad y las referencias
+            iterador = iterador.siguiente;
+        }
     }
 
     /**
@@ -29,7 +44,17 @@ public class Cola<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+
+        Nodo<T> nuevoNodo = new Nodo<T>(dato, ultimo, null);
+
+        if (ultimo != null) { //la cola tiene elementos
+            ultimo.siguiente = nuevoNodo;
+        } else {//la cola está vacía
+            primero = nuevoNodo;
+        }
+
+        ultimo = nuevoNodo;
+        cantidadDatos++;
     }
 
     /**
@@ -39,8 +64,23 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (this.vacio()) {
+            throw new ExcepcionLista("La cola está vacía");
+        }
+
+        T dato = primero.dato;
+
+        if (primero.siguiente == null) { //hay un solo nodo
+            primero = null;
+            ultimo = null;
+        } else {
+             primero.siguiente.anterior = null;
+             primero = primero.siguiente;
+        }
+
+        cantidadDatos--;
+
+        return dato;
     }
 
     /**
@@ -50,8 +90,10 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola está vacía.
      */
     public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (this.vacio()) {
+            throw new ExcepcionLista("La cola está vacía");
+        }
+        return primero.dato;
     }
 
     /**
@@ -60,8 +102,7 @@ public class Cola<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -70,7 +111,6 @@ public class Cola<T> {
      * @return true si la cola está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return (cantidadDatos == 0);
     }
 }
