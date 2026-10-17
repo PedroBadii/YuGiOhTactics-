@@ -19,7 +19,7 @@ import org.ayed.tda.tupla.Tupla;
  *            en el diccionario.
  */
 public class DiccionarioOrdenado<C, V> {
-    private Nodo<C, V> raiz;
+    private Nodo<C, V> raiz; // el arbol queda definido por la raiz
     private Comparador<C> comparador;
     private int cantidadDatos;
 
@@ -31,7 +31,14 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el comparador es nulo.
      */
     public DiccionarioOrdenado(Comparador<C> comparador) {
-        // TODO: Completar.
+        if (comparador == null) {
+            throw new ExcepcionDiccionario("No hay comparador");
+        }
+
+        raiz = null;
+        this.comparador = comparador;
+        cantidadDatos = 0;
+
     }
 
     /**
@@ -44,7 +51,41 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public DiccionarioOrdenado(DiccionarioOrdenado<C, V> diccionarioOrdenado) {
-        // TODO: Completar.
+        if ( diccionarioOrdenado == null) {
+            throw new ExcepcionDiccionario("El diccionario no existe");
+        }
+
+        this.comparador = diccionarioOrdenado.comparador;
+        cantidadDatos = diccionarioOrdenado.cantidadDatos;
+        raiz = clonarSubarbol(diccionarioOrdenado.raiz);
+
+    }
+
+    //metodo agregado para copiar un sub arbol
+    //toma un nodo y crea una copia de los hijos recursivamente para generar los subarboles
+    private Nodo<C, V> clonarSubarbol(Nodo<C, V> nodoOriginal) {
+        Nodo<C,V> nuevoNodo;
+
+        if (nodoOriginal == null) {
+            nuevoNodo = null;
+        } else {
+            nuevoNodo = new Nodo<>(nodoOriginal.clave, nodoOriginal.valor);
+            nuevoNodo.hijoIzquierdo = clonarSubarbol(nodoOriginal.hijoIzquierdo);
+            nuevoNodo.hijoDerecho = clonarSubarbol(nodoOriginal.hijoDerecho);
+        }
+
+        return nuevoNodo;
+    }
+
+    //mét odo agregado para usar en obtenerSucesorInmediato
+    private Nodo<C,V> bajarHaciaIzq(Nodo<C, V> subarbol) {
+        Nodo<C,V> iterador = subarbol;
+
+        while (iterador.hijoIzquierdo != null) {
+            iterador = iterador.hijoIzquierdo;
+        }
+
+        return iterador;
     }
 
     /**
@@ -54,8 +95,8 @@ public class DiccionarioOrdenado<C, V> {
      * @return el sucesor inmediato.
      */
     private Nodo<C, V> obtenerSucesorInmediato(Nodo<C, V> nodo) {
-        // TODO: Completar.
-        return new Nodo<>((C) new Object(), (V) new Object());
+        Nodo<C,V> subarbolDerecho = nodo.hijoDerecho;
+        return bajarHaciaIzq(subarbolDerecho);
     }
 
     /**
@@ -68,9 +109,50 @@ public class DiccionarioOrdenado<C, V> {
      * @return el valor anterior. Si no había un valor
      * anterior, devuelve null.
      */
+    //sería el alta en el ABB
     public V agregar(C clave, V valor) {
-        // TODO: Completar.
-        return (V) new Object();
+
+        V valorADevolver = null;
+
+        if (raiz == null) {
+            raiz = new Nodo<>(clave, valor);
+            this.cantidadDatos++;
+        } else {
+            valorADevolver = agregarRecursivo(this.raiz, clave, valor);
+        }
+
+        return valorADevolver;
+    }
+
+    //méto-do para usar en agregar
+    private V agregarRecursivo(Nodo<C,V> nodoActual, C clave, V valor) {
+
+        V valorADevolver = null;
+        int comparacion = comparador.comparar(clave, nodoActual.clave);
+
+        if (comparacion == 0) { //reemplazo el valor y devuelvo el viejo
+            valorADevolver = nodoActual.valor;
+            nodoActual.valor = valor;
+
+        } else if (comparacion == 1) {//la clave es más grande que el nodo, voy a la derecha
+
+            if (nodoActual.hijoDerecho == null) { //no hay hijo, hay que agregar
+                nodoActual.hijoDerecho = new Nodo<>(clave, valor);
+                this.cantidadDatos++;
+            } else { //si hay hijo, hay que seguir para abajo
+                valorADevolver = agregarRecursivo(nodoActual.hijoDerecho, clave, valor);
+            }
+
+        } else if (comparacion == -1) {//la clave es más chica, voy a la izquierda
+
+            if (nodoActual.hijoIzquierdo == null) {
+                nodoActual.hijoIzquierdo = new Nodo<>(clave, valor);
+                this.cantidadDatos++;
+            } else {
+                valorADevolver = agregarRecursivo(nodoActual.hijoIzquierdo, clave, valor);
+            }
+        }
+        return valorADevolver;
     }
 
     /**
@@ -86,8 +168,53 @@ public class DiccionarioOrdenado<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+
+        V valorEliminado = obtenerValor(clave);
+
+        if (valorEliminado != null) {
+            this.raiz = eliminarRecursivo(this.raiz, clave);
+            this.cantidadDatos--;
+        }
+
+        return valorEliminado;
+    }
+
+    private Nodo<C,V> eliminarRecursivo (Nodo<C,V> nodoActual, C clave) {
+
+        int comparacion = comparador.comparar(clave, nodoActual.clave);
+        Nodo <C,V> nodoADevolver = null;
+
+        if (comparacion == 0) { // caso base: encontré el nodo a eliminar
+
+            //si no tiene hijos, el metodo tiene que devolver null, no hago nada
+
+            //si solo tiene hijo izquierdo:
+            if (nodoActual.hijoIzquierdo != null && nodoActual.hijoDerecho == null) {
+                nodoADevolver = nodoActual.hijoIzquierdo;
+
+            //si solo tiene hijo derecho:
+            } else if (nodoActual.hijoDerecho != null && nodoActual.hijoIzquierdo == null) {
+                nodoADevolver = nodoActual.hijoDerecho;
+
+            //tiene dos hijos:
+            } else if (nodoActual.hijoIzquierdo != null && nodoActual.hijoDerecho != null) {
+                Nodo<C, V> sucesor = obtenerSucesorInmediato(nodoActual);
+                nodoActual.clave = sucesor.clave;
+                nodoActual.valor = sucesor.valor;// aca ya se reemplazo el nodo
+                nodoActual.hijoDerecho = eliminarRecursivo(nodoActual.hijoDerecho, sucesor.clave);
+                nodoADevolver = nodoActual;
+
+            }
+        } else if (comparacion == 1) {//la clave es más grande que el nodo, voy a la derecha
+            nodoActual.hijoDerecho = eliminarRecursivo(nodoActual.hijoDerecho, clave);
+            nodoADevolver = nodoActual;
+
+        } else if (comparacion == -1) {//la clave ees mas chica, voy a la izquierda
+            nodoActual.hijoIzquierdo = eliminarRecursivo(nodoActual.hijoIzquierdo, clave);
+            nodoADevolver = nodoActual;
+        }
+
+        return nodoADevolver;
     }
 
     /**
@@ -99,8 +226,24 @@ public class DiccionarioOrdenado<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+
+        V valorADevolver = null;
+        Nodo<C, V> nodoActual = this.raiz;
+
+        while (nodoActual != null && valorADevolver == null) {
+
+            int comparacion = comparador.comparar(clave, nodoActual.clave);
+
+             if (comparacion == 0) {
+                 valorADevolver = nodoActual.valor;
+             } else if (comparacion == 1) {
+                 nodoActual = nodoActual.hijoDerecho;
+             } else if (comparacion == -1) {
+                 nodoActual = nodoActual.hijoIzquierdo;
+             }
+
+        }
+        return valorADevolver;
     }
 
     /**
@@ -149,8 +292,7 @@ public class DiccionarioOrdenado<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -159,7 +301,6 @@ public class DiccionarioOrdenado<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return cantidadDatos == 0;
     }
 }
