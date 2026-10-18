@@ -3,6 +3,8 @@ package org.ayed.tda.diccionario;
 import org.ayed.tda.comparador.Comparador;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.tupla.Tupla;
+import org.ayed.tda.lista.Cola;
+
 
 /**
  * Diccionario asociativo (clave, valor) que mantiene
@@ -251,9 +253,35 @@ public class DiccionarioOrdenado<C, V> {
      *
      * @return el recorrido.
      */
+    //inorder: izq-raiz-der
     public Lista<Tupla<C, V>> inorder() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C,V>> listaTuplas = new Lista<>();
+
+        Nodo<C,V> nodoActual = raiz;
+
+        if (raiz != null) {
+            listaTuplas = inorderRecursivo(raiz, listaTuplas);
+        }
+
+        return listaTuplas;
+    }
+
+    //méto do solo para inorder
+    private Lista<Tupla<C,V>> inorderRecursivo (Nodo<C,V> nodoActual, Lista<Tupla<C, V>> listaTuplas) {
+        Lista<Tupla<C, V>> listaADevolver = listaTuplas;
+
+        if (nodoActual != null) {
+            listaADevolver = inorderRecursivo(nodoActual.hijoIzquierdo, listaADevolver);
+
+            //acá ya se prosesó recursivamente hasta el final, entonces estoy en un nodo que hay que agregar
+            Tupla<C, V> tupla = new Tupla<>(nodoActual.clave, nodoActual.valor);
+            listaADevolver.agregar(tupla);
+
+            //luego de agregar el actual viajo al nodo derecho
+            listaADevolver = inorderRecursivo(nodoActual.hijoDerecho, listaADevolver);
+        }
+
+        return listaADevolver;
     }
 
     /**
@@ -261,10 +289,37 @@ public class DiccionarioOrdenado<C, V> {
      *
      * @return el recorrido.
      */
+    // preorder:
     public Lista<Tupla<C, V>> preorder() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C,V>> listaTuplas = new Lista<>();
+
+        Nodo<C,V> nodoActual = raiz;
+
+        if (raiz != null) {
+            listaTuplas = preorderRecursivo(raiz, listaTuplas);
+        }
+
+        return listaTuplas;
     }
+
+    //méto do solo para preorder
+    private Lista<Tupla<C,V>> preorderRecursivo(Nodo<C,V> nodoActual, Lista<Tupla<C,V>> listaTuplas) {
+        Lista<Tupla<C, V>> listaADevolver = listaTuplas;
+
+        if (nodoActual != null) {
+
+            //al ser preorder, primero que nada guardo el actual
+            Tupla<C, V> tupla = new Tupla<>(nodoActual.clave, nodoActual.valor);
+            listaADevolver.agregar(tupla);
+
+            //luego voy recursivamente a la izquierda y luego a la derecha
+            listaADevolver = preorderRecursivo(nodoActual.hijoIzquierdo, listaADevolver);
+            listaADevolver = preorderRecursivo(nodoActual.hijoDerecho, listaADevolver);
+        }
+
+        return listaADevolver;
+    }
+
 
     /**
      * Devuelve el recorrido postorder del árbol.
@@ -272,8 +327,29 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> postorder() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C,V>> listaTuplas = new Lista<>();
+
+        Nodo<C,V> nodoActual = raiz;
+
+        if (raiz != null) {
+            listaTuplas = postorderRecursivo(raiz, listaTuplas);
+        }
+
+        return listaTuplas;
+    }
+
+    private Lista<Tupla<C,V>> postorderRecursivo (Nodo<C,V> nodoActual, Lista<Tupla<C,V>> listaTuplas) {
+        Lista<Tupla<C,V>> listaADevolver = listaTuplas;
+
+        if (nodoActual != null) {
+            listaADevolver = postorderRecursivo(nodoActual.hijoIzquierdo, listaADevolver);
+            listaADevolver = postorderRecursivo(nodoActual.hijoDerecho, listaADevolver);
+
+            Tupla<C, V> tupla = new Tupla<>(nodoActual.clave, nodoActual.valor);
+            listaADevolver.agregar(tupla);
+        }
+
+        return listaADevolver;
     }
 
     /**
@@ -282,8 +358,33 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> ancho() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C,V>> lista = new Lista<>();
+
+        if (raiz != null) {
+            Cola<Nodo<C, V>> colaAuxiliar = new Cola<>();
+
+            colaAuxiliar.agregar(raiz);
+
+            while (!colaAuxiliar.vacio()) {
+
+                //saco el nodo de la cola
+                Nodo<C, V> nodoActual = colaAuxiliar.eliminar();
+
+                //guardo el nodo en la lista como tupla
+                Tupla<C, V> tupla = new Tupla<>(nodoActual.clave, nodoActual.valor);
+                lista.agregar(tupla);
+
+                //agrego a los hijos a la cola
+                if (nodoActual.hijoIzquierdo != null) {
+                    colaAuxiliar.agregar(nodoActual.hijoIzquierdo);
+                }
+
+                if (nodoActual.hijoDerecho != null) {
+                    colaAuxiliar.agregar(nodoActual.hijoDerecho);
+                }
+            }
+        }
+        return lista;
     }
 
     /**
