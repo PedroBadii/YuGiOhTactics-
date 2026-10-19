@@ -30,8 +30,22 @@ public class Combate {
      * @throws IllegalArgumentException si el tablero o la fuente de aleatoriedad son
      *                                  nulos, o los ciclos no son mayores a cero.
      */
+
+    private final Tablero tablero;
+    private final RNG rng;
+    private final int ciclosMaximos;
+
+
     public Combate(Tablero tablero, RNG rng, int ciclosMaximos) {
-        // TODO: Completar.
+        if (tablero == null || rng == null || ciclosMaximos < 0) {
+            throw new IllegalArgumentException();
+        }
+
+        this.tablero = tablero;
+        this.rng = rng;
+        this.ciclosMaximos = ciclosMaximos;
+
+
     }
 
     /**
