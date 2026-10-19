@@ -1,5 +1,8 @@
 package org.ayed.tft.combate;
 
+import org.ayed.tda.colaPrioridad.ColaPrioridad;
+import org.ayed.tda.comparador.Comparador;
+import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.tablero.Tablero;
 
@@ -34,6 +37,8 @@ public class Combate {
     private final Tablero tablero;
     private final RNG rng;
     private final int ciclosMaximos;
+    //uso una colaPrioridad ordenar los ataques
+    private ColaPrioridad<TurnoCampeon> colaTurnos;
 
 
     public Combate(Tablero tablero, RNG rng, int ciclosMaximos) {
@@ -44,6 +49,24 @@ public class Combate {
         this.tablero = tablero;
         this.rng = rng;
         this.ciclosMaximos = ciclosMaximos;
+
+        //creo el comparador de turnos para que los campeones ataquen
+        Comparador<TurnoCampeon> comparadorTurnos = new Comparador<TurnoCampeon>() {
+            @Override
+            public int comparar(TurnoCampeon t1, TurnoCampeon t2) {
+                int resultado;
+                if (t1.proximoCiclo < t2.proximoCiclo) {
+                    resultado = -1; // t1 tiene menor ciclo, gana prioridad
+                } else if (t1.proximoCiclo > t2.proximoCiclo) {
+                    resultado = 1;  // t2 tiene menor ciclo
+                } else {
+                    resultado = 0;  // Empate de turnos
+                }
+                return resultado;
+            }
+        };
+
+        colaTurnos = new ColaPrioridad<>(comparadorTurnos);
 
 
     }
@@ -69,4 +92,18 @@ public class Combate {
         // TODO: Completar.
         return null;
     }
+
+    //clase solo para usar los campeones en el constructor de combate
+    private class TurnoCampeon {
+        Campeon campeon;
+        boolean esAliado;
+        int proximoCiclo;
+
+        public TurnoCampeon(Campeon campeon, boolean esAliado, int proximoCiclo) {
+            this.campeon = campeon;
+            this.esAliado = esAliado;
+            this.proximoCiclo = proximoCiclo;
+        }
+    }
+
 }
