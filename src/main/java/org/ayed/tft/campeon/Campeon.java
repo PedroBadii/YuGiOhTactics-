@@ -290,11 +290,7 @@ public class Campeon {
      * @return true si le queda vida, false si fue derrotado.
      */
     public boolean estaVivo() {
-        boolean vivo = true;
-        if (vidaActual > 0) {
-            vivo = false;
-        }
-        return vivo;
+        return vidaActual>0;
     }
 
     /**
@@ -320,19 +316,26 @@ public class Campeon {
      * @throws IllegalStateException    si el campeón atacante fue derrotado.
      */
     public void atacar(Campeon objetivo, RNG rng) {
-        if (objetivo == null || rng == null || !objetivo.estaVivo()) { //"el objetivo no puede ser nulo y debe estar vivo"
+        if (objetivo == null || rng == null || !objetivo.estaVivo()) {
             throw new IllegalArgumentException();
-        } else if (this.vidaActual == 0) {
-            throw new IllegalStateException();
-        } else {
-            int danioBase = this.obtenerEstadistica(Estadistica.DANIO);
-            //aca calculo el rng para probar queda hardcodeado para pruebas fecha 27-9
-            int danioRng = rng.entero(-2, 2);
-            int danioTotal = danioBase + danioRng;
-            objetivo.recibirDanio(danioTotal);
-
-            this.manaActual += this.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE);
         }
+        if (!this.estaVivo()) { // Usá tu método estaVivo() que ya arreglaste!
+            throw new IllegalStateException();
+        }
+
+        int danioBase = this.obtenerEstadistica(Estadistica.DANIO);
+
+        // Asumiendo que te piden una variación, por ejemplo de -2 a +2
+        int variacion = rng.entero(-2, 2);
+        int danioTotal = danioBase + variacion;
+
+        // Atajamos el daño negativo (es mejor 0 que negativo, para que no explote recibirDanio)
+        if (danioTotal < 0) {
+            danioTotal = 0;
+        }
+
+        objetivo.recibirDanio(danioTotal);
+        this.manaActual += this.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE);
     }
 
     /**
