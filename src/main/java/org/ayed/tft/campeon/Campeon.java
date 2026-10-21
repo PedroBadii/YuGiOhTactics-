@@ -250,7 +250,7 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-        this.vidaActual = this.base.obtenerValor(Estadistica.VIDA); //paramétro enum
+        this.vidaActual = obtenerEstadistica(Estadistica.VIDA); //paramétro enum
         this.manaActual = 0;
     }
 

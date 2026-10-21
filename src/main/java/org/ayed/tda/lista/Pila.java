@@ -30,7 +30,7 @@ public class Pila<T> {
         ultimo = null;
         cantidadDatos = 0;
 
-        if (ultimo != null) {
+        if (pila.ultimo != null) {
 
             Nodo<T> iterador = pila.ultimo;
 
