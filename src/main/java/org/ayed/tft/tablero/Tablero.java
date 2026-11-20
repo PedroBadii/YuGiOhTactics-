@@ -158,6 +158,33 @@ public class Tablero {
     }
 
     /**
+     * Obtiene la posición actual de un campeón que está en el tablero.
+     *
+     * @param campeon Campeón cuya posición se busca. No puede ser nulo.
+     * @return la posición actual del campeón.
+     * @throws IllegalArgumentException si el campeón es nulo o no está en el tablero.
+     */
+    public Posicion obtenerPosicion(Campeon campeon) {
+        if (campeon == null) {
+            throw new IllegalArgumentException();
+        }
+
+        Posicion posicion = null;
+        for (int fila = 0; fila < filas && posicion == null; fila++) {
+            for (int columna = 0; columna < columnas && posicion == null; columna++) {
+                if (tablero.elemento(fila, columna) == campeon) {
+                    posicion = new Posicion(fila, columna);
+                }
+            }
+        }
+
+        if (posicion == null) {
+            throw new IllegalArgumentException("El campeón no está en el tablero.");
+        }
+        return posicion;
+    }
+
+    /**
      * Obtiene la cantidad de campeones que hay sobre el tablero.
      *
      * @return la cantidad de celdas ocupadas.

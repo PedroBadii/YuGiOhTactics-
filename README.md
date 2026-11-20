@@ -6,7 +6,7 @@
 
 ## Alumno
 
-- APELLIDO, NOMBRE - PADRÓN
+- BADII, PEDRO KATU
 
 ## Entregables
 

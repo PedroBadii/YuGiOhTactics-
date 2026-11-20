@@ -98,14 +98,15 @@ class CombateTest {
 
     @Test
     void El_bando_ganador_debe_conservar_campeones_vivos() {
-        tablero.colocar(FILA_ALIADA, 0, fuerte("Aliado"));
+        Campeon aliado = fuerte("Aliado");
+        tablero.colocar(FILA_ALIADA, 0, aliado);
         Campeon enemigo = debil("Enemigo");
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
 
         resolver(new Combate(tablero, new RNGFijo(), CICLOS_DE_SOBRA));
 
         assertFalse(enemigo.estaVivo(), "El bando perdedor se queda sin campeones vivos.");
-        assertTrue(tablero.obtener(FILA_ALIADA, 0).estaVivo());
+        assertTrue(aliado.estaVivo());
     }
 
     @Test
