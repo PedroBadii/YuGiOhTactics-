@@ -22,10 +22,12 @@ import org.ayed.tda.vector.VectorEstatico;
 public class Diccionario<C, V> {
     private VectorEstatico<Lista<Tupla<C, V>>> datos;
     // Completar con un valor apropiado según la teoría.
-    private static final double FACTOR_DEFAULT = 0;
+    private static final double FACTOR_DEFAULT = 0.8;
     private double factorDeCarga;
     private int tamanioTabla;
     private int cantidadDatos;
+
+    private static final String MENSAJE_ERROR = "Los parametros son incorrectos";
 
     /**
      * Función de hash. Obtiene el hash de la clave.
@@ -48,7 +50,7 @@ public class Diccionario<C, V> {
      * @return el índice de la clave.
      */
     private int obtenerIndice(C clave) {
-        return hashear(clave) % tamanioTabla;
+        return Math.floorMod(hashear(clave), tamanioTabla);
     }
 
     /**
@@ -62,8 +64,34 @@ public class Diccionario<C, V> {
      * @return el tamaño de la tabla.
      */
     private int calcularTamanioTabla(int tamanio) {
-        // TODO: Completar.
-        return 0;
+        //hago la división double, redondeo para arriba y recién ahí casteo int. Para que de más alto
+        int tamanioFinal = (int) Math.ceil((double) tamanio / factorDeCarga);
+
+        while (!esPrimo(tamanioFinal)) {
+            tamanioFinal++;
+        }
+
+        return tamanioFinal;
+    }
+
+    /**
+     * @param dato      dato a corroborar si es primo
+     *                  es mayor que cero, ya está corroborado en el constructor
+     * @return true solo si el dato es primo
+     */
+
+    private boolean esPrimo (int dato) {
+        boolean esPrimo = dato > 1; //para caso dato == 1, asi da false
+
+        int i=2;
+        while (esPrimo && i <= dato / i) {
+            if (dato % i == 0) {
+                esPrimo = false;
+            }
+            i++;
+        }
+
+        return esPrimo;
     }
 
     /**
@@ -81,7 +109,21 @@ public class Diccionario<C, V> {
      *                              de carga no es válido.
      */
     public Diccionario(int tamanio, double factorDeCarga) {
-        // TODO: Completar.
+
+        if (tamanio<=0 || factorDeCarga<=0 || factorDeCarga>1) {
+            throw new ExcepcionDiccionario(MENSAJE_ERROR);
+        }
+
+        this.factorDeCarga = factorDeCarga;
+        this.tamanioTabla = calcularTamanioTabla(tamanio);
+        cantidadDatos = 0;
+
+        datos = new VectorEstatico<>(tamanioTabla);
+
+        for (int i=0; i<tamanioTabla; i++) {
+            datos.asignar(i, new Lista<>());
+        }
+
     }
 
     /**
@@ -92,7 +134,7 @@ public class Diccionario<C, V> {
      * @throws ExcepcionDiccionario si el tamaño no es válido.
      */
     public Diccionario(int tamanio) {
-        this(tamanio, FACTOR_DEFAULT);
+        this(tamanio, FACTOR_DEFAULT); //llamada al constructor original
     }
 
     /**
@@ -103,6 +145,11 @@ public class Diccionario<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public Diccionario(Diccionario<C, V> diccionario) {
+
+        if (diccionario == null) {
+            throw new ExcepcionDiccionario(MENSAJE_ERROR);
+        }
+
         this.factorDeCarga = diccionario.factorDeCarga;
         this.tamanioTabla = diccionario.tamanioTabla;
         datos = new VectorEstatico<>(tamanioTabla);
@@ -123,8 +170,19 @@ public class Diccionario<C, V> {
      * anterior, devuelve null.
      */
     public V agregar(C clave, V valor) {
-        // TODO: Completar.
-        return (V) new Object();
+        Lista<Tupla<C, V>> lista = datos.obtener(obtenerIndice(clave));
+        Iterador<Tupla<C, V>> iterador = buscarIterador(lista, clave);
+        V valorAnterior = null;
+
+        if (iterador.haySiguiente()) {
+            valorAnterior = iterador.dato().valor();
+            iterador.modificarDato(new Tupla<>(clave, valor));
+        } else {
+            iterador.agregar(new Tupla<>(clave, valor));
+            cantidadDatos++;
+        }
+
+        return valorAnterior;
     }
 
     /**
@@ -140,8 +198,16 @@ public class Diccionario<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+        Lista<Tupla<C, V>> lista = datos.obtener(obtenerIndice(clave));
+        Iterador<Tupla<C, V>> iterador = buscarIterador(lista, clave);
+        V valorEliminado = null;
+
+        if (iterador.haySiguiente()) {
+            valorEliminado = iterador.eliminar().valor();
+            cantidadDatos--;
+        }
+
+        return valorEliminado;
     }
 
     /**
@@ -153,8 +219,48 @@ public class Diccionario<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+        Lista<Tupla<C, V>> lista = datos.obtener(obtenerIndice(clave));
+        Iterador<Tupla<C, V>> iterador = buscarIterador(lista, clave);
+        V valor = null;
+
+        if (iterador.haySiguiente()) {
+            valor = iterador.dato().valor();
+        }
+
+        return valor;
+    }
+
+    /**
+     * Devuelve true si las claves ingresadas son iguales.
+     * Contempla el caso en que ambas son null por separado para evitar errores
+     *
+     * @param claveActual
+     * @param claveBuscada
+     */
+    private boolean esMismaClave(C claveBuscada, C claveActual) {
+        return (claveBuscada == null && claveActual == null)
+                || (claveBuscada != null && claveBuscada.equals(claveActual));
+    }
+
+    /**
+     * Busca en una lista de tuplas la tupla cuya clave coincide con la clave ingresada
+     * @param       lista
+     * @param       clave
+     * @return      el iterador, es decir la referencia al nodo encontrado
+     */
+    private Iterador<Tupla<C, V>> buscarIterador(Lista<Tupla<C, V>> lista, C clave) {
+        Iterador<Tupla<C, V>> iterador = lista.iterador();
+        boolean encontrada = false;
+
+        while (iterador.haySiguiente() && !encontrada) {
+            if (esMismaClave(clave, iterador.dato().clave())) {
+                encontrada = true;
+            } else {
+                iterador.siguiente();
+            }
+        }
+
+        return iterador;
     }
 
     /**
@@ -162,9 +268,9 @@ public class Diccionario<C, V> {
      *
      * @return el tamaño del diccionario.
      */
+    //SE REFIERE AL TAMANIO OCUPADO, NO EL TOTAL
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -173,8 +279,7 @@ public class Diccionario<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return cantidadDatos ==0;
     }
 
     /**
