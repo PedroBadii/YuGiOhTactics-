@@ -1,5 +1,6 @@
 package org.ayed.tft.tablero;
 
+import org.ayed.tda.grafo.Grafo;
 import org.ayed.tda.matriz.Matriz;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
@@ -10,6 +11,8 @@ import org.ayed.tft.campeon.Campeon;
  * Es una grilla rectangular en la que cada celda aloja a lo sumo un campeón.
  */
 public class Tablero {
+    private static final int COSTO_MOVIMIENTO = 1;
+
     private final int filas;
     private final int columnas;
     private final Matriz<Campeon> tablero;
@@ -169,5 +172,70 @@ public class Tablero {
             }
         }
         return totalCampeones;
+    }
+
+    /**
+     * Construye un grafo de las casillas transitables del tablero.
+     * <p>
+     * Las casillas vacías son transitables. La posición de origen también se
+     * incluye aunque esté ocupada, mientras que las demás casillas ocupadas
+     * bloquean el paso. Las aristas conectan únicamente casillas ortogonales
+     * adyacentes y tienen costo uniforme.
+     *
+     * @param origen Posición del campeón que se mueve. Debe pertenecer al tablero.
+     * @return un grafo nuevo que representa el estado actual del tablero.
+     * @throws IllegalArgumentException si el origen es nulo.
+     * @throws PosicionInvalidaException si el origen está fuera del tablero.
+     */
+    public Grafo<Posicion> construirGrafo(Posicion origen) {
+        if (origen == null) {
+            throw new IllegalArgumentException();
+        }
+        if (!esPosicionValida(origen.obtenerFila(), origen.obtenerColumna())) {
+            throw new PosicionInvalidaException();
+        }
+
+        Grafo<Posicion> grafo = new Grafo<>();
+        for (int fila = 0; fila < filas; fila++) {
+            for (int columna = 0; columna < columnas; columna++) {
+                if (esTransitable(fila, columna, origen)) {
+                    grafo.agregarVertice(new Posicion(fila, columna));
+                }
+            }
+        }
+
+        for (int fila = 0; fila < filas; fila++) {
+            for (int columna = 0; columna < columnas; columna++) {
+                if (esTransitable(fila, columna, origen)) {
+                    agregarAristaSiTransitable(grafo, fila, columna, fila + 1, columna, origen);
+                    agregarAristaSiTransitable(grafo, fila, columna, fila, columna + 1, origen);
+                }
+            }
+        }
+        return grafo;
+    }
+
+    private boolean esTransitable(int fila, int columna, Posicion origen) {
+        boolean esTransitable = false;
+        if (esPosicionValida(fila, columna)) {
+            esTransitable = tablero.elemento(fila, columna) == null
+                    || (fila == origen.obtenerFila() && columna == origen.obtenerColumna());
+        }
+        return esTransitable;
+    }
+
+    private void agregarAristaSiTransitable(
+            Grafo<Posicion> grafo,
+            int filaOrigen,
+            int columnaOrigen,
+            int filaDestino,
+            int columnaDestino,
+            Posicion origen) {
+        if (esTransitable(filaOrigen, columnaOrigen, origen)
+                && esTransitable(filaDestino, columnaDestino, origen)) {
+            Posicion posicionOrigen = new Posicion(filaOrigen, columnaOrigen);
+            Posicion posicionDestino = new Posicion(filaDestino, columnaDestino);
+            grafo.agregarArista(posicionOrigen, posicionDestino, COSTO_MOVIMIENTO);
+        }
     }
 }

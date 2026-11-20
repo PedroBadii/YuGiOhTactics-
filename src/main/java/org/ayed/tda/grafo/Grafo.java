@@ -1,6 +1,12 @@
 package org.ayed.tda.grafo;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.ayed.tda.diccionario.Diccionario;
+import org.ayed.tda.iterador.Iterador;
+import org.ayed.tda.lista.Cola;
+import org.ayed.tda.lista.Lista;
 
 /**
  * Esta implementación de Grafo representa un grafo no
@@ -13,6 +19,9 @@ import java.util.*;
  * define a partir de los vértices.
  */
 public class Grafo<T> {
+    private static final int DISTANCIA_INICIAL = 0;
+    private static final int COSTO_POR_ARISTA = 1;
+
     protected final Map<T, Map<T, Integer>> adyacencias;
     protected static final int INFINITO = 99999; // Ajustar si es necesario.
     protected static final int SIN_PESO = 1; // Ajustar si es necesario.
@@ -148,5 +157,69 @@ public class Grafo<T> {
             throw new ExcepcionGrafo("El vértice no existe.");
         }
         return adyacencias.get(vertice);
+    }
+
+    /**
+     * Obtiene una lista propia de los vértices adyacentes a uno existente.
+     *
+     * @param vertice Vértice cuyos vecinos se consultan.
+     * @return lista de vértices adyacentes.
+     * @throws ExcepcionGrafo si el vértice no existe en el grafo.
+     */
+    public Lista<T> obtenerVecinos(T vertice) {
+        Lista<T> vecinos = new Lista<>();
+        for (T vecino : obtenerAdyacentes(vertice).keySet()) {
+            vecinos.agregar(vecino);
+        }
+        return vecinos;
+    }
+
+    /**
+     * Recorre en anchura todos los vértices alcanzables desde el origen.
+     * <p>
+     * Cada arista cuenta como un paso; el resultado es un camino de costo
+     * mínimo cuando todas las aristas tienen el mismo peso.
+     *
+     * @param origen Vértice desde el que comienza el recorrido. No puede ser nulo
+     *               y debe pertenecer al grafo.
+     * @param capacidadMaxima Cantidad máxima de vértices que se espera recorrer.
+     *                        Debe ser mayor a cero.
+     * @return resultado con distancias mínimas y predecesores.
+     * @throws IllegalArgumentException si el origen es nulo o la capacidad no
+     *                                  es mayor a cero.
+     * @throws ExcepcionGrafo si el origen no pertenece al grafo.
+     */
+    public ResultadoRecorrido<T> recorrerEnAnchura(T origen, int capacidadMaxima) {
+        if (origen == null || capacidadMaxima <= DISTANCIA_INICIAL) {
+            throw new IllegalArgumentException();
+        }
+
+        obtenerAdyacentes(origen);
+
+        Cola<T> pendientes = new Cola<>();
+        Diccionario<T, Integer> distancias = new Diccionario<>(capacidadMaxima);
+        Diccionario<T, T> predecesores = new Diccionario<>(capacidadMaxima);
+
+        pendientes.agregar(origen);
+        distancias.agregar(origen, DISTANCIA_INICIAL);
+
+        while (!pendientes.vacio()) {
+            T actual = pendientes.eliminar();
+            Lista<T> vecinos = obtenerVecinos(actual);
+            Iterador<T> iteradorVecinos = vecinos.iterador();
+            while (iteradorVecinos.haySiguiente()) {
+                T vecino = iteradorVecinos.dato();
+                if (distancias.obtenerValor(vecino) == null) {
+                    int distanciaVecino =
+                            distancias.obtenerValor(actual) + COSTO_POR_ARISTA;
+                    distancias.agregar(vecino, distanciaVecino);
+                    predecesores.agregar(vecino, actual);
+                    pendientes.agregar(vecino);
+                }
+                iteradorVecinos.siguiente();
+            }
+        }
+
+        return new ResultadoRecorrido<>(distancias, predecesores);
     }
 }

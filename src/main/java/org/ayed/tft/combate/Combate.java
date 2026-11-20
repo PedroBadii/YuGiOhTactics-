@@ -25,6 +25,7 @@ public class Combate {
     private final int ciclosMaximos;
     //uso una colaPrioridad ordenar los ataques
     private ColaPrioridad<TurnoCampeon> colaTurnos;
+    private final VectorDinamico<TurnoCampeon> turnos;
     private int cicloActual;
 
     /**
@@ -69,6 +70,7 @@ public class Combate {
             }
         };
         colaTurnos = new ColaPrioridad<>(comparadorTurnos);
+        turnos = new VectorDinamico<>();
 
         int filas = tablero.obtenerFilas();;
         int columnas = tablero.obtenerColumnas();
@@ -89,7 +91,7 @@ public class Combate {
                     int cadencia = campeonActual.obtenerEstadistica(Estadistica.CADENCIA);
 
                     TurnoCampeon turno = new TurnoCampeon(campeonActual, esAliado, cadencia);
-
+                    turnos.agregar(turno);
                     this.colaTurnos.agregar(turno);
                 }
             }
@@ -103,40 +105,35 @@ public class Combate {
      * instante. No tiene efecto si el combate ya terminó.
      */
     public void avanzar() {
+        if (obtenerResultado() == Resultado.EN_CURSO) {
+            VectorDinamico<TurnoCampeon> atacaronEsteCiclo = new VectorDinamico<>();
 
-        if (obtenerResultado() != Resultado.EN_CURSO) {
-            return;
-        }
+            while (!colaTurnos.vacio() && colaTurnos.siguiente().proximoCiclo <= cicloActual) {
+                TurnoCampeon campeonConTurno = colaTurnos.eliminar();
+                Campeon atacante = campeonConTurno.campeon;
 
-        VectorDinamico<TurnoCampeon> atacaronEsteCiclo = new VectorDinamico<>();
+                if (atacante.estaVivo()) {
+                    Campeon objetivo = obtenerObjetivoDelTurno(campeonConTurno);
 
-        // el <= acá abajo es por si algún campeon tiene cadencia 0
-        while (!colaTurnos.vacio() && colaTurnos.siguiente().proximoCiclo <= cicloActual) {
-            TurnoCampeon campeonConTurno = colaTurnos.eliminar();
-            Campeon atacante = campeonConTurno.campeon;
+                    if (objetivo != null) {
+                        atacante.atacar(objetivo, rng);
+                    }
 
-            if (atacante.estaVivo()) {
-
-                Campeon objetivo = buscarObjetivoAleatorio(!campeonConTurno.esAliado);
-
-                if (objetivo != null) {
-                    atacante.atacar(objetivo, rng);
+                    int cadencia = atacante.obtenerEstadistica(Estadistica.CADENCIA);
+                    campeonConTurno.proximoCiclo = cicloActual + cadencia;
+                    atacaronEsteCiclo.agregar(campeonConTurno);
                 }
-
-                int cadencia = atacante.obtenerEstadistica(Estadistica.CADENCIA);
-                campeonConTurno.proximoCiclo = cicloActual + cadencia;
-                atacaronEsteCiclo.agregar(campeonConTurno);
             }
-        }
 
-        for (int i = 0; i < atacaronEsteCiclo.tamanio(); i++) {
-            TurnoCampeon turno = atacaronEsteCiclo.obtener(i);
-            if (turno.campeon.estaVivo()) {
-                colaTurnos.agregar(turno);
+            for (int i = 0; i < atacaronEsteCiclo.tamanio(); i++) {
+                TurnoCampeon turno = atacaronEsteCiclo.obtener(i);
+                if (turno.campeon.estaVivo()) {
+                    colaTurnos.agregar(turno);
+                }
             }
-        }
 
-        cicloActual++;
+            cicloActual++;
+        }
     }
 
     /**
@@ -149,41 +146,35 @@ public class Combate {
     public Resultado obtenerResultado() {
         int aliadosVivos = 0;
         int enemigosVivos = 0;
-        int filas = tablero.obtenerFilas();
-        int columnas = tablero.obtenerColumnas();
-
-        for (int i = 0; i < filas; i++) {
-            boolean esAliado = (i >= filas / 2);
-
-            for (int j = 0; j < columnas; j++) {
-                Campeon campeonActual = tablero.obtener(i, j);
-
-                if (campeonActual != null && campeonActual.estaVivo()) {
-                    if (esAliado) {
-                        aliadosVivos++;
-                    } else {
-                        enemigosVivos++;
-                    }
+        for (int i = 0; i < turnos.tamanio(); i++) {
+            TurnoCampeon turno = turnos.obtener(i);
+            if (turno.campeon.estaVivo()) {
+                if (turno.esAliado) {
+                    aliadosVivos++;
+                } else {
+                    enemigosVivos++;
                 }
             }
         }
 
+        Resultado resultado = Resultado.EN_CURSO;
         if ((aliadosVivos == 0 && enemigosVivos == 0) || cicloActual >= ciclosMaximos) {
-            return Resultado.EMPATE;
+            resultado = Resultado.EMPATE;
         } else if (enemigosVivos == 0) {
-            return Resultado.GANAN_ALIADOS;
+            resultado = Resultado.GANAN_ALIADOS;
         } else if (aliadosVivos == 0) {
-            return Resultado.GANAN_ENEMIGOS;
-        } else {
-            return Resultado.EN_CURSO;
+            resultado = Resultado.GANAN_ENEMIGOS;
         }
+        return resultado;
     }
 
     //clase solo para usar los campeones en el constructor de combate y en avanzar
     private class TurnoCampeon {
-        Campeon campeon;
-        boolean esAliado;
-        int proximoCiclo;
+        private final Campeon campeon;
+        private final boolean esAliado;
+        private int proximoCiclo;
+        private Campeon objetivo;
+        private boolean objetivoInicialAsignado;
 
         /**
          * Constructor de TurnoCampeon.
@@ -192,11 +183,25 @@ public class Combate {
          * @param esAliado     true si el campeón pertenece al bando aliado.
          * @param proximoCiclo Ciclo en el que le corresponde actuar.
          */
-        public TurnoCampeon(Campeon campeon, boolean esAliado, int proximoCiclo) {
+        private TurnoCampeon(Campeon campeon, boolean esAliado, int proximoCiclo) {
             this.campeon = campeon;
             this.esAliado = esAliado;
             this.proximoCiclo = proximoCiclo;
         }
+    }
+
+    private Campeon obtenerObjetivoDelTurno(TurnoCampeon turno) {
+        Campeon objetivo = turno.objetivo;
+        if (!turno.objetivoInicialAsignado) {
+            objetivo = buscarObjetivoAleatorio(!turno.esAliado);
+            turno.objetivo = objetivo;
+            turno.objetivoInicialAsignado = true;
+        }
+        if (objetivo != null && !objetivo.estaVivo()) {
+            objetivo = null;
+            turno.objetivo = null;
+        }
+        return objetivo;
     }
 
     /**
@@ -207,32 +212,18 @@ public class Combate {
      * @return un campeon aleatorio del bando seleccionado
      */
     private Campeon buscarObjetivoAleatorio(boolean buscarAliado) {
-
-        Campeon candidato = null;
-
         VectorDinamico<Campeon> posiblesObjetivos = new VectorDinamico<>();
-
-        int filas = tablero.obtenerFilas();
-        int columnas = tablero.obtenerColumnas();
-
-        for (int i = 0; i < filas; i++) {
-            //el tablero se dibuja desde arriba, los aliados estás en las últias filas
-            boolean esAliado = (i >= filas / 2);
-
-            if (esAliado == buscarAliado) {
-                for (int j = 0; j < columnas; j++) {
-                    candidato = tablero.obtener(i, j);
-                    if (candidato != null && candidato.estaVivo()) {
-                        posiblesObjetivos.agregar(candidato);
-                    }
-                }
+        for (int i = 0; i < turnos.tamanio(); i++) {
+            TurnoCampeon turno = turnos.obtener(i);
+            if (turno.esAliado == buscarAliado && turno.campeon.estaVivo()) {
+                posiblesObjetivos.agregar(turno.campeon);
             }
         }
 
         Campeon aleatorio = null;
 
         if (posiblesObjetivos.tamanio() != 0) {
-            int indiceAleatorio = rng.entero(0, posiblesObjetivos.tamanio() - 1);
+            int indiceAleatorio = rng.entero(0, posiblesObjetivos.tamanio());
             aleatorio = posiblesObjetivos.obtener(indiceAleatorio);
         }
 

@@ -1,7 +1,6 @@
 package org.ayed.tft.tablero;
 
-import org.ayed.tda.diccionario.Diccionario;
-import org.ayed.tda.lista.Pila;
+import org.ayed.tda.grafo.ResultadoRecorrido;
 import org.ayed.tda.vector.VectorDinamico;
 
 /**
@@ -11,16 +10,10 @@ import org.ayed.tda.vector.VectorDinamico;
  * distancias y reconstruir caminos.
  */
 public final class ResultadoBusqueda {
-    private static final int DISTANCIA_INALCANZABLE = -1;
+    private final ResultadoRecorrido<Posicion> recorrido;
 
-    private final Diccionario<Posicion, Integer> distancias;
-    private final Diccionario<Posicion, Posicion> predecesores;
-
-    ResultadoBusqueda(
-            Diccionario<Posicion, Integer> distancias,
-            Diccionario<Posicion, Posicion> predecesores) {
-        this.distancias = distancias;
-        this.predecesores = predecesores;
+    ResultadoBusqueda(ResultadoRecorrido<Posicion> recorrido) {
+        this.recorrido = recorrido;
     }
 
     /**
@@ -35,13 +28,7 @@ public final class ResultadoBusqueda {
         if (destino == null) {
             throw new IllegalArgumentException();
         }
-
-        Integer distanciaEncontrada = distancias.obtenerValor(destino);
-        int distancia = DISTANCIA_INALCANZABLE;
-        if (distanciaEncontrada != null) {
-            distancia = distanciaEncontrada;
-        }
-        return distancia;
+        return recorrido.obtenerDistancia(destino);
     }
 
     /**
@@ -56,19 +43,6 @@ public final class ResultadoBusqueda {
         if (destino == null) {
             throw new IllegalArgumentException();
         }
-
-        VectorDinamico<Posicion> camino = new VectorDinamico<>();
-        if (distancias.obtenerValor(destino) != null) {
-            Pila<Posicion> caminoInverso = new Pila<>();
-            Posicion actual = destino;
-            while (actual != null) {
-                caminoInverso.agregar(actual);
-                actual = predecesores.obtenerValor(actual);
-            }
-            while (!caminoInverso.vacio()) {
-                camino.agregar(caminoInverso.eliminar());
-            }
-        }
-        return camino;
+        return recorrido.obtenerCaminoHasta(destino);
     }
 }
