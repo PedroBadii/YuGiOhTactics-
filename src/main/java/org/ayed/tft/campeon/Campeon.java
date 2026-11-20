@@ -6,6 +6,8 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tda.vector.VectorDinamico;
+import org.ayed.tft.sinergia.EstrellaGuardiana;
+import org.ayed.tft.sinergia.Tipo;
 
 import java.util.EmptyStackException;
 import java.util.Objects;
@@ -18,25 +20,11 @@ import java.util.Objects;
  * vida actual y maná acumulado, entre otros.
  */
 public class Campeon {
-    /**
-     * Constructor de Campeon.
-     * <p>
-     * El campeón se crea con una estrella, con la vida completa, sin maná, y
-     * con todas las estadísticas base que sean necesarias.
-     *
-     * @param nombre Nombre del campeón.
-     *               No puede ser nulo ni vacío.
-     * @param rareza Rareza del campeón.
-     *               No puede ser nula.
-     * @param base   Estadísticas base, sin escalar y sin objetos.
-     *               No puede ser nula.
-     * @throws IllegalArgumentException si el nombre es nulo o vacío, o la rareza o las
-     *                                  estadísticas son nulas.
-     */
-
     private final String nombre;
     private final Rareza rareza;
     private final Estadisticas base;
+    private final EstrellaGuardiana estrellaGuardiana;
+    private final Tipo tipo;
     private int nivelEstrella;
     private int vidaActual;
     private int manaActual;
@@ -50,13 +38,51 @@ public class Campeon {
     private VectorEstatico<Objeto> equipamiento;
     private int cantidadObjetos;
 
+    /**
+     * Crea un campeón con los rasgos predeterminados Sol y Guerrero.
+     *
+     * @param nombre Nombre del campeón.
+     *               No puede ser nulo ni vacío.
+     * @param rareza Rareza del campeón.
+     *               No puede ser nula.
+     * @param base Estadísticas base, sin escalar y sin objetos.
+     *             No puede ser nula.
+     * @throws IllegalArgumentException si el nombre es nulo o vacío, o algún argumento es nulo.
+     */
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
-        if (nombre == null || nombre.isEmpty() || rareza == null || base == null) {
+        this(nombre, rareza, base, EstrellaGuardiana.SOL, Tipo.GUERRERO);
+    }
+
+    /**
+     * Crea un campeón con sus rasgos asignados explícitamente.
+     *
+     * @param nombre Nombre del campeón.
+     *               No puede ser nulo ni vacío.
+     * @param rareza Rareza del campeón.
+     *               No puede ser nula.
+     * @param base Estadísticas base, sin escalar y sin objetos.
+     *             No puede ser nula.
+     * @param estrellaGuardiana Estrella guardiana del campeón.
+     *                          No puede ser nula.
+     * @param tipo Tipo del campeón.
+     *             No puede ser nulo.
+     * @throws IllegalArgumentException si algún argumento es nulo o el nombre es vacío.
+     */
+    public Campeon(
+            String nombre,
+            Rareza rareza,
+            Estadisticas base,
+            EstrellaGuardiana estrellaGuardiana,
+            Tipo tipo) {
+        if (nombre == null || nombre.isEmpty() || rareza == null || base == null
+                || estrellaGuardiana == null || tipo == null) {
             throw new IllegalArgumentException();
         } else {
             this.nombre = nombre;
             this.rareza = rareza;
             this.base = base;
+            this.estrellaGuardiana = estrellaGuardiana;
+            this.tipo = tipo;
             this.nivelEstrella = 1;
             this.vidaActual = base.obtenerValor(Estadistica.VIDA);
             //tengo que decirle de donde sacar VIDA, por eso Estadictica.VIDA. Por ser enum
@@ -83,6 +109,8 @@ public class Campeon {
             this.nombre = campeon.nombre;
             this.rareza = campeon.rareza;
             this.base = campeon.base;
+            this.estrellaGuardiana = campeon.estrellaGuardiana;
+            this.tipo = campeon.tipo;
             this.nivelEstrella = campeon.nivelEstrella;
             this.vidaActual = campeon.base.obtenerValor(Estadistica.VIDA);
             this.manaActual = 0;
@@ -107,6 +135,24 @@ public class Campeon {
      */
     public Rareza obtenerRareza() {
         return this.rareza;
+    }
+
+    /**
+     * Obtiene la estrella guardiana del campeón.
+     *
+     * @return su estrella guardiana.
+     */
+    public EstrellaGuardiana obtenerEstrellaGuardiana() {
+        return this.estrellaGuardiana;
+    }
+
+    /**
+     * Obtiene el tipo del campeón.
+     *
+     * @return su tipo.
+     */
+    public Tipo obtenerTipo() {
+        return this.tipo;
     }
 
     /**
@@ -171,6 +217,32 @@ public class Campeon {
             }
             return (this.base.obtenerValor(estadistica)*multiplicadorEstrella + bonificacionObjetos);
         }
+    }
+
+    /**
+     * Obtiene una estadística con una bonificación contextual.
+     * <p>
+     * El maná máximo no puede ser menor a cero y la cadencia no puede ser menor
+     * a un ciclo.
+     *
+     * @param estadistica Estadística a consultar.
+     *                    No puede ser nula.
+     * @param bonificacion Bonificación plana que se suma a la estadística.
+     * @return el valor efectivo con la bonificación aplicada.
+     * @throws IllegalArgumentException si la estadística es nula.
+     */
+    public int obtenerEstadistica(Estadistica estadistica, int bonificacion) {
+        if (estadistica == null) {
+            throw new IllegalArgumentException();
+        }
+
+        int valor = this.obtenerEstadistica(estadistica) + bonificacion;
+        if (estadistica == Estadistica.MANA_MAXIMO && valor < 0) {
+            valor = 0;
+        } else if (estadistica == Estadistica.CADENCIA && valor < 1) {
+            valor = 1;
+        }
+        return valor;
     }
 
     /**
@@ -250,7 +322,20 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-        this.vidaActual = obtenerEstadistica(Estadistica.VIDA); //paramétro enum
+        this.reiniciar(0);
+    }
+
+    /**
+     * Reinicia al campeón con una bonificación adicional de vida máxima.
+     *
+     * @param bonificacionVida Bonificación de vida. No puede ser negativa.
+     * @throws IllegalArgumentException si la bonificación es negativa.
+     */
+    public void reiniciar(int bonificacionVida) {
+        if (bonificacionVida < 0) {
+            throw new IllegalArgumentException();
+        }
+        this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA, bonificacionVida);
         this.manaActual = 0;
     }
 
@@ -316,6 +401,24 @@ public class Campeon {
      * @throws IllegalStateException    si el campeón atacante fue derrotado.
      */
     public void atacar(Campeon objetivo, RNG rng) {
+        this.atacar(objetivo, rng, 0, 0);
+    }
+
+    /**
+     * Ataca aplicando bonificaciones contextuales al daño y al maná ganado.
+     *
+     * @param objetivo Objetivo del ataque. No puede ser nulo ni estar derrotado.
+     * @param rng Fuente de aleatoriedad para el daño. No puede ser nula.
+     * @param bonificacionDanio Bonus plano al daño del ataque.
+     * @param bonificacionMana Bonus plano al maná ganado por atacar.
+     * @throws IllegalArgumentException si el objetivo no es válido o la fuente de azar es nula.
+     * @throws IllegalStateException si el atacante fue derrotado.
+     */
+    public void atacar(
+            Campeon objetivo,
+            RNG rng,
+            int bonificacionDanio,
+            int bonificacionMana) {
         if (objetivo == null || rng == null || !objetivo.estaVivo()) {
             throw new IllegalArgumentException();
         }
@@ -323,7 +426,7 @@ public class Campeon {
             throw new IllegalStateException();
         }
 
-        int danioBase = this.obtenerEstadistica(Estadistica.DANIO);
+        int danioBase = this.obtenerEstadistica(Estadistica.DANIO, bonificacionDanio);
 
         // Asumiendo que te piden una variación, por ejemplo de -2 a +2
         int variacion = rng.entero(-2, 2);
@@ -335,7 +438,7 @@ public class Campeon {
         }
 
         objetivo.recibirDanio(danioTotal);
-        this.manaActual += this.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE);
+        this.manaActual += this.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE, bonificacionMana);
     }
 
     /**

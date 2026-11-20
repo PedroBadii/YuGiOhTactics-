@@ -8,6 +8,11 @@ import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.rng.RNG;
+import org.ayed.tft.sinergia.CalculadoraSinergias;
+import org.ayed.tft.sinergia.EstrellaGuardiana;
+import org.ayed.tft.sinergia.Sinergia;
+import org.ayed.tft.sinergia.SinergiaActiva;
+import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.tablero.Posicion;
 import org.ayed.tft.tablero.Tablero;
 
@@ -29,6 +34,8 @@ public class Combate {
     //uso una colaPrioridad ordenar los ataques
     private ColaPrioridad<TurnoCampeon> colaTurnos;
     private final VectorDinamico<TurnoCampeon> turnos;
+    private final VectorDinamico<SinergiaActiva> sinergiasAliadas;
+    private final VectorDinamico<SinergiaActiva> sinergiasEnemigas;
     private int cicloActual;
 
     /**
@@ -72,33 +79,131 @@ public class Combate {
                 return resultado;
             }
         };
-        colaTurnos = new ColaPrioridad<>(comparadorTurnos);
-        turnos = new VectorDinamico<>();
+        this.colaTurnos = new ColaPrioridad<>(comparadorTurnos);
+        this.turnos = new VectorDinamico<>();
 
-        int filas = tablero.obtenerFilas();;
+        VectorDinamico<Campeon> aliados = new VectorDinamico<>();
+        VectorDinamico<Campeon> enemigos = new VectorDinamico<>();
+        int filas = tablero.obtenerFilas();
         int columnas = tablero.obtenerColumnas();
-
-        for (int i = 0; i<filas; i++) {
-
-            boolean esAliado = false;
-            if (i >= filas / 2) {
-                esAliado = true;
-            }
-
-            for (int j = 0; j < columnas;j++) {
-                Campeon campeonActual = tablero.obtener(i,j);
-
-                if (campeonActual != null) {
-                    campeonActual.reiniciar();
-
-                    int cadencia = campeonActual.obtenerEstadistica(Estadistica.CADENCIA);
-
-                    TurnoCampeon turno = new TurnoCampeon(campeonActual, esAliado, cadencia);
-                    turnos.agregar(turno);
-                    this.colaTurnos.agregar(turno);
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                Campeon campeon = tablero.obtener(i, j);
+                if (campeon != null) {
+                    if (i >= filas / 2) {
+                        aliados.agregar(campeon);
+                    } else {
+                        enemigos.agregar(campeon);
+                    }
                 }
             }
         }
+
+        CalculadoraSinergias calculadora = new CalculadoraSinergias();
+        this.sinergiasAliadas = calculadora.calcular(aliados);
+        this.sinergiasEnemigas = calculadora.calcular(enemigos);
+        agregarTurnos(enemigos, false, this.sinergiasEnemigas);
+        agregarTurnos(aliados, true, this.sinergiasAliadas);
+    }
+
+    private void agregarTurnos(
+            VectorDinamico<Campeon> campeones,
+            boolean esAliado,
+            VectorDinamico<SinergiaActiva> sinergias) {
+        for (int i = 0; i < campeones.tamanio(); i++) {
+            Campeon campeon = campeones.obtener(i);
+            int bonificacionVida = obtenerBonificacionTipo(sinergias, Estadistica.VIDA);
+            campeon.reiniciar(bonificacionVida);
+            int cadencia = obtenerEstadisticaEnCombate(
+                    campeon, Estadistica.CADENCIA, sinergias);
+            TurnoCampeon turno = new TurnoCampeon(campeon, esAliado, cadencia);
+            this.turnos.agregar(turno);
+            this.colaTurnos.agregar(turno);
+        }
+    }
+
+    /**
+     * Obtiene el valor de una estadística durante este combate, incluyendo las
+     * bonificaciones activas del bando del campeón.
+     *
+     * @param campeon Campeón que participa en este combate.
+     *                No puede ser nulo ni ajeno al combate.
+     * @param estadistica Estadística a consultar.
+     *                    No puede ser nula.
+     * @return el valor efectivo durante el combate.
+     * @throws IllegalArgumentException si el campeón o la estadística no son válidos.
+     */
+    public int obtenerEstadisticaEfectiva(Campeon campeon, Estadistica estadistica) {
+        if (campeon == null || estadistica == null) {
+            throw new IllegalArgumentException();
+        }
+        TurnoCampeon turno = obtenerTurno(campeon);
+        int estadisticaEfectiva = obtenerEstadisticaEnCombate(
+                campeon, estadistica, obtenerSinergias(turno));
+        return estadisticaEfectiva;
+    }
+
+    private TurnoCampeon obtenerTurno(Campeon campeon) {
+        TurnoCampeon turnoBuscado = null;
+        for (int i = 0; i < this.turnos.tamanio(); i++) {
+            TurnoCampeon turno = this.turnos.obtener(i);
+            if (turno.campeon == campeon) {
+                turnoBuscado = turno;
+            }
+        }
+        if (turnoBuscado == null) {
+            throw new IllegalArgumentException();
+        }
+        return turnoBuscado;
+    }
+
+    private VectorDinamico<SinergiaActiva> obtenerSinergias(TurnoCampeon turno) {
+        VectorDinamico<SinergiaActiva> sinergias;
+        if (turno.esAliado) {
+            sinergias = this.sinergiasAliadas;
+        } else {
+            sinergias = this.sinergiasEnemigas;
+        }
+        return sinergias;
+    }
+
+    private int obtenerEstadisticaEnCombate(
+            Campeon campeon,
+            Estadistica estadistica,
+            VectorDinamico<SinergiaActiva> sinergias) {
+        int bonificacion = obtenerBonificacionTipo(sinergias, estadistica);
+        return campeon.obtenerEstadistica(estadistica, bonificacion);
+    }
+
+    private int obtenerBonificacionTipo(
+            VectorDinamico<SinergiaActiva> sinergias,
+            Estadistica estadistica) {
+        int bonificacion = 0;
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            SinergiaActiva activa = sinergias.obtener(i);
+            if (activa.obtenerSinergia() instanceof Tipo
+                    && activa.obtenerEstadisticaBonificada() == estadistica) {
+                bonificacion += activa.obtenerBonificacion();
+            }
+        }
+        return bonificacion;
+    }
+
+    private int obtenerBonificacionEstrella(
+            TurnoCampeon atacante,
+            Campeon objetivo) {
+        int bonificacion = 0;
+        EstrellaGuardiana estrella = atacante.campeon.obtenerEstrellaGuardiana();
+        if (estrella.obtenerEstrellaDebil().equals(objetivo.obtenerEstrellaGuardiana())) {
+            VectorDinamico<SinergiaActiva> sinergias = obtenerSinergias(atacante);
+            for (int i = 0; i < sinergias.tamanio(); i++) {
+                SinergiaActiva activa = sinergias.obtener(i);
+                if (activa.obtenerSinergia().equals(estrella)) {
+                    bonificacion = activa.obtenerBonificacion();
+                }
+            }
+        }
+        return bonificacion;
     }
 
     /**
@@ -117,7 +222,10 @@ public class Combate {
 
                 if (atacante.estaVivo()) {
                     ejecutarAccion(campeonConTurno);
-                    int cadencia = atacante.obtenerEstadistica(Estadistica.CADENCIA);
+                    int cadencia = obtenerEstadisticaEnCombate(
+                            atacante,
+                            Estadistica.CADENCIA,
+                            obtenerSinergias(campeonConTurno));
                     campeonConTurno.proximoCiclo = cicloActual + cadencia;
                     atacaronEsteCiclo.agregar(campeonConTurno);
                 }
@@ -195,13 +303,19 @@ public class Combate {
         ResultadoRecorrido<Posicion> recorrido =
                 grafo.recorrerEnAnchura(origen, capacidadMaxima);
         Campeon objetivo = obtenerObjetivoDelTurno(turno, origen, recorrido);
+        VectorDinamico<SinergiaActiva> sinergias = obtenerSinergias(turno);
 
         if (objetivo != null) {
             Posicion posicionObjetivo = tablero.obtenerPosicion(objetivo);
-            int rango = atacante.obtenerEstadistica(Estadistica.RANGO);
+            int rango = obtenerEstadisticaEnCombate(atacante, Estadistica.RANGO, sinergias);
             int distanciaManhattan = calcularDistanciaManhattan(origen, posicionObjetivo);
             if (distanciaManhattan <= rango) {
-                atacante.atacar(objetivo, rng);
+                int bonificacionDanio =
+                        obtenerBonificacionTipo(sinergias, Estadistica.DANIO)
+                                + obtenerBonificacionEstrella(turno, objetivo);
+                int bonificacionMana =
+                        obtenerBonificacionTipo(sinergias, Estadistica.MANA_POR_ATAQUE);
+                atacante.atacar(objetivo, rng, bonificacionDanio, bonificacionMana);
             } else {
                 Posicion casillaDeAtaque = obtenerCasillaDeAtaqueMasCercana(
                         origen, posicionObjetivo, rango, recorrido);
@@ -241,7 +355,10 @@ public class Combate {
         Campeon objetivoSinCaminoMasCercano = null;
         int distanciaMinima = Integer.MAX_VALUE;
         int distanciaManhattanMinima = Integer.MAX_VALUE;
-        int rango = turnoAtacante.campeon.obtenerEstadistica(Estadistica.RANGO);
+        int rango = obtenerEstadisticaEnCombate(
+                turnoAtacante.campeon,
+                Estadistica.RANGO,
+                obtenerSinergias(turnoAtacante));
 
         for (int i = 0; i < turnos.tamanio(); i++) {
             TurnoCampeon turno = turnos.obtener(i);
