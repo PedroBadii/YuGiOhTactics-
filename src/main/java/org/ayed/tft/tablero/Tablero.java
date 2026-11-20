@@ -10,6 +10,10 @@ import org.ayed.tft.campeon.Campeon;
  * Es una grilla rectangular en la que cada celda aloja a lo sumo un campeón.
  */
 public class Tablero {
+    private final int filas;
+    private final int columnas;
+    private final Matriz<Campeon> tablero;
+
     /**
      * Constructor de Tablero.
      *
@@ -19,11 +23,6 @@ public class Tablero {
      *                 Debe ser mayor a cero.
      * @throws IllegalArgumentException si alguna dimensión no es mayor a cero.
      */
-
-    private final int filas;
-    private final int columnas;
-    private final Matriz<Campeon> tablero;
-
     public Tablero(int filas, int columnas) {
         if (filas < 0 || columnas < 0) {
             throw new IllegalArgumentException();
@@ -34,7 +33,13 @@ public class Tablero {
         }
     }
 
-    //creo un métod-o privado para chequear si una posición está dentro del tablero
+    /**
+     * Evalúa si la posición indicada pertenece al tablero.
+     *
+     * @param fila    Fila de la posición.
+     * @param columna Columna de la posición.
+     * @return true si la posición está dentro del tablero.
+     */
     public boolean esPosicionValida(int fila, int columna) {
         boolean esValida = true;
         if (fila < 0 || columna < 0 || fila >= this.filas || columna >= this.columnas) {

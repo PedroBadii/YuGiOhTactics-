@@ -63,6 +63,12 @@ public class DiccionarioOrdenado<C, V> {
 
     }
 
+    /**
+     * Meto do recursivo para clonar un sub-arbol
+     *
+     * @param nodoOriginal
+     * @return la raiz del arbol clonado (nodo)
+     */
     //metodo agregado para copiar un sub arbol
     //toma un nodo y crea una copia de los hijos recursivamente para generar los subarboles
     private Nodo<C, V> clonarSubarbol(Nodo<C, V> nodoOriginal) {
@@ -79,7 +85,11 @@ public class DiccionarioOrdenado<C, V> {
         return nuevoNodo;
     }
 
-    //mét odo agregado para usar en obtenerSucesorInmediato
+    /**
+     * Obtiene el ultimo hijo del nodo, bajando siempre hacia la izquierda
+     * @param subarbol
+     * @return ultimo hijo a la izquierda
+     */
     private Nodo<C,V> bajarHaciaIzq(Nodo<C, V> subarbol) {
         Nodo<C,V> iterador = subarbol;
 
@@ -126,7 +136,14 @@ public class DiccionarioOrdenado<C, V> {
         return valorADevolver;
     }
 
-    //méto-do para usar en agregar
+    /**
+     * Agrega o reemplaza recursivamente un mapeo en el subárbol indicado.
+     *
+     * @param nodoActual Raíz del subárbol actual.
+     * @param clave      Clave del mapeo a agregar.
+     * @param valor      Valor asociado a la clave.
+     * @return el valor anterior si la clave ya existía; null en caso contrario.
+     */
     private V agregarRecursivo(Nodo<C,V> nodoActual, C clave, V valor) {
 
         V valorADevolver = null;
@@ -170,50 +187,60 @@ public class DiccionarioOrdenado<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
+        ResultadoEliminacion resultado = new ResultadoEliminacion();
+        this.raiz = eliminarRecursivo(this.raiz, clave, resultado);
 
-        V valorEliminado = obtenerValor(clave);
-
-        if (valorEliminado != null) {
-            this.raiz = eliminarRecursivo(this.raiz, clave);
+        if (resultado.encontrado) {
             this.cantidadDatos--;
         }
 
-        return valorEliminado;
+        return resultado.valor;
     }
 
-    private Nodo<C,V> eliminarRecursivo (Nodo<C,V> nodoActual, C clave) {
+    private class ResultadoEliminacion {
+        private boolean encontrado;
+        private V valor;
+    }
 
-        int comparacion = comparador.comparar(clave, nodoActual.clave);
-        Nodo <C,V> nodoADevolver = null;
+    /**
+     * Elimina recursivamente una clave del subárbol indicado.
+     *
+     * @param nodoActual Raíz del subárbol actual.
+     * @param clave      Clave a eliminar.
+     * @param resultado  Indica si se encontró la clave y guarda su valor.
+     * @return la nueva raíz del subárbol después de la eliminación.
+     */
+    private Nodo<C,V> eliminarRecursivo(Nodo<C,V> nodoActual, C clave,
+                                         ResultadoEliminacion resultado) {
+        Nodo<C,V> nodoADevolver = nodoActual;
 
-        if (comparacion == 0) { // caso base: encontré el nodo a eliminar
+        if (nodoActual != null) {
+            int comparacion = comparador.comparar(clave, nodoActual.clave);
 
-            //si no tiene hijos, el metodo tiene que devolver null, no hago nada
+            if (comparacion == 0) {
+                if (!resultado.encontrado) {
+                    resultado.encontrado = true;
+                    resultado.valor = nodoActual.valor;
+                }
 
-            //si solo tiene hijo izquierdo:
-            if (nodoActual.hijoIzquierdo != null && nodoActual.hijoDerecho == null) {
-                nodoADevolver = nodoActual.hijoIzquierdo;
-
-            //si solo tiene hijo derecho:
-            } else if (nodoActual.hijoDerecho != null && nodoActual.hijoIzquierdo == null) {
-                nodoADevolver = nodoActual.hijoDerecho;
-
-            //tiene dos hijos:
-            } else if (nodoActual.hijoIzquierdo != null && nodoActual.hijoDerecho != null) {
-                Nodo<C, V> sucesor = obtenerSucesorInmediato(nodoActual);
-                nodoActual.clave = sucesor.clave;
-                nodoActual.valor = sucesor.valor;// aca ya se reemplazo el nodo
-                nodoActual.hijoDerecho = eliminarRecursivo(nodoActual.hijoDerecho, sucesor.clave);
-                nodoADevolver = nodoActual;
-
+                if (nodoActual.hijoIzquierdo == null) {
+                    nodoADevolver = nodoActual.hijoDerecho;
+                } else if (nodoActual.hijoDerecho == null) {
+                    nodoADevolver = nodoActual.hijoIzquierdo;
+                } else {
+                    Nodo<C,V> sucesor = obtenerSucesorInmediato(nodoActual);
+                    nodoActual.clave = sucesor.clave;
+                    nodoActual.valor = sucesor.valor;
+                    nodoActual.hijoDerecho = eliminarRecursivo(
+                            nodoActual.hijoDerecho, sucesor.clave, resultado);
+                }
+            } else if (comparacion == 1) {
+                nodoActual.hijoDerecho = eliminarRecursivo(
+                        nodoActual.hijoDerecho, clave, resultado);
+            } else if (comparacion == -1) {
+                nodoActual.hijoIzquierdo = eliminarRecursivo(
+                        nodoActual.hijoIzquierdo, clave, resultado);
             }
-        } else if (comparacion == 1) {//la clave es más grande que el nodo, voy a la derecha
-            nodoActual.hijoDerecho = eliminarRecursivo(nodoActual.hijoDerecho, clave);
-            nodoADevolver = nodoActual;
-
-        } else if (comparacion == -1) {//la clave ees mas chica, voy a la izquierda
-            nodoActual.hijoIzquierdo = eliminarRecursivo(nodoActual.hijoIzquierdo, clave);
-            nodoADevolver = nodoActual;
         }
 
         return nodoADevolver;
@@ -266,7 +293,14 @@ public class DiccionarioOrdenado<C, V> {
         return listaTuplas;
     }
 
-    //méto do solo para inorder
+    /**
+     * Recorre recursivamente el subárbol en orden inorder y agrega sus mapeos
+     * a la lista indicada.
+     *
+     * @param nodoActual  Raíz del subárbol a recorrer.
+     * @param listaTuplas Lista donde se agregan los mapeos.
+     * @return la lista con los mapeos del subárbol en orden inorder.
+     */
     private Lista<Tupla<C,V>> inorderRecursivo (Nodo<C,V> nodoActual, Lista<Tupla<C, V>> listaTuplas) {
         Lista<Tupla<C, V>> listaADevolver = listaTuplas;
 
@@ -302,7 +336,14 @@ public class DiccionarioOrdenado<C, V> {
         return listaTuplas;
     }
 
-    //méto do solo para preorder
+    /**
+     * Recorre recursivamente el subárbol en orden preorder y agrega sus mapeos
+     * a la lista indicada.
+     *
+     * @param nodoActual  Raíz del subárbol a recorrer.
+     * @param listaTuplas Lista donde se agregan los mapeos.
+     * @return la lista con los mapeos del subárbol en orden preorder.
+     */
     private Lista<Tupla<C,V>> preorderRecursivo(Nodo<C,V> nodoActual, Lista<Tupla<C,V>> listaTuplas) {
         Lista<Tupla<C, V>> listaADevolver = listaTuplas;
 
@@ -338,6 +379,14 @@ public class DiccionarioOrdenado<C, V> {
         return listaTuplas;
     }
 
+    /**
+     * Recorre recursivamente el subárbol en orden postorder y agrega sus mapeos
+     * a la lista indicada.
+     *
+     * @param nodoActual  Raíz del subárbol a recorrer.
+     * @param listaTuplas Lista donde se agregan los mapeos.
+     * @return la lista con los mapeos del subárbol en orden postorder.
+     */
     private Lista<Tupla<C,V>> postorderRecursivo (Nodo<C,V> nodoActual, Lista<Tupla<C,V>> listaTuplas) {
         Lista<Tupla<C,V>> listaADevolver = listaTuplas;
 

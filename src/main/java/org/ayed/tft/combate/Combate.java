@@ -20,6 +20,13 @@ import org.ayed.tft.tablero.Tablero;
  * campeón puede quedar postergado indefinidamente.
  */
 public class Combate {
+    private final Tablero tablero;
+    private final RNG rng;
+    private final int ciclosMaximos;
+    //uso una colaPrioridad ordenar los ataques
+    private ColaPrioridad<TurnoCampeon> colaTurnos;
+    private int cicloActual;
+
     /**
      * Constructor de Combate.
      * <p>
@@ -35,15 +42,6 @@ public class Combate {
      * @throws IllegalArgumentException si el tablero o la fuente de aleatoriedad son
      *                                  nulos, o los ciclos no son mayores a cero.
      */
-
-    private final Tablero tablero;
-    private final RNG rng;
-    private final int ciclosMaximos;
-    //uso una colaPrioridad ordenar los ataques
-    private ColaPrioridad<TurnoCampeon> colaTurnos;
-    private int cicloActual;
-
-
     public Combate(Tablero tablero, RNG rng, int ciclosMaximos) {
         if (tablero == null || rng == null || ciclosMaximos <= 0) {
             throw new IllegalArgumentException();
@@ -187,6 +185,13 @@ public class Combate {
         boolean esAliado;
         int proximoCiclo;
 
+        /**
+         * Constructor de TurnoCampeon.
+         *
+         * @param campeon      Campeón que tendrá el turno.
+         * @param esAliado     true si el campeón pertenece al bando aliado.
+         * @param proximoCiclo Ciclo en el que le corresponde actuar.
+         */
         public TurnoCampeon(Campeon campeon, boolean esAliado, int proximoCiclo) {
             this.campeon = campeon;
             this.esAliado = esAliado;
