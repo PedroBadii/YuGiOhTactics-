@@ -422,7 +422,7 @@ public class Campeon {
         if (objetivo == null || rng == null || !objetivo.estaVivo()) {
             throw new IllegalArgumentException();
         }
-        if (!this.estaVivo()) { // Usá tu método estaVivo() que ya arreglaste!
+        if (!this.estaVivo()) {
             throw new IllegalStateException();
         }
 
