@@ -71,6 +71,27 @@ public class Banco {
     }
 
     /**
+     * Coloca un campeón en la posición indicada del banco.
+     *
+     * @param campeon Campeón a colocar. No puede ser nulo.
+     * @param indice  Posición donde se coloca el campeón.
+     *                Debe estar dentro del banco y libre.
+     * @throws IllegalArgumentException si el campeón es nulo.
+     * @throws PosicionInvalidaException si el índice está fuera de rango o la posición está ocupada.
+     */
+    public void colocar(Campeon campeon, int indice) {
+        if (campeon == null) {
+            throw new IllegalArgumentException();
+        }
+        if (indice < 0 || indice >= capacidad || campeones.obtener(indice) != null) {
+            throw new PosicionInvalidaException();
+        }
+
+        campeones.asignar(indice, campeon);
+        espaciosOcupados++;
+    }
+
+    /**
      * Obtiene el campeón que ocupa la posición indicada, sin quitarlo.
      *
      * @param indice Posición a consultar.

@@ -106,7 +106,7 @@ public class Tienda {
             }
         }
         if (rarezasValidas.tamanio() > 0) {
-            int indiceGanador = rng.entero(0, rarezasValidas.tamanio());
+            int indiceGanador = rng.entero(0, rarezasValidas.tamanio()-1);
             rarezaGanadora = rarezasValidas.obtener(indiceGanador);
         }
         return rarezaGanadora;
@@ -141,7 +141,7 @@ public class Tienda {
                 }
             }
             if (campeonesValidos.tamanio() > 0) {
-                int indiceGanador = rng.entero(0, campeonesValidos.tamanio());
+                int indiceGanador = rng.entero(0, campeonesValidos.tamanio()-1);
                 campeonGanador = campeonesValidos.obtener(indiceGanador);
             }
         }

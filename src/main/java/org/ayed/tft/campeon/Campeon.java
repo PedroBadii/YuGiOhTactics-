@@ -354,7 +354,7 @@ public class Campeon {
             iguales = true;
         } else if (otro instanceof Campeon) {
             Campeon otroCampeon = (Campeon) otro;
-            if (this.nombre == otroCampeon.obtenerNombre() &&
+            if (this.nombre.equals(otroCampeon.obtenerNombre()) &&
                 this.nivelEstrella == otroCampeon.obtenerEstrellas()) {
                 iguales = true;
             }

@@ -8,6 +8,7 @@ import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
 import org.ayed.tft.objeto.Objeto;
+import org.ayed.tft.objeto.ObjetoFusionado;
 import org.ayed.tft.tablero.EspacioOcupadoException;
 import org.ayed.tft.tablero.Tablero;
 import org.ayed.tft.tienda.CampeonNoEncontradoException;
@@ -287,7 +288,7 @@ public class Ejercito {
         if (!tablero.esPosicionValida(fila, columna) || tablero.obtener(fila, columna) == null) {
             throw new PosicionInvalidaException();
         }
-        if (fila > MAXIMA_FILA_JUGADOR) {
+        if (fila < (tablero.obtenerFilas() / 2)) {
             throw new ZonaNoPermitidaException();
         }
 
@@ -516,6 +517,47 @@ public class Ejercito {
         return tienda.obtenerCopiasDisponibles(nombre);
     }
 
+    private static String serializarComponente(Componente componente) {
+        return componente.obtenerNombre() + "," + componente.obtenerEstadistica().name()
+                + "," + componente.obtenerBonificacionBase();
+    }
+
+    private static String serializarObjeto(Objeto objeto) {
+        String serializacion;
+        if (objeto instanceof Componente) {
+            serializacion = "C," + serializarComponente((Componente) objeto);
+        } else if (objeto instanceof ObjetoFusionado) {
+            ObjetoFusionado fusionado = (ObjetoFusionado) objeto;
+            serializacion = "F," + fusionado.obtenerNombre() + ","
+                    + serializarComponente(fusionado.obtenerComponente1()) + ","
+                    + serializarComponente(fusionado.obtenerComponente2());
+        } else {
+            throw new IllegalArgumentException("Tipo de objeto no soportado para guardar.");
+        }
+        return serializacion;
+    }
+
+    private static Objeto deserializarObjeto(String serializacion) {
+        String[] datos = serializacion.split(",", -1);
+        Objeto objeto;
+
+        if (datos.length == 4 && "C".equals(datos[0])) {
+            objeto = new Componente(datos[1], Estadistica.valueOf(datos[2]), Integer.parseInt(datos[3]));
+        } else if (datos.length == 8 && "F".equals(datos[0])) {
+            Componente componente1 = new Componente(
+                    datos[2], Estadistica.valueOf(datos[3]), Integer.parseInt(datos[4]));
+            Componente componente2 = new Componente(
+                    datos[5], Estadistica.valueOf(datos[6]), Integer.parseInt(datos[7]));
+            objeto = new ObjetoFusionado(datos[1], componente1, componente2);
+        } else if (datos.length == 3) {
+            objeto = new Componente(datos[0], Estadistica.valueOf(datos[1]), Integer.parseInt(datos[2]));
+        } else {
+            throw new IllegalArgumentException("Formato de objeto guardado no válido.");
+        }
+
+        return objeto;
+    }
+
     /**
      * Guarda el estado completo del ejército en un archivo.
      * <p>
@@ -541,9 +583,7 @@ public class Ejercito {
                 if (enBanco != null) {
                     String linea = "BANCO;" + i + ";" + enBanco.obtenerNombre() + ";" + enBanco.obtenerEstrellas();
                     for (int j = 0; j < enBanco.obtenerCantidadObjetos(); j++) {
-                        // Casteamos a Componente para recuperar los datos exactos
-                        Componente comp = (Componente) enBanco.obtenerObjeto(j);
-                        linea += ";" + comp.obtenerNombre() + "," + comp.obtenerEstadistica().name() + "," + comp.obtenerBonificacionBase();
+                        linea += ";" + serializarObjeto(enBanco.obtenerObjeto(j));
                     }
                     escritor.println(linea);
                 }
@@ -555,8 +595,7 @@ public class Ejercito {
                     if (enTablero != null) {
                         String linea = "TABLERO;" + f + ";" + c + ";" + enTablero.obtenerNombre() + ";" + enTablero.obtenerEstrellas();
                         for (int j = 0; j < enTablero.obtenerCantidadObjetos(); j++) {
-                            Componente comp = (Componente) enTablero.obtenerObjeto(j);
-                            linea += ";" + comp.obtenerNombre() + "," + comp.obtenerEstadistica().name() + "," + comp.obtenerBonificacionBase();
+                            linea += ";" + serializarObjeto(enTablero.obtenerObjeto(j));
                         }
                         escritor.println(linea);
                     }
@@ -564,8 +603,7 @@ public class Ejercito {
             }
 
             for (int i = 0; i < inventario.tamanio(); i++) {
-                Componente comp = (Componente) inventario.obtener(i);
-                escritor.println("INVENTARIO;" + comp.obtenerNombre() + "," + comp.obtenerEstadistica().name() + "," + comp.obtenerBonificacionBase());
+                escritor.println("INVENTARIO;" + serializarObjeto(inventario.obtener(i)));
             }
 
             for (int i = 0; i < tienda.obtenerCatalogo().obtenerCantidad(); i++) {
@@ -633,12 +671,10 @@ public class Ejercito {
                         }
 
                         for (int i = 4; i < partes.length; i++) {
-                            // Separamos el string del objeto por su coma
-                            String[] datosObj = partes[i].split(",");
-                            clonBanco.equipar(new Componente(datosObj[0], Estadistica.valueOf(datosObj[1]), Integer.parseInt(datosObj[2])));
+                            clonBanco.equipar(deserializarObjeto(partes[i]));
                         }
 
-                        ejercitoReconstruido.banco.colocar(clonBanco);
+                        ejercitoReconstruido.banco.colocar(clonBanco, indiceBanco);
                         break;
 
                     case "TABLERO":
@@ -655,16 +691,14 @@ public class Ejercito {
                         }
 
                         for (int i = 5; i < partes.length; i++) {
-                            String[] datosObj = partes[i].split(",");
-                            clonTablero.equipar(new Componente(datosObj[0], Estadistica.valueOf(datosObj[1]), Integer.parseInt(datosObj[2])));
+                            clonTablero.equipar(deserializarObjeto(partes[i]));
                         }
 
                         ejercitoReconstruido.tablero.colocar(fila, col, clonTablero);
                         break;
 
                     case "INVENTARIO":
-                        String[] datosObjInv = partes[1].split(",");
-                        ejercitoReconstruido.inventario.agregar(new Componente(datosObjInv[0], Estadistica.valueOf(datosObjInv[1]), Integer.parseInt(datosObjInv[2])));
+                        ejercitoReconstruido.inventario.agregar(deserializarObjeto(partes[1]));
                         break;
 
                     case "RESERVA":

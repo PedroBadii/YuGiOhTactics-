@@ -21,6 +21,24 @@ public class ObjetoFusionado implements Objeto {
         return this.nombre;
     }
 
+    /**
+     * Obtiene el primer componente que forma este objeto.
+     *
+     * @return el primer componente.
+     */
+    public Componente obtenerComponente1() {
+        return componente1;
+    }
+
+    /**
+     * Obtiene el segundo componente que forma este objeto.
+     *
+     * @return el segundo componente.
+     */
+    public Componente obtenerComponente2() {
+        return componente2;
+    }
+
     @Override
     public int obtenerBonificacion(Estadistica estadistica) {
 
