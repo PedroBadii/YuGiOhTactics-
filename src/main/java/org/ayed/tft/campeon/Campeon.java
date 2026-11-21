@@ -460,7 +460,7 @@ public class Campeon {
             }
             this.cantidadObjetos--;
             //corto la referencia al último objeto, porque el garbaje collector al no se va a dar cuenta
-            this.equipamiento.asignar(indice, null);
+            this.equipamiento.asignar(this.cantidadObjetos, null);
         }
         return objetoRemovido;
     }

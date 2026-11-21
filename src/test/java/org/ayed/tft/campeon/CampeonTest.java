@@ -221,6 +221,24 @@ class CampeonTest {
     }
 
     @Test
+    void Desequipar_un_objeto_intermedio_debe_conservar_los_demas() {
+        Componente espada = new Componente("Espada", Estadistica.DANIO, 15);
+        Componente capa = new Componente("Capa", Estadistica.VIDA, 20);
+        Componente anillo = new Componente("Anillo", Estadistica.MANA_MAXIMO, 10);
+        campeon.equipar(espada);
+        campeon.equipar(capa);
+        campeon.equipar(anillo);
+
+        assertEquals(capa, campeon.desequipar(1));
+        assertEquals(2, campeon.obtenerCantidadObjetos());
+        assertEquals(espada, campeon.obtenerObjeto(0));
+        assertEquals(anillo, campeon.obtenerObjeto(1));
+        assertEquals(anillo, campeon.desequipar(1));
+        assertEquals(1, campeon.obtenerCantidadObjetos());
+        assertEquals(espada, campeon.obtenerObjeto(0));
+    }
+
+    @Test
     void Obtener_un_objeto_no_debe_quitarlo() {
         Componente espada = new Componente("Espada", Estadistica.DANIO, 15);
         campeon.equipar(espada);
