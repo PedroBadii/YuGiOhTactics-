@@ -4,6 +4,9 @@ import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
 import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.RNGFijo;
+import org.ayed.tft.habilidad.HabilidadDanioDirecto;
+import org.ayed.tft.sinergia.EstrellaGuardiana;
+import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.tablero.Tablero;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -90,7 +93,8 @@ class CombateBandoObjetivoTest {
 
     private Campeon campeon(String nombre, int vida, int danio, int cadencia) {
         return new Campeon(nombre, Rareza.COMUN,
-                new Estadisticas(vida, danio, 1, cadencia, 50, 0));
+                new Estadisticas(vida, danio, 1, cadencia, 50, 0),
+                EstrellaGuardiana.SOL, Tipo.GUERRERO, new HabilidadDanioDirecto(1));
     }
 
     private void avanzar(Combate combate, int cantidad) {

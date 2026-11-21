@@ -8,6 +8,7 @@ import org.ayed.tft.objeto.Objeto;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Tipo;
+import org.ayed.tft.habilidad.Habilidad;
 
 import java.util.EmptyStackException;
 import java.util.Objects;
@@ -25,6 +26,7 @@ public class Campeon {
     private final Estadisticas base;
     private final EstrellaGuardiana estrellaGuardiana;
     private final Tipo tipo;
+    private final Habilidad habilidad;
     private int nivelEstrella;
     private int vidaActual;
     private int manaActual;
@@ -54,7 +56,7 @@ public class Campeon {
     }
 
     /**
-     * Crea un campeón con sus rasgos asignados explícitamente.
+     * Crea un campeón con sus rasgos asignados explícitamente y sin habilidad asignada.
      *
      * @param nombre Nombre del campeón.
      *               No puede ser nulo ni vacío.
@@ -74,6 +76,32 @@ public class Campeon {
             Estadisticas base,
             EstrellaGuardiana estrellaGuardiana,
             Tipo tipo) {
+        this(nombre, rareza, base, estrellaGuardiana, tipo, null);
+    }
+
+    /**
+     * Crea un campeón con sus rasgos y habilidad.
+     *
+     * @param nombre Nombre del campeón.
+     *               No puede ser nulo ni vacío.
+     * @param rareza Rareza del campeón.
+     *               No puede ser nula.
+     * @param base Estadísticas base, sin escalar y sin objetos.
+     *             No puede ser nula.
+     * @param estrellaGuardiana Estrella guardiana del campeón.
+     *                          No puede ser nula.
+     * @param tipo Tipo del campeón.
+     *             No puede ser nulo.
+     * @param habilidad Habilidad del campeón; puede ser nula mientras no se haya asignado.
+     * @throws IllegalArgumentException si algún argumento requerido es nulo o el nombre es vacío.
+     */
+    public Campeon(
+            String nombre,
+            Rareza rareza,
+            Estadisticas base,
+            EstrellaGuardiana estrellaGuardiana,
+            Tipo tipo,
+            Habilidad habilidad) {
         if (nombre == null || nombre.isEmpty() || rareza == null || base == null
                 || estrellaGuardiana == null || tipo == null) {
             throw new IllegalArgumentException();
@@ -83,6 +111,7 @@ public class Campeon {
             this.base = base;
             this.estrellaGuardiana = estrellaGuardiana;
             this.tipo = tipo;
+            this.habilidad = habilidad;
             this.nivelEstrella = 1;
             this.vidaActual = base.obtenerValor(Estadistica.VIDA);
             //tengo que decirle de donde sacar VIDA, por eso Estadictica.VIDA. Por ser enum
@@ -95,7 +124,7 @@ public class Campeon {
     /**
      * Constructor de copia de Campeon.
      * <p>
-     * Crea un campeón con el mismo nombre, rareza, estadísticas base y cantidad de
+     * Crea un campeón con la misma identidad, rasgos, habilidad y cantidad de
      * estrellas que el original, con la vida completa, sin maná y sin objetos.
      *
      * @param campeon Campeón a copiar.
@@ -111,6 +140,7 @@ public class Campeon {
             this.base = campeon.base;
             this.estrellaGuardiana = campeon.estrellaGuardiana;
             this.tipo = campeon.tipo;
+            this.habilidad = campeon.habilidad;
             this.nivelEstrella = campeon.nivelEstrella;
             this.vidaActual = campeon.base.obtenerValor(Estadistica.VIDA);
             this.manaActual = 0;
@@ -153,6 +183,28 @@ public class Campeon {
      */
     public Tipo obtenerTipo() {
         return this.tipo;
+    }
+
+    /**
+     * Indica si el campeón tiene una habilidad asignada.
+     *
+     * @return true si tiene una habilidad.
+     */
+    public boolean tieneHabilidadAsignada() {
+        return this.habilidad != null;
+    }
+
+    /**
+     * Obtiene la habilidad del campeón.
+     *
+     * @return su habilidad.
+     * @throws IllegalStateException si todavía no se le asignó una habilidad.
+     */
+    public Habilidad obtenerHabilidad() {
+        if (this.habilidad == null) {
+            throw new IllegalStateException("El campeón no tiene una habilidad asignada.");
+        }
+        return this.habilidad;
     }
 
     /**
@@ -222,7 +274,7 @@ public class Campeon {
     /**
      * Obtiene una estadística con una bonificación contextual.
      * <p>
-     * El maná máximo no puede ser menor a cero y la cadencia no puede ser menor
+     * El maná máximo no puede ser menor a uno y la cadencia no puede ser menor
      * a un ciclo.
      *
      * @param estadistica Estadística a consultar.
@@ -237,8 +289,8 @@ public class Campeon {
         }
 
         int valor = this.obtenerEstadistica(estadistica) + bonificacion;
-        if (estadistica == Estadistica.MANA_MAXIMO && valor < 0) {
-            valor = 0;
+        if (estadistica == Estadistica.MANA_MAXIMO && valor < 1) {
+            valor = 1;
         } else if (estadistica == Estadistica.CADENCIA && valor < 1) {
             valor = 1;
         }
@@ -337,6 +389,49 @@ public class Campeon {
         }
         this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA, bonificacionVida);
         this.manaActual = 0;
+    }
+
+    /**
+     * Reinicia el maná después de lanzar una habilidad.
+     */
+    public void reiniciarMana() {
+        this.manaActual = 0;
+    }
+
+    /**
+     * Aumenta el maná actual sin superar el máximo efectivo.
+     *
+     * @param cantidad Maná que se agrega. No puede ser negativo.
+     * @param manaMaximo Maná máximo efectivo. Debe ser mayor a cero.
+     * @throws IllegalArgumentException si algún valor no es válido.
+     */
+    public void aumentarMana(int cantidad, int manaMaximo) {
+        if (cantidad < 0 || manaMaximo <= 0) {
+            throw new IllegalArgumentException();
+        }
+        if (this.manaActual >= manaMaximo || cantidad >= manaMaximo - this.manaActual) {
+            this.manaActual = manaMaximo;
+        } else {
+            this.manaActual += cantidad;
+        }
+    }
+
+    /**
+     * Restaura vida sin superar el máximo efectivo del campeón.
+     *
+     * @param cantidad Vida a restaurar. No puede ser negativa.
+     * @param vidaMaxima Vida máxima efectiva. Debe ser mayor a cero.
+     * @throws IllegalArgumentException si algún valor no es válido.
+     */
+    public void curar(int cantidad, int vidaMaxima) {
+        if (cantidad < 0 || vidaMaxima <= 0) {
+            throw new IllegalArgumentException();
+        }
+        if (this.vidaActual >= vidaMaxima || cantidad >= vidaMaxima - this.vidaActual) {
+            this.vidaActual = vidaMaxima;
+        } else {
+            this.vidaActual += cantidad;
+        }
     }
 
     /**

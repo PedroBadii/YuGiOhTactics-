@@ -4,6 +4,9 @@ import org.ayed.tft.RNGFijo;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
 import org.ayed.tft.campeon.Rareza;
+import org.ayed.tft.habilidad.HabilidadDanioDirecto;
+import org.ayed.tft.sinergia.EstrellaGuardiana;
+import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.tablero.Tablero;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -28,12 +31,15 @@ class CombateTest {
 
     /** Un campeón que pega fuerte y seguido. */
     private Campeon fuerte(String nombre) {
-        return new Campeon(nombre, Rareza.COMUN, new Estadisticas(100, 1_000, 1, 1, 50, 10));
+        return new Campeon(nombre, Rareza.COMUN, new Estadisticas(100, 1_000, 1, 1, 50, 10),
+                EstrellaGuardiana.SOL, Tipo.GUERRERO, new HabilidadDanioDirecto(1));
     }
 
     /** Un campeón que aguanta mucho y pega poco y lento. */
     private Campeon debil(String nombre) {
-        return new Campeon(nombre, Rareza.COMUN, new Estadisticas(1_000_000, 1, 1, 1_000, 50, 10));
+        return new Campeon(nombre, Rareza.COMUN,
+                new Estadisticas(1_000_000, 1, 1, 1_000, 50, 10),
+                EstrellaGuardiana.SOL, Tipo.GUERRERO, new HabilidadDanioDirecto(1));
     }
 
     private Resultado resolver(Combate combate) {
@@ -138,9 +144,11 @@ class CombateTest {
     @Test
     void Un_campeon_con_menos_cadencia_debe_actuar_mas_seguido() {
         Campeon veloz = new Campeon("Veloz", Rareza.COMUN,
-                new Estadisticas(1_000_000, 1, 1, 1, 1_000_000, 1));
+                new Estadisticas(1_000_000, 1, 1, 1, 1_000_000, 1),
+                EstrellaGuardiana.SOL, Tipo.GUERRERO, new HabilidadDanioDirecto(1));
         Campeon lento = new Campeon("Lento", Rareza.COMUN,
-                new Estadisticas(1_000_000, 1, 1, 500, 1_000_000, 1));
+                new Estadisticas(1_000_000, 1, 1, 500, 1_000_000, 1),
+                EstrellaGuardiana.SOL, Tipo.GUERRERO, new HabilidadDanioDirecto(1));
         tablero.colocar(FILA_ALIADA, 0, veloz);
         tablero.colocar(FILA_ENEMIGA, 0, lento);
 
@@ -156,7 +164,9 @@ class CombateTest {
     @Test
     void Un_combate_debe_avanzar_descontando_vida() {
         Campeon aliado = debil("Aliado");
-        Campeon enemigo = new Campeon("Enemigo", Rareza.COMUN, new Estadisticas(1_000_000, 100, 1, 1, 50, 10));
+        Campeon enemigo = new Campeon("Enemigo", Rareza.COMUN,
+                new Estadisticas(1_000_000, 100, 1, 1, 50, 10),
+                EstrellaGuardiana.SOL, Tipo.GUERRERO, new HabilidadDanioDirecto(1));
         tablero.colocar(FILA_ALIADA, 0, aliado);
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
 

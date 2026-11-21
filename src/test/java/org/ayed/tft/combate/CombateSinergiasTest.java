@@ -5,6 +5,7 @@ import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
 import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.Estadistica;
+import org.ayed.tft.habilidad.HabilidadDanioDirecto;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.tablero.Tablero;
@@ -108,7 +109,7 @@ class CombateSinergiasTest {
 
         Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
 
-        assertEquals(0, combate.obtenerEstadisticaEfectiva(oscuroA, Estadistica.MANA_MAXIMO));
+        assertEquals(1, combate.obtenerEstadisticaEfectiva(oscuroA, Estadistica.MANA_MAXIMO));
         assertEquals(48, combate.obtenerEstadisticaEfectiva(dragonA, Estadistica.MANA_MAXIMO));
         assertEquals(1, combate.obtenerEstadisticaEfectiva(dragonA, Estadistica.CADENCIA));
         avanzar(combate, 2);
@@ -164,7 +165,13 @@ class CombateSinergiasTest {
             Tipo tipo) {
         Estadisticas estadisticas =
                 new Estadisticas(vida, danio, rango, cadencia, manaMaximo, manaPorAtaque);
-        return new Campeon(nombre, Rareza.COMUN, estadisticas, estrella, tipo);
+        return new Campeon(
+                nombre,
+                Rareza.COMUN,
+                estadisticas,
+                estrella,
+                tipo,
+                new HabilidadDanioDirecto(1));
     }
 
     private void avanzar(Combate combate, int cantidad) {

@@ -3,6 +3,8 @@ package org.ayed.tft.campeon;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.ObjetoDePrueba;
 import org.ayed.tft.PosicionInvalidaException;
+import org.ayed.tft.habilidad.HabilidadCuracionPropia;
+import org.ayed.tft.habilidad.HabilidadDanioDirecto;
 import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Tipo;
@@ -44,6 +46,7 @@ class CampeonTest {
         assertEquals(Rareza.COMUN, campeon.obtenerRareza());
         assertEquals(EstrellaGuardiana.SOL, campeon.obtenerEstrellaGuardiana());
         assertEquals(Tipo.GUERRERO, campeon.obtenerTipo());
+        assertFalse(campeon.tieneHabilidadAsignada());
         assertEquals(1, campeon.obtenerEstrellas());
         assertEquals(0, campeon.obtenerCantidadObjetos());
     }
@@ -60,12 +63,14 @@ class CampeonTest {
 
     @Test
     void Constructor_de_copia_debe_conservar_identidad_y_estrellas() {
+        HabilidadCuracionPropia habilidad = new HabilidadCuracionPropia(20);
         Campeon original = new Campeon(
                 "Garen",
                 Rareza.COMUN,
                 new Estadisticas(VIDA, DANIO, RANGO, CADENCIA, MANA_MAXIMO, MANA_POR_ATAQUE),
                 EstrellaGuardiana.LUNA,
-                Tipo.DIOS);
+                Tipo.DIOS,
+                habilidad);
         original.subirEstrella();
 
         Campeon copia = new Campeon(original);
@@ -74,6 +79,8 @@ class CampeonTest {
         assertEquals(Rareza.COMUN, copia.obtenerRareza());
         assertEquals(EstrellaGuardiana.LUNA, copia.obtenerEstrellaGuardiana());
         assertEquals(Tipo.DIOS, copia.obtenerTipo());
+        assertTrue(copia.tieneHabilidadAsignada());
+        assertSame(habilidad, copia.obtenerHabilidad());
         assertEquals(2, copia.obtenerEstrellas(), "La copia conserva las estrellas del original.");
         assertEquals(0, copia.obtenerCantidadObjetos(), "La copia no hereda los objetos equipados.");
     }
@@ -85,10 +92,18 @@ class CampeonTest {
                 Rareza.RARA,
                 new Estadisticas(VIDA, DANIO, RANGO, CADENCIA, MANA_MAXIMO, MANA_POR_ATAQUE),
                 EstrellaGuardiana.VENUS,
-                Tipo.LUZ);
+                Tipo.LUZ,
+                new HabilidadDanioDirecto(30));
 
         assertEquals(EstrellaGuardiana.VENUS, campeonPersonalizado.obtenerEstrellaGuardiana());
         assertEquals(Tipo.LUZ, campeonPersonalizado.obtenerTipo());
+        assertTrue(campeonPersonalizado.tieneHabilidadAsignada());
+        assertTrue(campeonPersonalizado.obtenerHabilidad() instanceof HabilidadDanioDirecto);
+    }
+
+    @Test
+    void Obtener_habilidad_de_campeon_sin_asignacion_debe_fallar() {
+        assertThrows(IllegalStateException.class, () -> campeon.obtenerHabilidad());
     }
 
     @Test

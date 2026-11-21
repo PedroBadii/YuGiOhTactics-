@@ -13,6 +13,7 @@ import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Sinergia;
 import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.sinergia.Tipo;
+import org.ayed.tft.habilidad.Habilidad;
 import org.ayed.tft.tablero.Posicion;
 import org.ayed.tft.tablero.Tablero;
 
@@ -37,6 +38,7 @@ public class Combate {
     private final VectorDinamico<SinergiaActiva> sinergiasAliadas;
     private final VectorDinamico<SinergiaActiva> sinergiasEnemigas;
     private int cicloActual;
+    private Resultado resultadoForzado;
 
     /**
      * Constructor de Combate.
@@ -51,7 +53,8 @@ public class Combate {
      * @param ciclosMaximos Cantidad de ciclos tras los cuales el combate empata.
      *                      Debe ser mayor a cero.
      * @throws IllegalArgumentException si el tablero o la fuente de aleatoriedad son
-     *                                  nulos, o los ciclos no son mayores a cero.
+     *                                  nulos, los ciclos no son mayores a cero, o algún
+     *                                  campeón desplegado no tiene habilidad asignada.
      */
     public Combate(Tablero tablero, RNG rng, int ciclosMaximos) {
         if (tablero == null || rng == null || ciclosMaximos <= 0) {
@@ -99,11 +102,22 @@ public class Combate {
             }
         }
 
+        validarHabilidades(aliados);
+        validarHabilidades(enemigos);
         CalculadoraSinergias calculadora = new CalculadoraSinergias();
         this.sinergiasAliadas = calculadora.calcular(aliados);
         this.sinergiasEnemigas = calculadora.calcular(enemigos);
         agregarTurnos(enemigos, false, this.sinergiasEnemigas);
         agregarTurnos(aliados, true, this.sinergiasAliadas);
+    }
+
+    private void validarHabilidades(VectorDinamico<Campeon> campeones) {
+        for (int i = 0; i < campeones.tamanio(); i++) {
+            if (!campeones.obtener(i).tieneHabilidadAsignada()) {
+                throw new IllegalArgumentException(
+                        "Todos los campeones desplegados deben tener una habilidad asignada.");
+            }
+        }
     }
 
     private void agregarTurnos(
@@ -141,6 +155,133 @@ public class Combate {
         int estadisticaEfectiva = obtenerEstadisticaEnCombate(
                 campeon, estadistica, obtenerSinergias(turno));
         return estadisticaEfectiva;
+    }
+
+    /**
+     * Fuerza la victoria del bando original del campeón.
+     *
+     * @param campeon Campeón cuyo bando gana. No puede ser nulo, ajeno al combate
+     *                ni estar derrotado.
+     * @throws IllegalArgumentException si el campeón es nulo o ajeno al combate.
+     * @throws IllegalStateException si el campeón fue derrotado.
+     */
+    public void forzarVictoria(Campeon campeon) {
+        if (campeon == null) {
+            throw new IllegalArgumentException();
+        }
+        TurnoCampeon turno = obtenerTurno(campeon);
+        if (!campeon.estaVivo()) {
+            throw new IllegalStateException();
+        }
+        if (this.resultadoForzado == null) {
+            if (turno.esAliado) {
+                this.resultadoForzado = Resultado.GANAN_ALIADOS;
+            } else {
+                this.resultadoForzado = Resultado.GANAN_ENEMIGOS;
+            }
+        }
+    }
+
+    /**
+     * Aumenta el maná de todos los campeones vivos del bando original del lanzador,
+     * incluido el lanzador.
+     *
+     * @param lanzador Campeón cuyo bando recibe el maná. No puede ser nulo ni ajeno
+     *                 al combate.
+     * @param cantidad Maná que se agrega a cada aliado. No puede ser negativo.
+     * @throws IllegalArgumentException si el lanzador es nulo o ajeno al combate,
+     *                                  o la cantidad es negativa.
+     * @throws IllegalStateException si el lanzador fue derrotado.
+     */
+    public void aumentarManaAliados(Campeon lanzador, int cantidad) {
+        if (lanzador == null || cantidad < 0) {
+            throw new IllegalArgumentException();
+        }
+        TurnoCampeon turnoLanzador = obtenerTurno(lanzador);
+        if (!lanzador.estaVivo()) {
+            throw new IllegalStateException();
+        }
+        for (int i = 0; i < turnos.tamanio(); i++) {
+            TurnoCampeon turno = turnos.obtener(i);
+            if (turno.esAliado == turnoLanzador.esAliado && turno.campeon.estaVivo()) {
+                int manaMaximo = obtenerEstadisticaEfectiva(
+                        turno.campeon, Estadistica.MANA_MAXIMO);
+                turno.campeon.aumentarMana(cantidad, manaMaximo);
+            }
+        }
+    }
+
+    /**
+     * Inflige daño fijo a todos los campeones vivos del bando contrario.
+     *
+     * @param lanzador Campeón que determina el bando atacante. No puede ser nulo ni
+     *                 ajeno al combate.
+     * @param danio Daño aplicado a cada enemigo. Debe ser mayor a cero.
+     * @throws IllegalArgumentException si algún argumento no es válido.
+     * @throws IllegalStateException si el lanzador fue derrotado.
+     */
+    public void infligirDanioAEnemigos(Campeon lanzador, int danio) {
+        if (lanzador == null || danio <= 0) {
+            throw new IllegalArgumentException();
+        }
+        TurnoCampeon turnoLanzador = obtenerTurno(lanzador);
+        if (!lanzador.estaVivo()) {
+            throw new IllegalStateException();
+        }
+        for (int i = 0; i < turnos.tamanio(); i++) {
+            TurnoCampeon turno = turnos.obtener(i);
+            if (turno.esAliado != turnoLanzador.esAliado && turno.campeon.estaVivo()) {
+                turno.campeon.recibirDanio(danio);
+            }
+        }
+    }
+
+    /**
+     * Busca el aliado vivo más cercano al campeón, excluyéndolo a él mismo.
+     * <p>
+     * La distancia se mide por el camino transitable hasta una casilla
+     * ortogonalmente adyacente. Si hay empate, se elige al aliado con menos vida actual;
+     * si persiste, se conserva el primero encontrado en el orden del tablero.
+     *
+     * @param campeon Campeón cuyo aliado se busca. No puede ser nulo ni ajeno al combate.
+     * @return el aliado más cercano, o null si no hay otro aliado vivo alcanzable.
+     * @throws IllegalArgumentException si el campeón es nulo o ajeno al combate.
+     */
+    public Campeon obtenerAliadoMasCercano(Campeon campeon) {
+        if (campeon == null) {
+            throw new IllegalArgumentException();
+        }
+        TurnoCampeon turnoLanzador = obtenerTurno(campeon);
+        Posicion origen = tablero.obtenerPosicion(campeon);
+        Grafo<Posicion> grafo = tablero.construirGrafo(origen);
+        int capacidadMaxima = tablero.obtenerFilas() * tablero.obtenerColumnas();
+        ResultadoRecorrido<Posicion> recorrido =
+                grafo.recorrerEnAnchura(origen, capacidadMaxima);
+
+        Campeon aliadoMasCercano = null;
+        int distanciaMinima = Integer.MAX_VALUE;
+        int vidaMinima = Integer.MAX_VALUE;
+        for (int i = 0; i < turnos.tamanio(); i++) {
+            TurnoCampeon turno = turnos.obtener(i);
+            if (turno.esAliado == turnoLanzador.esAliado
+                    && turno.campeon != campeon
+                    && turno.campeon.estaVivo()) {
+                Posicion posicionAliado = tablero.obtenerPosicion(turno.campeon);
+                Posicion casillaAdyacente = obtenerCasillaDeAtaqueMasCercana(
+                        origen, posicionAliado, 1, recorrido);
+                if (casillaAdyacente != null) {
+                    int distancia = recorrido.obtenerDistancia(casillaAdyacente);
+                    int vidaActual = turno.campeon.obtenerVidaActual();
+                    if (distancia < distanciaMinima
+                            || (distancia == distanciaMinima && vidaActual < vidaMinima)) {
+                        distanciaMinima = distancia;
+                        vidaMinima = vidaActual;
+                        aliadoMasCercano = turno.campeon;
+                    }
+                }
+            }
+        }
+        return aliadoMasCercano;
     }
 
     private TurnoCampeon obtenerTurno(Campeon campeon) {
@@ -216,7 +357,9 @@ public class Combate {
         if (obtenerResultado() == Resultado.EN_CURSO) {
             VectorDinamico<TurnoCampeon> atacaronEsteCiclo = new VectorDinamico<>();
 
-            while (!colaTurnos.vacio() && colaTurnos.siguiente().proximoCiclo <= cicloActual) {
+            while (!colaTurnos.vacio()
+                    && colaTurnos.siguiente().proximoCiclo <= cicloActual
+                    && this.resultadoForzado == null) {
                 TurnoCampeon campeonConTurno = colaTurnos.eliminar();
                 Campeon atacante = campeonConTurno.campeon;
 
@@ -231,7 +374,9 @@ public class Combate {
                 }
             }
 
-            for (int i = 0; i < atacaronEsteCiclo.tamanio(); i++) {
+            for (int i = 0;
+                    i < atacaronEsteCiclo.tamanio() && this.resultadoForzado == null;
+                    i++) {
                 TurnoCampeon turno = atacaronEsteCiclo.obtener(i);
                 if (turno.campeon.estaVivo()) {
                     colaTurnos.agregar(turno);
@@ -250,26 +395,31 @@ public class Combate {
      *         bando se quedó sin campeones vivos; EMPATE si se agotaron los ciclos.
      */
     public Resultado obtenerResultado() {
-        int aliadosVivos = 0;
-        int enemigosVivos = 0;
-        for (int i = 0; i < turnos.tamanio(); i++) {
-            TurnoCampeon turno = turnos.obtener(i);
-            if (turno.campeon.estaVivo()) {
-                if (turno.esAliado) {
-                    aliadosVivos++;
-                } else {
-                    enemigosVivos++;
+        Resultado resultado;
+        if (this.resultadoForzado != null) {
+            resultado = this.resultadoForzado;
+        } else {
+            int aliadosVivos = 0;
+            int enemigosVivos = 0;
+            for (int i = 0; i < turnos.tamanio(); i++) {
+                TurnoCampeon turno = turnos.obtener(i);
+                if (turno.campeon.estaVivo()) {
+                    if (turno.esAliado) {
+                        aliadosVivos++;
+                    } else {
+                        enemigosVivos++;
+                    }
                 }
             }
-        }
 
-        Resultado resultado = Resultado.EN_CURSO;
-        if ((aliadosVivos == 0 && enemigosVivos == 0) || cicloActual >= ciclosMaximos) {
-            resultado = Resultado.EMPATE;
-        } else if (enemigosVivos == 0) {
-            resultado = Resultado.GANAN_ALIADOS;
-        } else if (aliadosVivos == 0) {
-            resultado = Resultado.GANAN_ENEMIGOS;
+            resultado = Resultado.EN_CURSO;
+            if ((aliadosVivos == 0 && enemigosVivos == 0) || cicloActual >= ciclosMaximos) {
+                resultado = Resultado.EMPATE;
+            } else if (enemigosVivos == 0) {
+                resultado = Resultado.GANAN_ALIADOS;
+            } else if (aliadosVivos == 0) {
+                resultado = Resultado.GANAN_ENEMIGOS;
+            }
         }
         return resultado;
     }
@@ -316,6 +466,7 @@ public class Combate {
                 int bonificacionMana =
                         obtenerBonificacionTipo(sinergias, Estadistica.MANA_POR_ATAQUE);
                 atacante.atacar(objetivo, rng, bonificacionDanio, bonificacionMana);
+                lanzarHabilidadSiCorresponde(turno, objetivo);
             } else {
                 Posicion casillaDeAtaque = obtenerCasillaDeAtaqueMasCercana(
                         origen, posicionObjetivo, rango, recorrido);
@@ -331,6 +482,18 @@ public class Combate {
                                 siguientePaso.obtenerColumna());
                     }
                 }
+            }
+        }
+    }
+
+    private void lanzarHabilidadSiCorresponde(TurnoCampeon turno, Campeon objetivo) {
+        Campeon lanzador = turno.campeon;
+        int manaMaximo = obtenerEstadisticaEfectiva(lanzador, Estadistica.MANA_MAXIMO);
+        if (lanzador.obtenerMana() >= manaMaximo) {
+            Habilidad habilidad = lanzador.obtenerHabilidad();
+            if (!habilidad.requiereObjetivo() || (objetivo != null && objetivo.estaVivo())) {
+                habilidad.ejecutar(lanzador, objetivo, this);
+                lanzador.reiniciarMana();
             }
         }
     }
