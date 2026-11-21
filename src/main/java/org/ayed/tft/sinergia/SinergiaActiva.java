@@ -17,8 +17,7 @@ public class SinergiaActiva {
      *                 No puede ser nulo.
      * @param cantidadCampeones Cantidad de campeones distintos que aportan al rasgo.
      *                          Debe alcanzar un nivel de activación.
-     * @param nivel Nivel más alto activado por esa cantidad.
-     *              Debe ser 2, 4, 6, 8 o 10.
+     * @param nivel Umbral más alto activado por esa cantidad.
      * @throws IllegalArgumentException si los argumentos no representan una activación válida.
      */
     public SinergiaActiva(Sinergia sinergia, int cantidadCampeones, int nivel) {

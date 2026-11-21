@@ -9,9 +9,11 @@ import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.sinergia.CalculadoraSinergias;
+import org.ayed.tft.sinergia.CategoriaSinergia;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Sinergia;
 import org.ayed.tft.sinergia.SinergiaActiva;
+import org.ayed.tft.sinergia.SinergiaConfigurada;
 import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.habilidad.Habilidad;
 import org.ayed.tft.tablero.Posicion;
@@ -57,7 +59,25 @@ public class Combate {
      *                                  campeón desplegado no tiene habilidad asignada.
      */
     public Combate(Tablero tablero, RNG rng, int ciclosMaximos) {
-        if (tablero == null || rng == null || ciclosMaximos <= 0) {
+        this(tablero, rng, ciclosMaximos, new CalculadoraSinergias());
+    }
+
+    /**
+     * Crea un combate que calcula las sinergias con las definiciones recibidas.
+     *
+     * @param tablero Tablero con los campeones ya desplegados.
+     * @param rng Fuente de aleatoriedad del combate.
+     * @param ciclosMaximos Cantidad de ciclos tras los cuales el combate empata.
+     * @param calculadora Calculadora configurada. No puede ser nula.
+     * @throws IllegalArgumentException si algún argumento es inválido o algún
+     *                                  campeón desplegado no tiene habilidad asignada.
+     */
+    public Combate(
+            Tablero tablero,
+            RNG rng,
+            int ciclosMaximos,
+            CalculadoraSinergias calculadora) {
+        if (tablero == null || rng == null || ciclosMaximos <= 0 || calculadora == null) {
             throw new IllegalArgumentException();
         }
 
@@ -104,7 +124,6 @@ public class Combate {
 
         validarHabilidades(aliados);
         validarHabilidades(enemigos);
-        CalculadoraSinergias calculadora = new CalculadoraSinergias();
         this.sinergiasAliadas = calculadora.calcular(aliados);
         this.sinergiasEnemigas = calculadora.calcular(enemigos);
         agregarTurnos(enemigos, false, this.sinergiasEnemigas);
@@ -322,7 +341,11 @@ public class Combate {
         int bonificacion = 0;
         for (int i = 0; i < sinergias.tamanio(); i++) {
             SinergiaActiva activa = sinergias.obtener(i);
-            if (activa.obtenerSinergia() instanceof Tipo
+            Sinergia sinergia = activa.obtenerSinergia();
+            boolean esTipo = sinergia instanceof Tipo
+                    || (sinergia instanceof SinergiaConfigurada configurada
+                            && configurada.obtenerCategoria() == CategoriaSinergia.TIPO);
+            if (esTipo
                     && activa.obtenerEstadisticaBonificada() == estadistica) {
                 bonificacion += activa.obtenerBonificacion();
             }
@@ -334,17 +357,64 @@ public class Combate {
             TurnoCampeon atacante,
             Campeon objetivo) {
         int bonificacion = 0;
-        EstrellaGuardiana estrella = atacante.campeon.obtenerEstrellaGuardiana();
-        if (estrella.obtenerEstrellaDebil().equals(objetivo.obtenerEstrellaGuardiana())) {
-            VectorDinamico<SinergiaActiva> sinergias = obtenerSinergias(atacante);
-            for (int i = 0; i < sinergias.tamanio(); i++) {
-                SinergiaActiva activa = sinergias.obtener(i);
-                if (activa.obtenerSinergia().equals(estrella)) {
-                    bonificacion = activa.obtenerBonificacion();
-                }
+        String identificadorEstrellaAtacante =
+                obtenerIdentificadorEstrella(atacante.campeon);
+        String identificadorEstrellaObjetivo = obtenerIdentificadorEstrella(objetivo);
+        VectorDinamico<SinergiaActiva> sinergias = obtenerSinergias(atacante);
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            SinergiaActiva activa = sinergias.obtener(i);
+            Sinergia sinergia = activa.obtenerSinergia();
+            boolean esEstrella = sinergia instanceof EstrellaGuardiana
+                    || (sinergia instanceof SinergiaConfigurada configurada
+                            && configurada.obtenerCategoria()
+                                    == CategoriaSinergia.ESTRELLA_GUARDIANA);
+            boolean esLaEstrellaDelAtacante = esEstrella
+                    && obtenerIdentificador(sinergia).equals(identificadorEstrellaAtacante);
+            boolean tieneVentaja;
+            if (sinergia instanceof EstrellaGuardiana estrella) {
+                tieneVentaja = estrella.obtenerEstrellaDebil().name()
+                        .equals(identificadorEstrellaObjetivo);
+            } else if (sinergia instanceof SinergiaConfigurada configurada) {
+                tieneVentaja = configurada.obtenerVentajaContra()
+                        .equals(identificadorEstrellaObjetivo);
+            } else {
+                tieneVentaja = false;
+            }
+            if (esLaEstrellaDelAtacante && tieneVentaja) {
+                bonificacion = activa.obtenerBonificacion();
             }
         }
         return bonificacion;
+    }
+
+    private String obtenerIdentificadorEstrella(Campeon campeon) {
+        String identificador = "";
+        VectorDinamico<Sinergia> sinergias = campeon.obtenerSinergias();
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            Sinergia sinergia = sinergias.obtener(i);
+            boolean esEstrella = sinergia instanceof EstrellaGuardiana
+                    || (sinergia instanceof SinergiaConfigurada configurada
+                            && configurada.obtenerCategoria()
+                                    == CategoriaSinergia.ESTRELLA_GUARDIANA);
+            if (esEstrella) {
+                identificador = obtenerIdentificador(sinergia);
+            }
+        }
+        return identificador;
+    }
+
+    private String obtenerIdentificador(Sinergia sinergia) {
+        String identificador;
+        if (sinergia instanceof SinergiaConfigurada configurada) {
+            identificador = configurada.obtenerIdentificador();
+        } else if (sinergia instanceof EstrellaGuardiana estrella) {
+            identificador = estrella.name();
+        } else if (sinergia instanceof Tipo tipo) {
+            identificador = tipo.name();
+        } else {
+            identificador = sinergia.obtenerNombre();
+        }
+        return identificador;
     }
 
     /**

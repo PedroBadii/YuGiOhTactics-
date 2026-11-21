@@ -1,0 +1,590 @@
+package org.ayed.interfaz;
+
+import java.io.PrintStream;
+import java.util.Locale;
+import java.util.Scanner;
+import org.ayed.tda.vector.VectorDinamico;
+import org.ayed.tft.PosicionInvalidaException;
+import org.ayed.tft.campeon.Campeon;
+import org.ayed.tft.campeon.ObjetosLlenosException;
+import org.ayed.tft.combate.Resultado;
+import org.ayed.tft.configuracion.ConfiguracionJuego;
+import org.ayed.tft.ejercito.BancoLlenoException;
+import org.ayed.tft.ejercito.ArchivoNoGuardadoException;
+import org.ayed.tft.ejercito.ArchivoNoExistenteException;
+import org.ayed.tft.ejercito.Ejercito;
+import org.ayed.tft.ejercito.LimiteDeUnidadesException;
+import org.ayed.tft.ejercito.OroInsuficienteException;
+import org.ayed.tft.ejercito.ZonaNoPermitidaException;
+import org.ayed.tft.objeto.CombinacionNoEncontradaException;
+import org.ayed.tft.objeto.Componente;
+import org.ayed.tft.partida.EstadoPartida;
+import org.ayed.tft.partida.Partida;
+import org.ayed.tft.sinergia.CalculadoraSinergias;
+import org.ayed.tft.sinergia.SinergiaActiva;
+import org.ayed.tft.tablero.EspacioOcupadoException;
+import org.ayed.tft.tablero.Tablero;
+import org.ayed.tft.tienda.OfertaVaciaException;
+import org.ayed.tft.tienda.CampeonNoEncontradoException;
+
+/**
+ * Interfaz de texto para preparar ejércitos y jugar la partida.
+ */
+public class MenuConsola {
+    private static final int CANTIDAD_COMPONENTES_INICIALES = 2;
+    private static final int CICLOS_ENTRE_DIBUJOS = 100;
+    private static final int ORO_PARA_REFRESCAR = 2;
+
+    private final Partida partida;
+    private final Scanner entrada;
+    private final PrintStream salida;
+    private boolean finEntrada;
+
+    public MenuConsola(Partida partida) {
+        this(partida, new Scanner(System.in), System.out);
+    }
+
+    public MenuConsola(Partida partida, Scanner entrada, PrintStream salida) {
+        if (partida == null || entrada == null || salida == null) {
+            throw new IllegalArgumentException();
+        }
+        this.partida = partida;
+        this.entrada = entrada;
+        this.salida = salida;
+        this.finEntrada = false;
+    }
+
+    /**
+     * Ejecuta la fase de preparación y los combates hasta terminar o recibir salida.
+     */
+    public void ejecutar() {
+        boolean continuar = seleccionarModoInicial();
+        while (continuar && !partidaFinalizada()) {
+            if (partida.obtenerEstado() == EstadoPartida.PREPARACION) {
+                mostrarPreparacion();
+                int opcion = leerNumero("Opción: ");
+                if (finEntrada || opcion == 0) {
+                    continuar = false;
+                } else {
+                    procesarOpcion(opcion);
+                }
+            }
+        }
+        mostrarFinPartida();
+    }
+
+    private boolean seleccionarModoInicial() {
+        boolean continuar = true;
+        boolean iniciado = false;
+        while (continuar && !iniciado) {
+            salida.println("1 Nueva partida  2 Cargar partida  0 Salir");
+            int opcion = leerNumero("Opción: ");
+            if (finEntrada || opcion == 0) {
+                continuar = false;
+                iniciado = true;
+            } else if (opcion == 1) {
+                continuar = seleccionarComponentesIniciales();
+                iniciado = true;
+            } else if (opcion == 2) {
+                iniciado = cargarPartida();
+            } else {
+                salida.println("Opción inválida.");
+            }
+        }
+        return continuar;
+    }
+
+    private boolean partidaFinalizada() {
+        boolean finalizada = partida.obtenerEstado() == EstadoPartida.COMPLETADA
+                || partida.obtenerEstado() == EstadoPartida.PERDIDA;
+        return finalizada;
+    }
+
+    private boolean seleccionarComponentesIniciales() {
+        boolean continuar = true;
+        for (int i = 0; i < CANTIDAD_COMPONENTES_INICIALES && continuar; i++) {
+            mostrarComponentes();
+            int indice = leerIndice(
+                    1,
+                    partida.obtenerConfiguracion().obtenerComponentes().tamanio(),
+                    "Elegí el componente inicial " + (i + 1) + ": ");
+            if (indice < 0) {
+                continuar = false;
+            } else {
+                Componente componente =
+                        partida.obtenerConfiguracion().obtenerComponentes().obtener(indice);
+                partida.obtenerEjercitoJugador().agregarObjeto(componente);
+                salida.println("Agregaste " + componente.obtenerNombre() + ".");
+            }
+        }
+        return continuar;
+    }
+
+    private void procesarOpcion(int opcion) {
+        switch (opcion) {
+            case 1 -> comprarCampeon();
+            case 2 -> refrescarTienda();
+            case 3 -> venderCampeon();
+            case 4 -> desplegarCampeon();
+            case 5 -> replegarCampeon();
+            case 6 -> combinarComponentes();
+            case 7 -> equiparObjeto();
+            case 8 -> iniciarCombate();
+            case 9 -> mostrarSinergiasAliadas();
+            case 10 -> guardarPartida();
+            case 11 -> cargarPartida();
+            default -> salida.println("Opción inválida.");
+        }
+    }
+
+    private void mostrarPreparacion() {
+        salida.println();
+        salida.println("=== PREPARACIÓN | Nivel " + partida.obtenerNivelActual()
+                + " | Oro " + partida.obtenerEjercitoJugador().obtenerOro() + " ===");
+        mostrarTableroJugador();
+        mostrarBanco();
+        mostrarTienda();
+        mostrarInventario();
+        salida.println("1 Comprar  2 Refrescar (" + ORO_PARA_REFRESCAR + " oro)"
+                + "  3 Vender  4 Desplegar  5 Replegar");
+        salida.println("6 Combinar componentes  7 Equipar objeto"
+                + "  8 Combatir  9 Ver sinergias");
+        salida.println("10 Guardar partida  11 Cargar partida  0 Salir");
+    }
+
+    private void mostrarTienda() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        salida.println("Tienda:");
+        for (int i = 0; i < ejercito.obtenerCantidadOfertas(); i++) {
+            Campeon campeon = ejercito.obtenerOferta(i);
+            if (campeon == null) {
+                salida.println("  " + (i + 1) + ". (vacía)");
+            } else {
+                salida.println("  " + (i + 1) + ". " + campeon.obtenerNombre()
+                        + " [" + campeon.obtenerRareza() + ", "
+                        + campeon.obtenerRareza().obtenerCosto() + " oro]");
+            }
+        }
+    }
+
+    private void mostrarBanco() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        salida.println("Banco:");
+        for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
+            Campeon campeon = ejercito.obtenerDelBanco(i);
+            String descripcion = campeon == null ? "(vacío)" : describirCampeon(campeon);
+            salida.println("  " + (i + 1) + ". " + descripcion);
+        }
+    }
+
+    private void mostrarTableroJugador() {
+        salida.println("Tablero aliado:");
+        mostrarTablero(partida.obtenerEjercitoJugador(), false);
+    }
+
+    private void mostrarTableroCombate() {
+        salida.println("Tablero de combate († indica campeón derrotado):");
+        mostrarTablero(partida.obtenerTableroCombateActual(), true);
+    }
+
+    private void mostrarTablero(Ejercito ejercito, boolean combate) {
+        salida.println("    0    1    2    3    4    5    6    7");
+        for (int fila = 0; fila < ejercito.obtenerFilasDelTablero(); fila++) {
+            salida.printf("%d ", fila);
+            for (int columna = 0; columna < ejercito.obtenerColumnasDelTablero(); columna++) {
+                imprimirCasilla(ejercito.obtenerDelTablero(fila, columna), combate);
+            }
+            salida.println();
+        }
+    }
+
+    private void mostrarTablero(Tablero tablero, boolean combate) {
+        salida.println("    0    1    2    3    4    5    6    7");
+        for (int fila = 0; fila < tablero.obtenerFilas(); fila++) {
+            salida.printf("%d ", fila);
+            for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
+                imprimirCasilla(tablero.obtener(fila, columna), combate);
+            }
+            salida.println();
+        }
+    }
+
+    private void imprimirCasilla(Campeon campeon, boolean combate) {
+        if (campeon == null) {
+            salida.print("[    ]");
+        } else {
+            String nombre = abreviar(campeon.obtenerNombre());
+            if (combate && !campeon.estaVivo()) {
+                nombre = "†" + nombre.substring(1);
+            }
+            salida.printf("[%3s]", nombre);
+        }
+    }
+
+    private String abreviar(String nombre) {
+        String abreviacion = nombre;
+        if (nombre.length() > 3) {
+            abreviacion = nombre.substring(0, 3);
+        }
+        return abreviacion.toUpperCase(Locale.ROOT);
+    }
+
+    private String describirCampeon(Campeon campeon) {
+        String descripcion = campeon.obtenerNombre()
+                + " (" + campeon.obtenerRareza()
+                + ", " + campeon.obtenerEstrellas() + " estrella(s)"
+                + ", " + campeon.obtenerVidaActual() + " PV)";
+        for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
+            descripcion += " [" + campeon.obtenerObjeto(i).obtenerNombre() + "]";
+        }
+        return descripcion;
+    }
+
+    private void mostrarInventario() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        salida.println("Inventario:");
+        if (ejercito.obtenerCantidadObjetos() == 0) {
+            salida.println("  (vacío)");
+        } else {
+            for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++) {
+                salida.println("  " + (i + 1) + ". "
+                        + ejercito.obtenerObjeto(i).obtenerNombre());
+            }
+        }
+    }
+
+    private void mostrarComponentes() {
+        VectorDinamico<Componente> componentes =
+                partida.obtenerConfiguracion().obtenerComponentes();
+        salida.println("Componentes disponibles:");
+        for (int i = 0; i < componentes.tamanio(); i++) {
+            Componente componente = componentes.obtener(i);
+            salida.println("  " + (i + 1) + ". " + componente.obtenerNombre()
+                    + " (" + (componente.obtenerBonificacionBase() >= 0 ? "+" : "")
+                    + componente.obtenerBonificacionBase() + " "
+                    + componente.obtenerEstadistica() + ")");
+        }
+    }
+
+    private void comprarCampeon() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        int indice = leerIndice(1, ejercito.obtenerCantidadOfertas(), "Oferta a comprar: ");
+        if (indice >= 0) {
+            try {
+                ejercito.comprar(indice);
+                salida.println("Compra realizada.");
+            } catch (PosicionInvalidaException | OfertaVaciaException
+                    | OroInsuficienteException | BancoLlenoException excepcion) {
+                salida.println("No se pudo comprar: " + excepcion.getMessage());
+            }
+        }
+    }
+
+    private void refrescarTienda() {
+        try {
+            partida.obtenerEjercitoJugador().refrescarTienda();
+            salida.println("Tienda refrescada.");
+        } catch (OroInsuficienteException excepcion) {
+            salida.println("No alcanza el oro para refrescar la tienda.");
+        }
+    }
+
+    private void venderCampeon() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        mostrarBanco();
+        int indice = leerIndice(1, ejercito.obtenerCapacidadDelBanco(), "Campeón a vender: ");
+        if (indice >= 0) {
+            try {
+                ejercito.venderDelBanco(indice);
+                salida.println("Campeón vendido; recuperaste oro y objetos.");
+            } catch (PosicionInvalidaException excepcion) {
+                salida.println("No se pudo vender: " + excepcion.getMessage());
+            }
+        }
+    }
+
+    private void desplegarCampeon() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        mostrarBanco();
+        int indice = leerIndice(1, ejercito.obtenerCapacidadDelBanco(), "Campeón del banco: ");
+        if (indice >= 0) {
+            int fila = leerCoordenada(
+                    ejercito.obtenerFilasDelTablero() / 2,
+                    ejercito.obtenerFilasDelTablero() - 1,
+                    "Fila aliada: ");
+            int columna = leerCoordenada(
+                    0, ejercito.obtenerColumnasDelTablero() - 1, "Columna: ");
+            if (fila >= 0 && columna >= 0) {
+                try {
+                    ejercito.desplegar(indice, fila, columna);
+                    salida.println("Campeón desplegado.");
+                } catch (PosicionInvalidaException | ZonaNoPermitidaException
+                        | EspacioOcupadoException | LimiteDeUnidadesException excepcion) {
+                    salida.println("No se pudo desplegar: " + excepcion.getMessage());
+                }
+            }
+        }
+    }
+
+    private void replegarCampeon() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        int fila = leerCoordenada(
+                ejercito.obtenerFilasDelTablero() / 2,
+                ejercito.obtenerFilasDelTablero() - 1,
+                "Fila del campeón: ");
+        int columna = leerCoordenada(
+                0, ejercito.obtenerColumnasDelTablero() - 1, "Columna: ");
+        if (fila >= 0 && columna >= 0) {
+            try {
+                ejercito.replegar(fila, columna);
+                salida.println("Campeón replegado.");
+            } catch (PosicionInvalidaException | ZonaNoPermitidaException
+                    | BancoLlenoException excepcion) {
+                salida.println("No se pudo replegar: " + excepcion.getMessage());
+            }
+        }
+    }
+
+    private void combinarComponentes() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        mostrarInventario();
+        if (ejercito.obtenerCantidadObjetos() < 2) {
+            salida.println("Necesitás dos componentes en el inventario.");
+        } else {
+            int primero = leerIndice(
+                    1, ejercito.obtenerCantidadObjetos(), "Primer componente: ");
+            int segundo = leerIndice(
+                    1, ejercito.obtenerCantidadObjetos(), "Segundo componente: ");
+            if (primero >= 0 && segundo >= 0) {
+                try {
+                    ejercito.combinarObjetosInventario(
+                            primero,
+                            segundo,
+                            partida.obtenerConfiguracion().obtenerCombinador());
+                    salida.println("Componentes combinados.");
+                } catch (PosicionInvalidaException | IllegalArgumentException
+                        | CombinacionNoEncontradaException excepcion) {
+                    salida.println("No se pudieron combinar: " + excepcion.getMessage());
+                }
+            }
+        }
+    }
+
+    private void equiparObjeto() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        mostrarInventario();
+        if (ejercito.obtenerCantidadObjetos() == 0) {
+            salida.println("El inventario está vacío.");
+        } else {
+            int indiceObjeto = leerIndice(
+                    1, ejercito.obtenerCantidadObjetos(), "Objeto a equipar: ");
+            int fila = leerCoordenada(
+                    ejercito.obtenerFilasDelTablero() / 2,
+                    ejercito.obtenerFilasDelTablero() - 1,
+                    "Fila del campeón: ");
+            int columna = leerCoordenada(
+                    0, ejercito.obtenerColumnasDelTablero() - 1, "Columna: ");
+            if (indiceObjeto >= 0 && fila >= 0 && columna >= 0) {
+                try {
+                    ejercito.equiparDesdeInventario(indiceObjeto, fila, columna);
+                    salida.println("Objeto equipado.");
+                } catch (PosicionInvalidaException | ZonaNoPermitidaException
+                        | ObjetosLlenosException excepcion) {
+                    salida.println("No se pudo equipar: " + excepcion.getMessage());
+                }
+            }
+        }
+    }
+
+    private void mostrarSinergiasAliadas() {
+        VectorDinamico<Campeon> campeones = new VectorDinamico<>();
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        int primeraFilaAliada = ejercito.obtenerFilasDelTablero() / 2;
+        for (int fila = primeraFilaAliada; fila < ejercito.obtenerFilasDelTablero(); fila++) {
+            for (int columna = 0; columna < ejercito.obtenerColumnasDelTablero(); columna++) {
+                Campeon campeon = ejercito.obtenerDelTablero(fila, columna);
+                if (campeon != null) {
+                    campeones.agregar(campeon);
+                }
+            }
+        }
+        VectorDinamico<SinergiaActiva> activas =
+                new CalculadoraSinergias(
+                        partida.obtenerConfiguracion().obtenerSinergias()).calcular(campeones);
+        salida.println("Sinergias aliadas:");
+        if (activas.tamanio() == 0) {
+            salida.println("  Ninguna activa.");
+        } else {
+            for (int i = 0; i < activas.tamanio(); i++) {
+                SinergiaActiva sinergia = activas.obtener(i);
+                salida.println("  " + sinergia.obtenerNombre() + ": "
+                        + sinergia.obtenerCantidadCampeones() + " campeón(es), nivel "
+                        + sinergia.obtenerNivel() + ", +"
+                        + sinergia.obtenerBonificacion() + " "
+                        + sinergia.obtenerEstadisticaBonificada());
+            }
+        }
+    }
+
+    private void guardarPartida() {
+        String ruta = leerTexto("Ruta del archivo para guardar: ");
+        if (!finEntrada) {
+            try {
+                partida.guardar(ruta);
+                salida.println("Partida guardada.");
+            } catch (IllegalArgumentException | IllegalStateException
+                    | ArchivoNoGuardadoException excepcion) {
+                salida.println("No se pudo guardar la partida: " + excepcion.getMessage());
+            }
+        }
+    }
+
+    private boolean cargarPartida() {
+        boolean cargada = false;
+        String ruta = leerTexto("Ruta del archivo para cargar: ");
+        if (!finEntrada) {
+            try {
+                partida.cargar(ruta);
+                salida.println("Partida cargada.");
+                cargada = true;
+            } catch (ArchivoNoExistenteException | CampeonNoEncontradoException
+                    | IllegalArgumentException | IllegalStateException excepcion) {
+                salida.println("No se pudo cargar la partida: " + excepcion.getMessage());
+            }
+        }
+        return cargada;
+    }
+
+    private void iniciarCombate() {
+        try {
+            partida.iniciarCombate();
+            salida.println("¡Comienza el combate " + partida.obtenerNivelActual() + "!");
+            mostrarTableroCombate();
+            int ciclos = 0;
+            while (partida.obtenerEstado() == EstadoPartida.COMBATE) {
+                partida.avanzar();
+                ciclos++;
+                if (ciclos % CICLOS_ENTRE_DIBUJOS == 0
+                        && partida.obtenerEstado() == EstadoPartida.COMBATE) {
+                    salida.println("Ciclo " + ciclos + ":");
+                    mostrarTableroCombate();
+                }
+            }
+            mostrarTableroCombate();
+            mostrarResultadoCombate(partida.obtenerResultadoUltimoCombate());
+        } catch (IllegalArgumentException | IllegalStateException excepcion) {
+            salida.println("No se pudo iniciar el combate: " + excepcion.getMessage());
+        }
+    }
+
+    private void mostrarResultadoCombate(Resultado resultado) {
+        salida.println(describirResultado(resultado));
+        if (resultado == Resultado.GANAN_ALIADOS) {
+            entregarComponentePorVictoria();
+        }
+    }
+
+    private String describirResultado(Resultado resultado) {
+        String descripcion;
+        if (resultado == Resultado.GANAN_ALIADOS) {
+            descripcion = "¡Victoria! Ganaste la recompensa de oro y un componente.";
+        } else if (resultado == Resultado.GANAN_ENEMIGOS) {
+            descripcion = "Derrota. La partida terminó.";
+        } else {
+            descripcion = "Empate. Avanzás al siguiente nivel sin recompensa.";
+        }
+        return descripcion;
+    }
+
+    private void entregarComponentePorVictoria() {
+        mostrarComponentes();
+        int indice = leerIndice(
+                1,
+                partida.obtenerConfiguracion().obtenerComponentes().tamanio(),
+                "Elegí tu componente de recompensa: ");
+        if (indice >= 0) {
+            Componente componente =
+                    partida.obtenerConfiguracion().obtenerComponentes().obtener(indice);
+            partida.obtenerEjercitoJugador().agregarObjeto(componente);
+            salida.println("Recibiste " + componente.obtenerNombre() + ".");
+        }
+    }
+
+    private int leerIndice(int minimo, int maximo, String mensaje) {
+        int indice = -1;
+        boolean valido = false;
+        if (maximo < minimo) {
+            salida.println("No hay opciones disponibles.");
+        }
+        while (!valido && !finEntrada && maximo >= minimo) {
+            int eleccion = leerNumero(mensaje);
+            if (!finEntrada && eleccion >= minimo && eleccion <= maximo) {
+                indice = eleccion - 1;
+                valido = true;
+            } else if (!finEntrada) {
+                salida.println("Ingresá un número entre " + minimo + " y " + maximo + ".");
+            }
+        }
+        return indice;
+    }
+
+    private int leerCoordenada(int minimo, int maximo, String mensaje) {
+        int coordenada = -1;
+        boolean valida = false;
+        while (!valida && !finEntrada) {
+            int eleccion = leerNumero(mensaje);
+            if (!finEntrada && eleccion >= minimo && eleccion <= maximo) {
+                coordenada = eleccion;
+                valida = true;
+            } else if (!finEntrada) {
+                salida.println("Ingresá una coordenada entre " + minimo + " y " + maximo + ".");
+            }
+        }
+        return coordenada;
+    }
+
+    private int leerNumero(String mensaje) {
+        int numero = 0;
+        boolean leido = false;
+        while (!leido && !finEntrada) {
+            salida.print(mensaje);
+            if (!entrada.hasNextLine()) {
+                finEntrada = true;
+            } else {
+                String linea = entrada.nextLine().trim();
+                try {
+                    numero = Integer.parseInt(linea);
+                    leido = true;
+                } catch (NumberFormatException excepcion) {
+                    salida.println("Ingresá un número válido.");
+                }
+            }
+        }
+        return numero;
+    }
+
+    private String leerTexto(String mensaje) {
+        String texto = "";
+        if (!finEntrada) {
+            salida.print(mensaje);
+            if (entrada.hasNextLine()) {
+                texto = entrada.nextLine().trim();
+            } else {
+                finEntrada = true;
+            }
+        }
+        return texto;
+    }
+
+    private void mostrarFinPartida() {
+        if (partida.obtenerEstado() == EstadoPartida.COMPLETADA) {
+            salida.println("¡Completaste los diez combates!");
+        } else if (partida.obtenerEstado() == EstadoPartida.PERDIDA) {
+            salida.println("Partida finalizada. Podés comenzar otra partida.");
+        } else if (finEntrada) {
+            salida.println("Partida pausada al salir del menú.");
+        } else {
+            salida.println("Saliste de la partida.");
+        }
+    }
+}

@@ -7,7 +7,24 @@ import org.ayed.tft.combate.Combate;
  * Habilidad que aumenta en diez el maná actual de cada aliado vivo.
  */
 public class HabilidadAumentoManaAliados implements Habilidad {
-    private static final int AUMENTO_MANA = 10;
+    private final int aumentoMana;
+
+    public HabilidadAumentoManaAliados() {
+        this(10);
+    }
+
+    /**
+     * Crea una habilidad que aumenta el maná de los aliados.
+     *
+     * @param aumentoMana Cantidad de maná que se agrega. Debe ser mayor a cero.
+     * @throws IllegalArgumentException si el aumento no es positivo.
+     */
+    public HabilidadAumentoManaAliados(int aumentoMana) {
+        if (aumentoMana <= 0) {
+            throw new IllegalArgumentException();
+        }
+        this.aumentoMana = aumentoMana;
+    }
 
     /**
      * El aumento de maná no necesita un objetivo enemigo.
@@ -36,6 +53,6 @@ public class HabilidadAumentoManaAliados implements Habilidad {
         if (lanzador == null || combate == null) {
             throw new IllegalArgumentException();
         }
-        combate.aumentarManaAliados(lanzador, AUMENTO_MANA);
+        combate.aumentarManaAliados(lanzador, this.aumentoMana);
     }
 }

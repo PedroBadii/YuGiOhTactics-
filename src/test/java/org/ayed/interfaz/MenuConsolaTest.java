@@ -1,0 +1,93 @@
+package org.ayed.interfaz;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.file.Path;
+import java.util.Scanner;
+import org.ayed.tft.configuracion.CargadorConfiguracion;
+import org.ayed.tft.Estadistica;
+import org.ayed.tft.objeto.Componente;
+import org.ayed.tft.partida.Partida;
+import org.ayed.tft.rng.RNGConSemilla;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@Tag("entrega2")
+class MenuConsolaTest {
+    @Test
+    void Permite_elegir_los_componentes_iniciales_y_salir_de_la_preparacion()
+            throws IOException {
+        Partida partida = new Partida(
+                new CargadorConfiguracion("config-prueba").cargar(),
+                new RNGConSemilla(1),
+                100);
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        PrintStream salida = new PrintStream(salidaCapturada);
+        MenuConsola menu = new MenuConsola(
+                partida, new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n0\n"),
+                salida);
+
+        menu.ejecutar();
+
+        assertTrue(salidaCapturada.toString().contains("Agregaste Espadon."));
+        assertTrue(salidaCapturada.toString().contains("Agregaste Cinto."));
+        assertTrue(salidaCapturada.toString().contains("Campeón desplegado."));
+        assertTrue(salidaCapturada.toString().contains("Componentes combinados."),
+                salidaCapturada.toString());
+        assertTrue(salidaCapturada.toString().contains("Objeto equipado."),
+                salidaCapturada.toString());
+        assertEquals("Filo", partida.obtenerEjercitoJugador()
+                .obtenerDelTablero(4, 0).obtenerObjeto(0).obtenerNombre());
+        assertEquals(0, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
+        assertTrue(salidaCapturada.toString().contains("Saliste de la partida."));
+    }
+
+    @Test
+    void El_menu_permite_guardar_y_recargar_la_partida(@TempDir Path carpeta)
+            throws IOException {
+        Partida partida = new Partida(
+                new CargadorConfiguracion("config-prueba").cargar(),
+                new RNGConSemilla(1),
+                100);
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        PrintStream salida = new PrintStream(salidaCapturada);
+        String ruta = carpeta.resolve("partida.save").toString();
+        MenuConsola menu = new MenuConsola(
+                partida, new Scanner("1\n1\n2\n10\n" + ruta + "\n11\n" + ruta + "\n0\n"), salida);
+
+        menu.ejecutar();
+
+        assertTrue(salidaCapturada.toString().contains("Partida guardada."));
+        assertTrue(salidaCapturada.toString().contains("Partida cargada."));
+        assertEquals(2, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
+    }
+
+    @Test
+    void Permite_cargar_una_partida_al_iniciar_sin_elegir_componentes_iniciales(
+            @TempDir Path carpeta) throws IOException {
+        Partida partida = new Partida(
+                new CargadorConfiguracion("config-prueba").cargar(),
+                new RNGConSemilla(1),
+                100);
+        partida.obtenerEjercitoJugador().agregarObjeto(
+                new Componente("Capa", Estadistica.VIDA, 20));
+        String ruta = carpeta.resolve("partida.save").toString();
+        partida.guardar(ruta);
+
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        MenuConsola menu = new MenuConsola(
+                partida, new Scanner("2\n" + ruta + "\n0\n"),
+                new PrintStream(salidaCapturada));
+
+        menu.ejecutar();
+
+        assertTrue(salidaCapturada.toString().contains("Partida cargada."));
+        assertEquals(1, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
+        assertEquals("Capa", partida.obtenerEjercitoJugador().obtenerObjeto(0).obtenerNombre());
+    }
+}

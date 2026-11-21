@@ -7,6 +7,9 @@ import org.ayed.tft.rng.RNG;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
+import org.ayed.tft.sinergia.CategoriaSinergia;
+import org.ayed.tft.sinergia.Sinergia;
+import org.ayed.tft.sinergia.SinergiaConfigurada;
 import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.habilidad.Habilidad;
 
@@ -26,6 +29,7 @@ public class Campeon {
     private final Estadisticas base;
     private final EstrellaGuardiana estrellaGuardiana;
     private final Tipo tipo;
+    private final VectorDinamico<Sinergia> sinergias;
     private final Habilidad habilidad;
     private int nivelEstrella;
     private int vidaActual;
@@ -102,15 +106,33 @@ public class Campeon {
             EstrellaGuardiana estrellaGuardiana,
             Tipo tipo,
             Habilidad habilidad) {
+        this(nombre, rareza, base, estrellaGuardiana, tipo, habilidad, null);
+    }
+
+    private Campeon(
+            String nombre,
+            Rareza rareza,
+            Estadisticas base,
+            EstrellaGuardiana estrellaGuardiana,
+            Tipo tipo,
+            Habilidad habilidad,
+            VectorDinamico<Sinergia> sinergiasConfiguradas) {
         if (nombre == null || nombre.isEmpty() || rareza == null || base == null
-                || estrellaGuardiana == null || tipo == null) {
+                || (sinergiasConfiguradas == null
+                        && (estrellaGuardiana == null || tipo == null))
+                || (sinergiasConfiguradas != null && !sinergiasValidas(sinergiasConfiguradas))) {
             throw new IllegalArgumentException();
         } else {
             this.nombre = nombre;
             this.rareza = rareza;
             this.base = base;
-            this.estrellaGuardiana = estrellaGuardiana;
-            this.tipo = tipo;
+            this.sinergias = sinergiasConfiguradas == null
+                    ? crearSinergiasPredeterminadas(estrellaGuardiana, tipo)
+                    : copiarSinergias(sinergiasConfiguradas);
+            this.estrellaGuardiana = estrellaGuardiana == null
+                    ? buscarEstrellaGuardiana(this.sinergias)
+                    : estrellaGuardiana;
+            this.tipo = tipo == null ? buscarTipo(this.sinergias) : tipo;
             this.habilidad = habilidad;
             this.nivelEstrella = 1;
             this.vidaActual = base.obtenerValor(Estadistica.VIDA);
@@ -119,6 +141,94 @@ public class Campeon {
             this.equipamiento = new VectorEstatico<Objeto>(3);
             this.cantidadObjetos = 0;
         }
+    }
+
+    /**
+     * Crea un campeón con sinergias configuradas y sin depender de los enums
+     * predeterminados.
+     *
+     * @param nombre Nombre del campeón.
+     * @param rareza Rareza del campeón.
+     * @param base Estadísticas base.
+     * @param sinergias Sinergias asignadas. No puede ser nulo, vacío ni contener
+     *                  elementos nulos.
+     * @param habilidad Habilidad asignada; puede ser nula mientras no se asigne.
+     * @return el campeón creado.
+     * @throws IllegalArgumentException si algún dato obligatorio es inválido.
+     */
+    public static Campeon conSinergiasConfiguradas(
+            String nombre,
+            Rareza rareza,
+            Estadisticas base,
+            VectorDinamico<Sinergia> sinergias,
+            Habilidad habilidad) {
+        Campeon campeon = new Campeon(nombre, rareza, base, null, null, habilidad, sinergias);
+        return campeon;
+    }
+
+    private static boolean sinergiasValidas(VectorDinamico<Sinergia> sinergias) {
+        boolean validas = sinergias.tamanio() > 0;
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            if (sinergias.obtener(i) == null) {
+                validas = false;
+            }
+        }
+        return validas;
+    }
+
+    private static VectorDinamico<Sinergia> crearSinergiasPredeterminadas(
+            EstrellaGuardiana estrellaGuardiana,
+            Tipo tipo) {
+        VectorDinamico<Sinergia> sinergias = new VectorDinamico<>();
+        sinergias.agregar(estrellaGuardiana);
+        sinergias.agregar(tipo);
+        return sinergias;
+    }
+
+    private static VectorDinamico<Sinergia> copiarSinergias(
+            VectorDinamico<Sinergia> sinergiasOriginales) {
+        VectorDinamico<Sinergia> copia = new VectorDinamico<>();
+        for (int i = 0; i < sinergiasOriginales.tamanio(); i++) {
+            copia.agregar(sinergiasOriginales.obtener(i));
+        }
+        return copia;
+    }
+
+    private static EstrellaGuardiana buscarEstrellaGuardiana(
+            VectorDinamico<Sinergia> sinergias) {
+        EstrellaGuardiana encontrada = null;
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            Sinergia sinergia = sinergias.obtener(i);
+            if (sinergia instanceof EstrellaGuardiana estrella) {
+                encontrada = estrella;
+            } else if (sinergia instanceof SinergiaConfigurada configurada
+                    && configurada.obtenerCategoria() == CategoriaSinergia.ESTRELLA_GUARDIANA) {
+                for (EstrellaGuardiana estrella : EstrellaGuardiana.values()) {
+                    if (estrella.name().equals(configurada.obtenerIdentificador())) {
+                        encontrada = estrella;
+                    }
+                }
+            }
+        }
+        return encontrada;
+    }
+
+    private static Tipo buscarTipo(VectorDinamico<Sinergia> sinergias) {
+        Tipo encontrado = null;
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            Sinergia sinergia = sinergias.obtener(i);
+            if (sinergia instanceof Tipo tipoConfigurado) {
+                encontrado = tipoConfigurado;
+            } else if (sinergia instanceof SinergiaConfigurada configurada
+                    && configurada.obtenerCategoria() == CategoriaSinergia.TIPO) {
+                for (Tipo tipo : Tipo.values()) {
+                    if (tipo.name().equals(configurada.obtenerIdentificador())) {
+                        encontrado = tipo;
+                    }
+                }
+            }
+        }
+        return encontrado;
     }
 
     /**
@@ -140,6 +250,7 @@ public class Campeon {
             this.base = campeon.base;
             this.estrellaGuardiana = campeon.estrellaGuardiana;
             this.tipo = campeon.tipo;
+            this.sinergias = copiarSinergias(campeon.sinergias);
             this.habilidad = campeon.habilidad;
             this.nivelEstrella = campeon.nivelEstrella;
             this.vidaActual = campeon.base.obtenerValor(Estadistica.VIDA);
@@ -170,7 +281,8 @@ public class Campeon {
     /**
      * Obtiene la estrella guardiana del campeón.
      *
-     * @return su estrella guardiana.
+     * @return su estrella guardiana, o null si solo tiene sinergias configuradas
+     *         que no correspondan a una estrella predeterminada.
      */
     public EstrellaGuardiana obtenerEstrellaGuardiana() {
         return this.estrellaGuardiana;
@@ -179,10 +291,21 @@ public class Campeon {
     /**
      * Obtiene el tipo del campeón.
      *
-     * @return su tipo.
+     * @return su tipo, o null si solo tiene sinergias configuradas que no
+     *         correspondan a un tipo predeterminado.
      */
     public Tipo obtenerTipo() {
         return this.tipo;
+    }
+
+    /**
+     * Obtiene una copia del vector de sinergias del campeón.
+     *
+     * @return copia de sus sinergias.
+     */
+    public VectorDinamico<Sinergia> obtenerSinergias() {
+        VectorDinamico<Sinergia> copia = copiarSinergias(this.sinergias);
+        return copia;
     }
 
     /**

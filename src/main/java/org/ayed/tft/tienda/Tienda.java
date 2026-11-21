@@ -106,7 +106,7 @@ public class Tienda {
             }
         }
         if (rarezasValidas.tamanio() > 0) {
-            int indiceGanador = rng.entero(0, rarezasValidas.tamanio()-1);
+            int indiceGanador = rng.entero(0, rarezasValidas.tamanio());
             rarezaGanadora = rarezasValidas.obtener(indiceGanador);
         }
         return rarezaGanadora;
@@ -141,7 +141,7 @@ public class Tienda {
                 }
             }
             if (campeonesValidos.tamanio() > 0) {
-                int indiceGanador = rng.entero(0, campeonesValidos.tamanio()-1);
+                int indiceGanador = rng.entero(0, campeonesValidos.tamanio());
                 campeonGanador = campeonesValidos.obtener(indiceGanador);
             }
         }
@@ -234,15 +234,24 @@ public class Tienda {
      * Método administrativo para ajustar el stock al cargar una partida.
      */
     public void setearReserva(String nombre, int cantidadDeseada) {
+        if (cantidadDeseada < 0) {
+            throw new IllegalArgumentException();
+        }
         int actuales = obtenerCopiasDisponibles(nombre);
-        int aEliminar = actuales - cantidadDeseada;
-
-        for (int j = 0; j < aEliminar; j++) {
-            for (int i = 0; i < pool.tamanio(); i++) {
-                if (pool.obtener(i).obtenerNombre().equals(nombre)) {
-                    pool.eliminar(i);
-                    break; // Corta el ciclo interno al borrar uno, y sigue con el próximo a eliminar
+        if (actuales > cantidadDeseada) {
+            int aEliminar = actuales - cantidadDeseada;
+            for (int j = 0; j < aEliminar; j++) {
+                for (int i = 0; i < pool.tamanio(); i++) {
+                    if (pool.obtener(i).obtenerNombre().equals(nombre)) {
+                        pool.eliminar(i);
+                        break;
+                    }
                 }
+            }
+        } else if (actuales < cantidadDeseada) {
+            Campeon base = catalogo.obtener(nombre);
+            for (int i = actuales; i < cantidadDeseada; i++) {
+                pool.agregar(new Campeon(base));
             }
         }
     }

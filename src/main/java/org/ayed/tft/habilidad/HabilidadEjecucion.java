@@ -9,7 +9,25 @@ import org.ayed.tft.combate.Combate;
  * vida máxima efectiva.
  */
 public class HabilidadEjecucion implements Habilidad {
-    private static final int PORCENTAJE_EJECUCION = 10;
+    private final int porcentajeEjecucion;
+
+    public HabilidadEjecucion() {
+        this(10);
+    }
+
+    /**
+     * Crea una habilidad de ejecución con un umbral configurable.
+     *
+     * @param porcentajeEjecucion Porcentaje de vida máxima bajo el que se ejecuta.
+     *                            Debe estar entre 1 y 100.
+     * @throws IllegalArgumentException si el porcentaje está fuera de rango.
+     */
+    public HabilidadEjecucion(int porcentajeEjecucion) {
+        if (porcentajeEjecucion < 1 || porcentajeEjecucion > 100) {
+            throw new IllegalArgumentException();
+        }
+        this.porcentajeEjecucion = porcentajeEjecucion;
+    }
 
     /**
      * Ejecuta al objetivo actual cuando está por debajo del umbral de vida.
@@ -29,7 +47,7 @@ public class HabilidadEjecucion implements Habilidad {
 
         int vidaMaxima = combate.obtenerEstadisticaEfectiva(objetivo, Estadistica.VIDA);
         long vidaActualEscalada = (long) objetivo.obtenerVidaActual() * 100;
-        long umbralEscalado = (long) vidaMaxima * PORCENTAJE_EJECUCION;
+        long umbralEscalado = (long) vidaMaxima * this.porcentajeEjecucion;
         if (vidaActualEscalada < umbralEscalado) {
             objetivo.recibirDanio(objetivo.obtenerVidaActual());
         }

@@ -64,6 +64,19 @@ class TiendaTest {
     }
 
     @Test
+    void Setear_reserva_debe_ajustar_la_cantidad_hacia_arriba_y_hacia_abajo() {
+        Tienda tienda = tiendaCon(campeon("Garen", Rareza.COMUN));
+        int iniciales = Rareza.COMUN.obtenerCopiasIniciales();
+
+        tienda.setearReserva("Garen", iniciales + 2);
+        assertEquals(iniciales + 2, tienda.obtenerCopiasDisponibles("Garen"));
+
+        tienda.setearReserva("Garen", 1);
+        assertEquals(1, tienda.obtenerCopiasDisponibles("Garen"));
+        assertThrows(IllegalArgumentException.class, () -> tienda.setearReserva("Garen", -1));
+    }
+
+    @Test
     void Con_un_solo_campeon_disponible_todas_las_ofertas_deben_ser_ese_campeon() {
         Tienda tienda = tiendaCon(campeon("Garen", Rareza.COMUN));
         assertEquals(OFERTAS_ESPERADAS, tienda.obtenerCantidadOfertas());

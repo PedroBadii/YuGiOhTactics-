@@ -4,6 +4,7 @@ import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.objeto.Componente;
+import org.ayed.tft.objeto.Combinador;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
@@ -249,6 +250,25 @@ public class Ejercito {
     }
 
     /**
+     * Obtiene el campeón que ofrece la tienda sin comprarlo.
+     *
+     * @param oferta Índice de la oferta.
+     * @return el campeón ofrecido, o null si está vacía.
+     */
+    public Campeon obtenerOferta(int oferta) {
+        return this.tienda.obtenerOferta(oferta);
+    }
+
+    /**
+     * Obtiene la cantidad de ofertas de la tienda.
+     *
+     * @return la cantidad de ofertas disponibles.
+     */
+    public int obtenerCantidadOfertas() {
+        return this.tienda.obtenerCantidadOfertas();
+    }
+
+    /**
      * Vende el campeón que está en la posición indicada del banco.
      * <p>
      * Devuelve al jugador el oro que corresponde a la rareza y las estrellas del
@@ -382,6 +402,43 @@ public class Ejercito {
             throw new IllegalArgumentException();
         }
         inventario.agregar(objeto);
+    }
+
+    /**
+     * Combina dos componentes del inventario y los reemplaza por el objeto resultante.
+     *
+     * @param indicePrimero Índice del primer componente.
+     * @param indiceSegundo Índice del segundo componente.
+     * @param combinador Combinaciones disponibles.
+     * @throws IllegalArgumentException si los índices son iguales, algún objeto no es
+     *                                  un componente o el combinador es nulo.
+     * @throws PosicionInvalidaException si alguno de los índices está fuera del inventario.
+     */
+    public void combinarObjetosInventario(
+            int indicePrimero,
+            int indiceSegundo,
+            Combinador combinador) {
+        if (combinador == null || indicePrimero == indiceSegundo) {
+            throw new IllegalArgumentException();
+        }
+        if (indicePrimero < 0 || indicePrimero >= inventario.tamanio()
+                || indiceSegundo < 0 || indiceSegundo >= inventario.tamanio()) {
+            throw new PosicionInvalidaException();
+        }
+
+        Objeto objetoPrimero = inventario.obtener(indicePrimero);
+        Objeto objetoSegundo = inventario.obtener(indiceSegundo);
+        if (!(objetoPrimero instanceof Componente componentePrimero)
+                || !(objetoSegundo instanceof Componente componenteSegundo)) {
+            throw new IllegalArgumentException();
+        }
+
+        Objeto objetoCombinado = combinador.combinar(componentePrimero, componenteSegundo);
+        int indiceMayor = Math.max(indicePrimero, indiceSegundo);
+        int indiceMenor = Math.min(indicePrimero, indiceSegundo);
+        inventario.eliminar(indiceMayor);
+        inventario.eliminar(indiceMenor);
+        inventario.agregar(objetoCombinado);
     }
 
     /**
@@ -612,7 +669,8 @@ public class Ejercito {
             }
 
         } catch (IOException e) {
-            throw new RuntimeException("Error al guardar el archivo: " + e.getMessage());
+            throw new ArchivoNoGuardadoException(
+                    "Error al guardar el archivo: " + e.getMessage(), e);
         }
     }
 
@@ -715,6 +773,7 @@ public class Ejercito {
             throw new ArchivoNoExistenteException();
         }
 
+        ejercitoReconstruido.tienda.refrescar();
         return ejercitoReconstruido;
     }
 }

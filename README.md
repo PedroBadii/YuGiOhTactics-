@@ -75,6 +75,80 @@ Estas son las suites de cada entrega:
 | 2 | `ListaTest`, `PilaTest`, `ColaTest`, `ColaPrioridadTest`, `DiccionarioOrdenadoTest`, `ConjuntoOrdenadoTest`, `CampeonCombateTest`, `CombinadorTest`, `CombateTest` |
 | 3 | `DiccionarioTest`, `ConjuntoTest` |
 
+## Archivos de configuración
+
+Los archivos están en `src/main/resources/config/` y usan `;` como separador.
+Los nombres de estadísticas, rarezas, rasgos y habilidades son identificadores
+del programa; no deben incluir espacios.
+
+- `campeones.csv`: `nombre;rareza;vida;danio;rango;cadencia;manaMaximo;manaPorAtaque`.
+  La cadencia es un entero positivo que indica ciclos entre acciones.
+- `componentes.csv`: `nombre;estadistica;bonificacion`.
+- `combinaciones.csv`: `componente1;componente2;objetoResultante`. El par no está
+  ordenado; deben aparecer una vez los 15 pares posibles de los cinco componentes,
+  incluidos los pares de un componente consigo mismo.
+- `asignaciones_campeones.csv`: una fila por campeón con
+  `campeon;estrellaGuardiana;tipo;habilidad`. Los identificadores de rasgos
+  corresponden a `sinergias.csv`; debe existir una fila para cada campeón del catálogo.
+- `sinergias.csv`: una fila por umbral, con
+  `id;nombre;categoria;estadistica;cantidadMinima;bonificacion;ventajaContra`.
+  `categoria` es `TIPO` o `ESTRELLA_GUARDIANA`; `ventajaContra` se usa para la
+  relación de debilidad entre estrellas guardianas y queda vacío para los tipos.
+  Los umbrales de cada identificador deben estar en orden creciente y compartir
+  el resto de sus datos.
+- `parametros_habilidades.csv`: una fila por habilidad parametrizada y rareza,
+  con `habilidad;rareza;parametro1;parametro2`. Los parámetros son enteros y su
+  significado depende del identificador de habilidad: `DANIO_DIRECTO` usa daño;
+  `CURACION_PROPIA` y `CURACION_ALIADO`, curación; `DRENAJE`, daño y curación;
+  `ONDA_EXPANSIVA`, daño; `AUMENTO_MANA_ALIADOS`, maná; y `EJECUCION`, el
+  porcentaje de vida para ejecutar. `INTERRUPCION` y `MANIFESTACION_EXODIA` no
+  tienen parámetros. Las habilidades sin parámetros no necesitan filas.
+- `ejercitos_enemigos.csv`: una fila por campeón que se incorpora, con
+  `combate;campeon;fila;columna;estrellas`. `combate` indica desde qué combate
+  aparece el campeón; los siguientes lo conservan. Así, el combate 3 incluye las
+  incorporaciones de los combates 1, 2 y 3. Se admite una incorporación por
+  combate. Las posiciones son índices desde cero y deben ser distintas; las filas
+  enemigas pertenecen a la mitad superior del tablero.
+
+Los archivos de asignaciones y parámetros contienen los datos de los campeones.
+Los ejércitos enemigos empiezan con una unidad y suman una por combate; todas
+empiezan con una estrella y sin objetos.
+Los valores actuales de `sinergias.csv` reflejan los definidos en el código.
+`CargadorConfiguracion().cargar()` lee los recursos del classpath, construye el
+catálogo y valida las referencias y posiciones repetidas; requiere una asignación
+para cada campeón. Las pruebas usan archivos completos independientes en
+`src/test/resources/config-prueba/`.
+
+`Partida.cargarDesdeArchivos(rng, ciclosMaximos)` carga esta configuración y crea
+la tienda, el banco y el tablero del jugador. Tras desplegar aliados usando
+`obtenerEjercitoJugador()`, `crearCombate(numero)` combina ese despliegue con el
+ejército enemigo configurado y las sinergias cargadas.
+La partida comienza con 10 oros.
+Para el ciclo de juego, `iniciarCombate()` comienza el nivel actual; `avanzar()`
+resuelve un ciclo y `resolverCombate()` lo resuelve hasta el final. Una victoria
+otorga la recompensa del nivel (20, 25, 30, 40, 50, 65, 80, 100, 120 o 145 oros);
+un empate avanza sin oro y una derrota finaliza la partida. Completar el combate 10
+marca la partida como completada.
+
+### Ejecución y partidas guardadas
+
+Para iniciar el menú de consola:
+
+```
+mvn compile
+java -cp target/classes org.ayed.Main
+```
+
+Al iniciar, se puede comenzar una partida nueva (y elegir sus dos componentes
+iniciales) o cargar un archivo guardado. Durante la preparación, las opciones
+10 y 11 también permiten guardar y cargar indicando la ruta. `Partida.guardar(ruta)` y
+`Partida.cargar(ruta)` exponen las mismas operaciones desde el modelo; solo se
+permiten durante la preparación. El guardado contiene registros separados por
+`;`: `ORO`, `NIVEL`, `BANCO`, `TABLERO`, `INVENTARIO` y `RESERVA`. Los campeones
+guardan estrellas y objetos; los componentes usan `C,nombre,estadistica,bonificacion`
+y los objetos combinados `F,nombre,componente1,componente2`. Al cargar se
+restauran las copias de la reserva y se generan nuevas ofertas para la tienda.
+
 MVN ## Aclaraciones para el corrector
 
 Si necesitás aclarar o justificar alguna decisión de implementación,

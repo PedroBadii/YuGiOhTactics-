@@ -42,6 +42,8 @@ build/
 
 ### Archivos ###
 *.csv
+!src/main/resources/config/*.csv
+!src/test/resources/**/*.csv
 
 .github/copilot-instructions.md
 enunciado

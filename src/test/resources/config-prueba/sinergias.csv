@@ -1,0 +1,5 @@
+id;nombre;categoria;estadistica;cantidadMinima;bonificacion;ventajaContra
+SOL;Sol;ESTRELLA_GUARDIANA;DANIO;2;2;LUNA
+LUNA;Luna;ESTRELLA_GUARDIANA;DANIO;2;2;SOL
+GUERRERO;Guerrero;TIPO;DANIO;2;2;
+DIOS;Dios;TIPO;VIDA;2;15;

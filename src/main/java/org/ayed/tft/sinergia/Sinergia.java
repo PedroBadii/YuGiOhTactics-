@@ -23,7 +23,7 @@ public interface Sinergia {
     /**
      * Obtiene la bonificación correspondiente al nivel activado.
      *
-     * @param nivel Nivel de activación: 2, 4, 6, 8 o 10.
+     * @param nivel Umbral de activación alcanzado por el bando.
      * @return la bonificación del nivel, que puede ser negativa.
      * @throws IllegalArgumentException si el nivel no es válido.
      */
@@ -34,7 +34,7 @@ public interface Sinergia {
      *
      * @param cantidadCampeones Cantidad de campeones distintos del rasgo.
      *                          No puede ser negativa.
-     * @return 0 si no se activa ningún nivel; de lo contrario, 2, 4, 6, 8 o 10.
+     * @return 0 si no se activa ningún umbral; de lo contrario, el mayor umbral alcanzado.
      * @throws IllegalArgumentException si la cantidad es negativa.
      */
     default int obtenerNivelActivado(int cantidadCampeones) {
