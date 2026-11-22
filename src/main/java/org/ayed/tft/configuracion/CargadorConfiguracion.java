@@ -24,7 +24,7 @@ import org.ayed.tft.tienda.Catalogo;
  */
 public class CargadorConfiguracion {
     private static final String ENCABEZADO_CAMPEONES =
-            "nombre;rareza;vida;danio;rango;cadencia;manaMaximo;manaPorAtaque";
+            "nombre;abreviatura;rareza;vida;danio;rango;cadencia;manaMaximo;manaPorAtaque";
     private static final String ENCABEZADO_COMPONENTES = "nombre;estadistica;bonificacion";
     private static final String ENCABEZADO_COMBINACIONES =
             "componente1;componente2;objetoResultante";
@@ -73,7 +73,7 @@ public class CargadorConfiguracion {
      */
     public ConfiguracionJuego cargar() throws IOException {
         VectorDinamico<FilaCsv> filasCampeones =
-                leerFilas("campeones.csv", ENCABEZADO_CAMPEONES, 8);
+                leerFilas("campeones.csv", ENCABEZADO_CAMPEONES, 9);
         VectorDinamico<FilaCsv> filasComponentes =
                 leerFilas("componentes.csv", ENCABEZADO_COMPONENTES, 3);
         VectorDinamico<FilaCsv> filasCombinaciones =
@@ -494,21 +494,31 @@ public class CargadorConfiguracion {
             FabricaHabilidades fabrica) {
         Catalogo catalogo = new Catalogo();
         VectorDinamico<String> nombres = new VectorDinamico<>();
+        VectorDinamico<String> abreviaturas = new VectorDinamico<>();
         for (int i = 0; i < filasCampeones.tamanio(); i++) {
             FilaCsv fila = filasCampeones.obtener(i);
             String nombre = exigirTexto(fila.columnas[0], "campeones.csv", fila.numeroLinea);
+            String abreviatura = exigirAbreviatura(
+                    fila.columnas[1], "campeones.csv", fila.numeroLinea);
             if (contiene(nombres, nombre)) {
                 throw error("campeones.csv", fila.numeroLinea, "nombre de campeón duplicado");
             }
             nombres.agregar(nombre);
+            if (contiene(abreviaturas, abreviatura)) {
+                throw error(
+                        "campeones.csv",
+                        fila.numeroLinea,
+                        "abreviatura duplicada: " + abreviatura);
+            }
+            abreviaturas.agregar(abreviatura);
 
-            Rareza rareza = parsearRareza(fila.columnas[1], "campeones.csv", fila.numeroLinea);
-            int vida = parsearEntero(fila.columnas[2], "campeones.csv", fila.numeroLinea);
-            int danio = parsearEntero(fila.columnas[3], "campeones.csv", fila.numeroLinea);
-            int rango = parsearEntero(fila.columnas[4], "campeones.csv", fila.numeroLinea);
-            int cadencia = parsearEntero(fila.columnas[5], "campeones.csv", fila.numeroLinea);
-            int manaMaximo = parsearEntero(fila.columnas[6], "campeones.csv", fila.numeroLinea);
-            int manaPorAtaque = parsearEntero(fila.columnas[7], "campeones.csv", fila.numeroLinea);
+            Rareza rareza = parsearRareza(fila.columnas[2], "campeones.csv", fila.numeroLinea);
+            int vida = parsearEntero(fila.columnas[3], "campeones.csv", fila.numeroLinea);
+            int danio = parsearEntero(fila.columnas[4], "campeones.csv", fila.numeroLinea);
+            int rango = parsearEntero(fila.columnas[5], "campeones.csv", fila.numeroLinea);
+            int cadencia = parsearEntero(fila.columnas[6], "campeones.csv", fila.numeroLinea);
+            int manaMaximo = parsearEntero(fila.columnas[7], "campeones.csv", fila.numeroLinea);
+            int manaPorAtaque = parsearEntero(fila.columnas[8], "campeones.csv", fila.numeroLinea);
             Estadisticas estadisticas;
             try {
                 estadisticas = new Estadisticas(
@@ -545,7 +555,8 @@ public class CargadorConfiguracion {
                         rareza,
                         estadisticas,
                         sinergiasCampeon,
-                        fabrica.crear(asignacion.habilidad, rareza));
+                        fabrica.crear(asignacion.habilidad, rareza),
+                        abreviatura);
             } catch (IllegalArgumentException excepcion) {
                 throw error(
                         "asignaciones_campeones.csv",
@@ -669,6 +680,17 @@ public class CargadorConfiguracion {
             throw error(archivo, numeroLinea, "campo obligatorio vacío");
         }
         return texto;
+    }
+
+    private String exigirAbreviatura(String valor, String archivo, int numeroLinea) {
+        String abreviatura = exigirTexto(valor, archivo, numeroLinea);
+        if (!abreviatura.matches("[A-Z0-9]{4}")) {
+            throw error(
+                    archivo,
+                    numeroLinea,
+                    "la abreviatura debe tener cuatro caracteres alfanuméricos en mayúscula");
+        }
+        return abreviatura;
     }
 
     private int parsearEntero(String valor, String archivo, int numeroLinea) {

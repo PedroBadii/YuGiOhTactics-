@@ -6,6 +6,7 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Scanner;
+import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.objeto.Componente;
@@ -21,6 +22,69 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("entrega2")
 class MenuConsolaTest {
+    @Test
+    void La_preparacion_muestra_el_tablero_y_el_banco_en_columnas(@TempDir Path carpeta)
+            throws IOException {
+        Partida partida = new Partida(
+                new CargadorConfiguracion("config-prueba").cargar(),
+                new RNGConSemilla(1),
+                100);
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        MenuConsola menu = new MenuConsola(
+                partida,
+                new Scanner("1\n1\n2\n0\n"),
+                new PrintStream(salidaCapturada),
+                new RegistroCombateArchivo(carpeta.resolve("combate.log")),
+                0);
+
+        menu.ejecutar();
+
+        Campeon oferta = partida.obtenerEjercitoJugador().obtenerOferta(0);
+        String tipo = oferta.obtenerTipo() == null
+                ? "sin tipo"
+                : oferta.obtenerTipo().obtenerNombre();
+        String estrellaGuardiana = oferta.obtenerEstrellaGuardiana() == null
+                ? "sin estrella guardiana"
+                : oferta.obtenerEstrellaGuardiana().obtenerNombre();
+        assertTrue(salidaCapturada.toString().contains(
+                oferta.obtenerNombre() + " [estrella guardiana: " + estrellaGuardiana
+                        + ", tipo: " + tipo + ", " + oferta.obtenerRareza() + ", "
+                        + oferta.obtenerRareza().obtenerCosto() + " oro]"));
+
+        boolean titulosEnColumnas = false;
+        boolean separadorAntesDePreparacion = false;
+        boolean espacioEntrePaneles = false;
+        boolean inventarioJuntoADesplegados = false;
+        boolean ultimaFilaVisible = false;
+        String[] lineas = salidaCapturada.toString().split("\\R");
+        for (int i = 0; i < lineas.length; i++) {
+            String linea = lineas[i];
+            if (linea.startsWith("Tablero aliado:") && linea.contains("Banco:")) {
+                titulosEnColumnas = true;
+            }
+            if (linea.contains("=== PREPARACIÓN")
+                    && i > 0
+                    && lineas[i - 1].equals("------------------------------------------------------------")) {
+                separadorAntesDePreparacion = true;
+            }
+            if (linea.contains("Posición / campeón")
+                    && linea.indexOf("Posición / campeón") == 59) {
+                espacioEntrePaneles = true;
+            }
+            if (linea.startsWith("Campeones desplegados:") && linea.contains("Inventario:")) {
+                inventarioJuntoADesplegados = true;
+            }
+            if (linea.startsWith(" 7 ") && linea.contains("8. (vacío)")) {
+                ultimaFilaVisible = true;
+            }
+        }
+        assertTrue(titulosEnColumnas);
+        assertTrue(separadorAntesDePreparacion);
+        assertTrue(espacioEntrePaneles);
+        assertTrue(inventarioJuntoADesplegados);
+        assertTrue(ultimaFilaVisible);
+    }
+
     @Test
     void Permite_elegir_los_componentes_iniciales_y_salir_de_la_preparacion(
             @TempDir Path carpeta)
@@ -40,14 +104,52 @@ class MenuConsolaTest {
         assertTrue(salidaCapturada.toString().contains("Agregaste Espadon."));
         assertTrue(salidaCapturada.toString().contains("Agregaste Cinto."));
         assertTrue(salidaCapturada.toString().contains("Campeón desplegado."));
+        assertTrue(salidaCapturada.toString().contains("Campeones desplegados:"));
         assertTrue(salidaCapturada.toString().contains("Componentes combinados."),
                 salidaCapturada.toString());
         assertTrue(salidaCapturada.toString().contains("Objeto equipado."),
                 salidaCapturada.toString());
+        assertTrue(salidaCapturada.toString().contains("estrella; objetos: Filo)"),
+                salidaCapturada.toString());
+        boolean fichaConCuatroCaracteres = false;
+        for (String linea : salidaCapturada.toString().split("\\R")) {
+            if (linea.matches(" 4 \\[[A-Z0-9 ]{4}\\].*")
+                    && !linea.substring(4, 8).isBlank()) {
+                fichaConCuatroCaracteres = true;
+            }
+        }
+        assertTrue(fichaConCuatroCaracteres, salidaCapturada.toString());
         assertEquals("Filo", partida.obtenerEjercitoJugador()
                 .obtenerDelTablero(4, 0).obtenerObjeto(0).obtenerNombre());
         assertEquals(0, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
         assertTrue(salidaCapturada.toString().contains("Saliste de la partida."));
+    }
+
+    @Test
+    void El_menu_desequipa_objetos_y_los_devuelve_al_inventario(@TempDir Path carpeta)
+            throws IOException {
+        Partida partida = new Partida(
+                new CargadorConfiguracion("config-prueba").cargar(),
+                new RNGConSemilla(1),
+                100);
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        MenuConsola menu = new MenuConsola(
+                partida,
+                new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n8\n4\n0\n1\n0\n"),
+                new PrintStream(salidaCapturada),
+                new RegistroCombateArchivo(carpeta.resolve("combate.log")),
+                0);
+
+        menu.ejecutar();
+
+        Campeon campeon = partida.obtenerEjercitoJugador().obtenerDelTablero(4, 0);
+        assertTrue(salidaCapturada.toString().contains("8 Desequipar objeto"));
+        assertTrue(salidaCapturada.toString().contains("Objeto devuelto al inventario."));
+        assertEquals(0, campeon.obtenerCantidadObjetos());
+        assertEquals(1, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
+        assertEquals(
+                "Filo",
+                partida.obtenerEjercitoJugador().obtenerObjeto(0).obtenerNombre());
     }
 
     @Test
@@ -64,7 +166,7 @@ class MenuConsolaTest {
         Files.writeString(rutaRegistro, "registro anterior");
         MenuConsola menu = new MenuConsola(
                 partida,
-                new Scanner("1\n1\n2\n10\n11\n0\n"),
+                new Scanner("1\n1\n2\n11\n12\n0\n"),
                 salida,
                 new RegistroCombateArchivo(rutaRegistro),
                 0,
@@ -91,7 +193,7 @@ class MenuConsolaTest {
         Path rutaRegistro = carpeta.resolve("combate.log");
         MenuConsola menu = new MenuConsola(
                 partida,
-                new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n8\n0\n"),
+                new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n9\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(rutaRegistro),
                 0);

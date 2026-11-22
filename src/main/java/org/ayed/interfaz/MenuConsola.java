@@ -37,6 +37,7 @@ public class MenuConsola {
     private static final int CANTIDAD_COMPONENTES_INICIALES = 2;
     private static final long DURACION_CICLO_MS_PREDETERMINADA = 1000;
     private static final long DURACION_RESULTADO_MS = 1000;
+    private static final int ANCHO_PANEL_TABLERO = 59;
     private static final Path RUTA_PARTIDA = Path.of("partidas", "partida.save");
     private static final int ORO_PARA_REFRESCAR = 2;
 
@@ -194,42 +195,29 @@ public class MenuConsola {
             case 5 -> replegarCampeon();
             case 6 -> combinarComponentes();
             case 7 -> equiparObjeto();
-            case 8 -> iniciarCombate();
-            case 9 -> mostrarSinergiasAliadas();
-            case 10 -> guardarPartida();
-            case 11 -> cargarPartida();
+            case 8 -> desequiparObjeto();
+            case 9 -> iniciarCombate();
+            case 10 -> mostrarSinergiasAliadas();
+            case 11 -> guardarPartida();
+            case 12 -> cargarPartida();
             default -> salida.println("Opción inválida.");
         }
     }
 
     private void mostrarPreparacion() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        String[][] abreviaturas = obtenerAbreviaturasTablero(ejercito);
         salida.println();
+        salida.println("------------------------------------------------------------");
         salida.println("=== PREPARACIÓN | Nivel " + partida.obtenerNivelActual()
-                + " | Oro " + partida.obtenerEjercitoJugador().obtenerOro() + " ===");
-        mostrarTableroJugador();
-        mostrarBanco();
-        mostrarTienda();
-        mostrarInventario();
+                + " | Oro " + ejercito.obtenerOro() + " ===");
+        mostrarTableroYBanco(ejercito, abreviaturas);
+        mostrarPanelesInferiores(ejercito, abreviaturas);
         salida.println("1 Comprar  2 Refrescar (" + ORO_PARA_REFRESCAR + " oro)"
                 + "  3 Vender  4 Desplegar  5 Replegar");
-        salida.println("6 Combinar componentes  7 Equipar objeto"
-                + "  8 Combatir  9 Ver sinergias");
-        salida.println("10 Guardar partida  11 Cargar partida  0 Salir");
-    }
-
-    private void mostrarTienda() {
-        Ejercito ejercito = partida.obtenerEjercitoJugador();
-        salida.println("Tienda:");
-        for (int i = 0; i < ejercito.obtenerCantidadOfertas(); i++) {
-            Campeon campeon = ejercito.obtenerOferta(i);
-            if (campeon == null) {
-                salida.println("  " + (i + 1) + ". (vacía)");
-            } else {
-                salida.println("  " + (i + 1) + ". " + campeon.obtenerNombre()
-                        + " [" + campeon.obtenerRareza() + ", "
-                        + campeon.obtenerRareza().obtenerCosto() + " oro]");
-            }
-        }
+        salida.println("6 Combinar componentes  7 Equipar objeto  8 Desequipar objeto");
+        salida.println("9 Combatir  10 Ver sinergias  11 Guardar partida"
+                + "  12 Cargar partida  0 Salir");
     }
 
     private void mostrarBanco() {
@@ -242,9 +230,198 @@ public class MenuConsola {
         }
     }
 
-    private void mostrarTableroJugador() {
-        salida.println("Tablero aliado:");
-        mostrarTablero(partida.obtenerEjercitoJugador(), false);
+    private void mostrarPanelesInferiores(Ejercito ejercito, String[][] abreviaturas) {
+        VectorDinamico<String> lineasIzquierda =
+                obtenerLineasCampeonesYTienda(ejercito, abreviaturas);
+        VectorDinamico<String> lineasDerecha = obtenerLineasInventario(ejercito);
+        int anchoColumnaIzquierda = ANCHO_PANEL_TABLERO;
+        int cantidadLineas = Math.max(lineasIzquierda.tamanio(), lineasDerecha.tamanio());
+        for (int i = 0; i < lineasIzquierda.tamanio(); i++) {
+            anchoColumnaIzquierda = Math.max(
+                    anchoColumnaIzquierda,
+                    lineasIzquierda.obtener(i).length() + 8);
+        }
+        for (int i = 0; i < cantidadLineas; i++) {
+            String lineaIzquierda = i < lineasIzquierda.tamanio()
+                    ? lineasIzquierda.obtener(i)
+                    : "";
+            String lineaDerecha = i < lineasDerecha.tamanio()
+                    ? lineasDerecha.obtener(i)
+                    : "";
+            salida.printf(
+                    "%-" + anchoColumnaIzquierda + "s%s%n",
+                    lineaIzquierda,
+                    lineaDerecha);
+        }
+    }
+
+    private VectorDinamico<String> obtenerLineasCampeonesYTienda(
+            Ejercito ejercito, String[][] abreviaturas) {
+        VectorDinamico<String> lineas = new VectorDinamico<>();
+        agregarLineasCampeonesDesplegados(ejercito, abreviaturas, lineas);
+        lineas.agregar("Tienda:");
+        for (int i = 0; i < ejercito.obtenerCantidadOfertas(); i++) {
+            Campeon campeon = ejercito.obtenerOferta(i);
+            if (campeon == null) {
+                lineas.agregar("  " + (i + 1) + ". (vacía)");
+            } else {
+                lineas.agregar(describirOfertaTienda(i, campeon));
+            }
+        }
+        return lineas;
+    }
+
+    private String describirOfertaTienda(int indice, Campeon campeon) {
+        String estrellaGuardiana = campeon.obtenerEstrellaGuardiana() == null
+                ? "sin estrella guardiana"
+                : campeon.obtenerEstrellaGuardiana().obtenerNombre();
+        String tipo = campeon.obtenerTipo() == null
+                ? "sin tipo"
+                : campeon.obtenerTipo().obtenerNombre();
+        String descripcion = "  " + (indice + 1) + ". " + campeon.obtenerNombre()
+                + " [estrella guardiana: " + estrellaGuardiana
+                + ", tipo: " + tipo
+                + ", " + campeon.obtenerRareza()
+                + ", " + campeon.obtenerRareza().obtenerCosto() + " oro]";
+        return descripcion;
+    }
+
+    private void agregarLineasCampeonesDesplegados(
+            Ejercito ejercito, String[][] abreviaturas, VectorDinamico<String> lineas) {
+        lineas.agregar("Campeones desplegados:");
+        String campeonPendiente = null;
+        int cantidadCampeones = 0;
+        for (int fila = ejercito.obtenerFilasDelTablero() / 2;
+                fila < ejercito.obtenerFilasDelTablero();
+                fila++) {
+            for (int columna = 0;
+                    columna < ejercito.obtenerColumnasDelTablero();
+                    columna++) {
+                Campeon campeon = ejercito.obtenerDelTablero(fila, columna);
+                if (campeon != null) {
+                    String descripcion = describirCampeonDesplegado(
+                            campeon, abreviaturas[fila][columna]);
+                    if (campeonPendiente == null) {
+                        campeonPendiente = descripcion;
+                    } else {
+                        lineas.agregar("  " + campeonPendiente + " | " + descripcion);
+                        campeonPendiente = null;
+                    }
+                    cantidadCampeones++;
+                }
+            }
+        }
+        if (campeonPendiente != null) {
+            lineas.agregar("  " + campeonPendiente);
+        }
+        if (cantidadCampeones == 0) {
+            lineas.agregar("  (ninguno)");
+        }
+    }
+
+    private String describirCampeonDesplegado(Campeon campeon, String abreviatura) {
+        String descripcion = campeon.obtenerNombre()
+                + " [" + abreviatura + "]"
+                + " (" + campeon.obtenerEstrellas()
+                + (campeon.obtenerEstrellas() == 1 ? " estrella" : " estrellas");
+        if (campeon.obtenerCantidadObjetos() == 0) {
+            descripcion += "; sin objeto)";
+        } else {
+            descripcion += "; objetos: ";
+            for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
+                if (i > 0) {
+                    descripcion += ", ";
+                }
+                descripcion += campeon.obtenerObjeto(i).obtenerNombre();
+            }
+            descripcion += ")";
+        }
+        return descripcion;
+    }
+
+    private VectorDinamico<String> obtenerLineasInventario(Ejercito ejercito) {
+        VectorDinamico<String> lineas = new VectorDinamico<>();
+        lineas.agregar("Inventario:");
+        if (ejercito.obtenerCantidadObjetos() == 0) {
+            lineas.agregar("  (vacío)");
+        } else {
+            for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++) {
+                lineas.agregar("  " + (i + 1) + ". "
+                        + ejercito.obtenerObjeto(i).obtenerNombre());
+            }
+        }
+        return lineas;
+    }
+
+    private void mostrarTableroYBanco(Ejercito ejercito, String[][] abreviaturas) {
+        salida.printf("%-" + ANCHO_PANEL_TABLERO + "s%s%n", "Tablero aliado:", "Banco:");
+        salida.printf(
+                "%-" + ANCHO_PANEL_TABLERO + "s%s%n",
+                describirColumnasTablero(ejercito.obtenerColumnasDelTablero()),
+                "Posición / campeón");
+        int cantidadFilas = Math.max(
+                ejercito.obtenerFilasDelTablero(),
+                ejercito.obtenerCapacidadDelBanco());
+        for (int fila = 0; fila < cantidadFilas; fila++) {
+            String descripcionTablero = fila < ejercito.obtenerFilasDelTablero()
+                    ? describirFilaTablero(ejercito, fila, abreviaturas)
+                    : "";
+            String descripcionBanco = "";
+            if (fila < ejercito.obtenerCapacidadDelBanco()) {
+                Campeon campeon = ejercito.obtenerDelBanco(fila);
+                String descripcion = campeon == null ? "(vacío)" : describirCampeon(campeon);
+                descripcionBanco = (fila + 1) + ". " + descripcion;
+            }
+            salida.printf(
+                    "%-" + ANCHO_PANEL_TABLERO + "s%s%n",
+                    descripcionTablero,
+                    descripcionBanco);
+        }
+    }
+
+    private String describirColumnasTablero(int cantidadColumnas) {
+        StringBuilder descripcion = new StringBuilder("   ");
+        for (int columna = 0; columna < cantidadColumnas; columna++) {
+            descripcion.append(String.format(Locale.ROOT, "%3d   ", columna));
+        }
+        return descripcion.toString();
+    }
+
+    private String describirFilaTablero(
+            Ejercito ejercito, int fila, String[][] abreviaturas) {
+        StringBuilder descripcion = new StringBuilder(
+                String.format(Locale.ROOT, "%2d ", fila));
+        for (int columna = 0; columna < ejercito.obtenerColumnasDelTablero(); columna++) {
+            Campeon campeon = ejercito.obtenerDelTablero(fila, columna);
+            if (campeon == null) {
+                descripcion.append("[    ]");
+            } else {
+                descripcion.append(
+                        String.format(
+                                Locale.ROOT,
+                                "[%-4s]",
+                                abreviaturas[fila][columna]));
+            }
+        }
+        return descripcion.toString();
+    }
+
+    private String[][] obtenerAbreviaturasTablero(Ejercito ejercito) {
+        String[][] abreviaturas =
+                new String[ejercito.obtenerFilasDelTablero()][ejercito.obtenerColumnasDelTablero()];
+        GeneradorAbreviaturas generador = new GeneradorAbreviaturas();
+        for (int fila = 0; fila < ejercito.obtenerFilasDelTablero(); fila++) {
+            for (int columna = 0;
+                    columna < ejercito.obtenerColumnasDelTablero();
+                    columna++) {
+                Campeon campeon = ejercito.obtenerDelTablero(fila, columna);
+                if (campeon != null) {
+                    abreviaturas[fila][columna] = generador.generar(
+                            campeon.obtenerNombre(), campeon.obtenerAbreviatura());
+                }
+            }
+        }
+        return abreviaturas;
     }
 
     private void mostrarTableroCombate(int ciclo) {
@@ -254,37 +431,6 @@ public class MenuConsola {
                 partida.obtenerNivelActual(),
                 ciclo,
                 eventosRecientes);
-    }
-
-    private void mostrarTablero(Ejercito ejercito, boolean combate) {
-        salida.println("    0    1    2    3    4    5    6    7");
-        for (int fila = 0; fila < ejercito.obtenerFilasDelTablero(); fila++) {
-            salida.printf("%d ", fila);
-            for (int columna = 0; columna < ejercito.obtenerColumnasDelTablero(); columna++) {
-                imprimirCasilla(ejercito.obtenerDelTablero(fila, columna), combate);
-            }
-            salida.println();
-        }
-    }
-
-    private void imprimirCasilla(Campeon campeon, boolean combate) {
-        if (campeon == null) {
-            salida.print("[    ]");
-        } else {
-            String nombre = abreviar(campeon.obtenerNombre());
-            if (combate && !campeon.estaVivo()) {
-                nombre = "†" + nombre.substring(1);
-            }
-            salida.printf("[%3s]", nombre);
-        }
-    }
-
-    private String abreviar(String nombre) {
-        String abreviacion = nombre;
-        if (nombre.length() > 3) {
-            abreviacion = nombre.substring(0, 3);
-        }
-        return abreviacion.toUpperCase(Locale.ROOT);
     }
 
     private String describirCampeon(Campeon campeon) {
@@ -300,14 +446,9 @@ public class MenuConsola {
 
     private void mostrarInventario() {
         Ejercito ejercito = partida.obtenerEjercitoJugador();
-        salida.println("Inventario:");
-        if (ejercito.obtenerCantidadObjetos() == 0) {
-            salida.println("  (vacío)");
-        } else {
-            for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++) {
-                salida.println("  " + (i + 1) + ". "
-                        + ejercito.obtenerObjeto(i).obtenerNombre());
-            }
+        VectorDinamico<String> lineas = obtenerLineasInventario(ejercito);
+        for (int i = 0; i < lineas.tamanio(); i++) {
+            salida.println(lineas.obtener(i));
         }
     }
 
@@ -451,6 +592,43 @@ public class MenuConsola {
                     salida.println("No se pudo equipar: " + excepcion.getMessage());
                 }
             }
+        }
+    }
+
+    private void desequiparObjeto() {
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        int fila = leerCoordenada(
+                ejercito.obtenerFilasDelTablero() / 2,
+                ejercito.obtenerFilasDelTablero() - 1,
+                "Fila del campeón: ");
+        int columna = leerCoordenada(
+                0, ejercito.obtenerColumnasDelTablero() - 1, "Columna: ");
+        if (fila >= 0 && columna >= 0) {
+            Campeon campeon = ejercito.obtenerDelTablero(fila, columna);
+            if (campeon == null) {
+                salida.println("No hay un campeón en esa casilla.");
+            } else if (campeon.obtenerCantidadObjetos() == 0) {
+                salida.println("El campeón no tiene objetos equipados.");
+            } else {
+                mostrarObjetosEquipados(campeon);
+                int indiceObjeto = leerIndice(
+                        1, campeon.obtenerCantidadObjetos(), "Objeto a desequipar: ");
+                if (indiceObjeto >= 0) {
+                    try {
+                        ejercito.desequiparAlInventario(fila, columna, indiceObjeto);
+                        salida.println("Objeto devuelto al inventario.");
+                    } catch (PosicionInvalidaException | ZonaNoPermitidaException excepcion) {
+                        salida.println("No se pudo desequipar: " + excepcion.getMessage());
+                    }
+                }
+            }
+        }
+    }
+
+    private void mostrarObjetosEquipados(Campeon campeon) {
+        salida.println("Objetos equipados:");
+        for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
+            salida.println("  " + (i + 1) + ". " + campeon.obtenerObjeto(i).obtenerNombre());
         }
     }
 

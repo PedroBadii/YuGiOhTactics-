@@ -81,8 +81,12 @@ Los archivos están en `src/main/resources/config/` y usan `;` como separador.
 Los nombres de estadísticas, rarezas, rasgos y habilidades son identificadores
 del programa; no deben incluir espacios.
 
-- `campeones.csv`: `nombre;rareza;vida;danio;rango;cadencia;manaMaximo;manaPorAtaque`.
-  La cadencia es un entero positivo que indica ciclos entre acciones.
+- `campeones.csv`:
+  `nombre;abreviatura;rareza;vida;danio;rango;cadencia;manaMaximo;manaPorAtaque`.
+  La abreviatura es un identificador visual único de cuatro caracteres alfanuméricos
+  en mayúscula; se puede personalizar y aparece en los tableros. Si hay varias copias
+  desplegadas, las posteriores reciben un sufijo numérico para distinguirlas. La cadencia
+  es un entero positivo que indica ciclos entre acciones.
 - `componentes.csv`: `nombre;estadistica;bonificacion`.
 - `combinaciones.csv`: `componente1;componente2;objetoResultante`. El par no está
   ordenado; deben aparecer una vez los 15 pares posibles de los cinco componentes,

@@ -54,6 +54,22 @@ class RenderizadorCombateConsolaTest {
     }
 
     @Test
+    void DesambiguaAbreviaturasRepetidasConElSufijoNumerico() {
+        GeneradorAbreviaturas generador = new GeneradorAbreviaturas();
+
+        assertEquals("DRBE", generador.generar("DragonBebe"));
+        assertEquals("DR01", generador.generar("DragonBebe"));
+        assertEquals("DR02", generador.generar("DragonBebe"));
+        GeneradorAbreviaturas generadorConfigurado = new GeneradorAbreviaturas();
+        assertEquals(
+                "DRDD",
+                generadorConfigurado.generar("DragonDefinitivoDeOjosAzules", "DRDD"));
+        assertEquals(
+                "DR01",
+                generadorConfigurado.generar("DragonDefinitivoDeOjosAzules", "DRDD"));
+    }
+
+    @Test
     void Dibuja_el_tablero_y_las_fichas_en_una_pantalla_de_ancho_fijo() throws IOException {
         ConfiguracionJuego configuracion =
                 new CargadorConfiguracion("config-prueba").cargar();
@@ -103,8 +119,8 @@ class RenderizadorCombateConsolaTest {
         assertTrue(pantalla.contains("Evento 9"));
         assertFalse(pantalla.contains("Evento 4"));
         assertFalse(pantalla.contains("Evento 1"));
-        assertTrue(pantalla.contains("[CAAM]"));
-        assertTrue(pantalla.contains("[CABM]"));
-        assertEquals("CA01", renderizador.generarAbreviatura("CampeonA"));
+        assertTrue(pantalla.contains("[A1BC]"));
+        assertTrue(pantalla.contains("[B2CD]"));
+        assertEquals("CAAM", renderizador.generarAbreviatura("CampeonA"));
     }
 }

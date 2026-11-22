@@ -32,6 +32,7 @@ public class RenderizadorCombateConsola {
     private final CalculadoraSinergias calculadoraSinergias;
     private final boolean usaAnsi;
     private final VectorDinamico<UnidadIdentificada> unidades;
+    private final GeneradorAbreviaturas generadorAbreviaturas;
 
     public RenderizadorCombateConsola(PrintStream salida, ConfiguracionJuego configuracion) {
         this(
@@ -52,6 +53,7 @@ public class RenderizadorCombateConsola {
                 new CalculadoraSinergias(configuracion.obtenerSinergias());
         this.usaAnsi = usaAnsi;
         this.unidades = new VectorDinamico<>();
+        this.generadorAbreviaturas = new GeneradorAbreviaturas();
     }
 
     /**
@@ -61,6 +63,7 @@ public class RenderizadorCombateConsola {
         while (this.unidades.tamanio() > 0) {
             this.unidades.eliminar();
         }
+        this.generadorAbreviaturas.reiniciar();
     }
 
     /**
@@ -280,7 +283,8 @@ public class RenderizadorCombateConsola {
             for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
                 Campeon campeon = tablero.obtener(fila, columna);
                 if (campeon != null && buscarUnidadExistente(campeon) == null) {
-                    String abreviatura = generarAbreviatura(campeon.obtenerNombre());
+                    String abreviatura = this.generadorAbreviaturas.generar(
+                            campeon.obtenerNombre(), campeon.obtenerAbreviatura());
                     boolean esAliada = fila >= primeraFilaAliada;
                     this.unidades.agregar(
                             new UnidadIdentificada(campeon, abreviatura, esAliada));
@@ -309,44 +313,11 @@ public class RenderizadorCombateConsola {
     }
 
     String generarAbreviatura(String nombre) {
-        String base = generarAbreviaturaBase(nombre);
-        String abreviatura = base;
-        int numero = 1;
-        while (existeAbreviatura(abreviatura)) {
-            String sufijo = String.format(Locale.ROOT, "%02d", numero);
-            int longitudPrefijo = ANCHO_CASILLA - 2 - sufijo.length();
-            String prefijo = base.substring(0, Math.min(longitudPrefijo, base.length()));
-            abreviatura = prefijo + sufijo;
-            numero++;
-        }
-        return abreviatura;
+        return this.generadorAbreviaturas.generar(nombre);
     }
 
     String generarAbreviaturaBase(String nombre) {
-        String[] palabras = nombre.split("(?=[A-Z])");
-        StringBuilder base = new StringBuilder();
-        int caracteresIniciales = Math.min(2, palabras[0].length());
-        base.append(palabras[0], 0, caracteresIniciales);
-        for (int i = 1; i < palabras.length && base.length() < 4; i++) {
-            base.append(palabras[i].charAt(0));
-        }
-        for (int i = palabras.length - 1; i >= 0 && base.length() < 4; i--) {
-            int inicio = i == 0 ? caracteresIniciales : 1;
-            for (int j = inicio; j < palabras[i].length() && base.length() < 4; j++) {
-                base.append(palabras[i].charAt(j));
-            }
-        }
-        return String.format(Locale.ROOT, "%-4s", base.toString().toUpperCase(Locale.ROOT));
-    }
-
-    private boolean existeAbreviatura(String abreviatura) {
-        boolean existe = false;
-        for (int i = 0; i < this.unidades.tamanio(); i++) {
-            if (this.unidades.obtener(i).abreviatura.equals(abreviatura)) {
-                existe = true;
-            }
-        }
-        return existe;
+        return this.generadorAbreviaturas.generarBase(nombre);
     }
 
     private void escribir(char[][] pantalla, int fila, int columna, String texto, int maximo) {

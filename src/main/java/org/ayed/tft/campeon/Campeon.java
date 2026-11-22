@@ -25,6 +25,7 @@ import java.util.Objects;
  */
 public class Campeon {
     private final String nombre;
+    private final String abreviatura;
     private final Rareza rareza;
     private final Estadisticas base;
     private final EstrellaGuardiana estrellaGuardiana;
@@ -117,13 +118,35 @@ public class Campeon {
             Tipo tipo,
             Habilidad habilidad,
             VectorDinamico<Sinergia> sinergiasConfiguradas) {
+        this(
+                nombre,
+                rareza,
+                base,
+                estrellaGuardiana,
+                tipo,
+                habilidad,
+                sinergiasConfiguradas,
+                null);
+    }
+
+    private Campeon(
+            String nombre,
+            Rareza rareza,
+            Estadisticas base,
+            EstrellaGuardiana estrellaGuardiana,
+            Tipo tipo,
+            Habilidad habilidad,
+            VectorDinamico<Sinergia> sinergiasConfiguradas,
+            String abreviatura) {
         if (nombre == null || nombre.isEmpty() || rareza == null || base == null
                 || (sinergiasConfiguradas == null
                         && (estrellaGuardiana == null || tipo == null))
-                || (sinergiasConfiguradas != null && !sinergiasValidas(sinergiasConfiguradas))) {
+                || (sinergiasConfiguradas != null && !sinergiasValidas(sinergiasConfiguradas))
+                || (abreviatura != null && !abreviatura.matches("[A-Z0-9]{4}"))) {
             throw new IllegalArgumentException();
         } else {
             this.nombre = nombre;
+            this.abreviatura = abreviatura;
             this.rareza = rareza;
             this.base = base;
             this.sinergias = sinergiasConfiguradas == null
@@ -163,6 +186,30 @@ public class Campeon {
             VectorDinamico<Sinergia> sinergias,
             Habilidad habilidad) {
         Campeon campeon = new Campeon(nombre, rareza, base, null, null, habilidad, sinergias);
+        return campeon;
+    }
+
+    /**
+     * Crea un campeón con sinergias configuradas y una abreviatura de visualización.
+     *
+     * @param nombre Nombre del campeón.
+     * @param rareza Rareza del campeón.
+     * @param base Estadísticas base.
+     * @param sinergias Sinergias asignadas.
+     * @param habilidad Habilidad asignada.
+     * @param abreviatura Identificador visual de cuatro letras o números.
+     * @return el campeón creado.
+     * @throws IllegalArgumentException si algún dato obligatorio es inválido.
+     */
+    public static Campeon conSinergiasConfiguradas(
+            String nombre,
+            Rareza rareza,
+            Estadisticas base,
+            VectorDinamico<Sinergia> sinergias,
+            Habilidad habilidad,
+            String abreviatura) {
+        Campeon campeon = new Campeon(
+                nombre, rareza, base, null, null, habilidad, sinergias, abreviatura);
         return campeon;
     }
 
@@ -246,6 +293,7 @@ public class Campeon {
             throw new IllegalArgumentException();
         } else {
             this.nombre = campeon.nombre;
+            this.abreviatura = campeon.abreviatura;
             this.rareza = campeon.rareza;
             this.base = campeon.base;
             this.estrellaGuardiana = campeon.estrellaGuardiana;
@@ -267,6 +315,15 @@ public class Campeon {
      */
     public String obtenerNombre() {
         return this.nombre;
+    }
+
+    /**
+     * Obtiene la abreviatura configurada, o null si el campeón no tiene una asignada.
+     *
+     * @return la abreviatura visual, si fue configurada.
+     */
+    public String obtenerAbreviatura() {
+        return this.abreviatura;
     }
 
     /**

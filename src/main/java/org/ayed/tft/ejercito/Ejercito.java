@@ -479,6 +479,30 @@ public class Ejercito {
     }
 
     /**
+     * Desequipa un objeto de un campeón aliado y lo devuelve al inventario.
+     *
+     * @param fila Fila del campeón en el tablero.
+     * @param columna Columna del campeón en el tablero.
+     * @param indiceObjeto Posición del objeto equipado.
+     * @throws PosicionInvalidaException si la posición está vacía o el índice de objeto no es válido.
+     * @throws ZonaNoPermitidaException si la posición no pertenece a la mitad aliada.
+     */
+    public void desequiparAlInventario(int fila, int columna, int indiceObjeto) {
+        if (!tablero.esPosicionValida(fila, columna)) {
+            throw new PosicionInvalidaException();
+        }
+        if (fila < (tablero.obtenerFilas() / 2)) {
+            throw new ZonaNoPermitidaException();
+        }
+        Campeon campeon = tablero.obtener(fila, columna);
+        if (campeon == null) {
+            throw new PosicionInvalidaException();
+        }
+        Objeto objeto = campeon.desequipar(indiceObjeto);
+        inventario.agregar(objeto);
+    }
+
+    /**
      * Obtiene la cantidad de objetos que hay en el inventario del jugador.
      *
      * @return la cantidad de objetos sin equipar.

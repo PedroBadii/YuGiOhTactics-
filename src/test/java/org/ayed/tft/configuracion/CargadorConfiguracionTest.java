@@ -36,6 +36,8 @@ class CargadorConfiguracionTest {
         Campeon campeonComun = configuracion.obtenerCatalogo().obtener("CampeonA");
         Campeon campeonRaro = configuracion.obtenerCatalogo().obtener("CampeonB");
         assertEquals(Rareza.COMUN, campeonComun.obtenerRareza());
+        assertEquals("A1BC", campeonComun.obtenerAbreviatura());
+        assertEquals("A1BC", new Campeon(campeonComun).obtenerAbreviatura());
         assertInstanceOf(HabilidadDanioDirecto.class, campeonComun.obtenerHabilidad());
         assertInstanceOf(HabilidadDrenaje.class, campeonRaro.obtenerHabilidad());
         assertEquals(5, configuracion.obtenerComponentes().tamanio());

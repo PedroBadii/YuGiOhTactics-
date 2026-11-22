@@ -312,6 +312,23 @@ class EjercitoTest {
     }
 
     @Test
+    void Desequipar_debe_devolver_el_objeto_al_inventario() {
+        ejercito.agregarOro(ORO_DE_SOBRA);
+        tienda.refrescar();
+        ejercito.comprar(0);
+        ejercito.desplegar(0, PRIMERA_FILA_PROPIA, 0);
+        Componente espada = new Componente("Espada", Estadistica.DANIO, 15);
+        ejercito.agregarObjeto(espada);
+        ejercito.equiparDesdeInventario(0, PRIMERA_FILA_PROPIA, 0);
+
+        ejercito.desequiparAlInventario(PRIMERA_FILA_PROPIA, 0, 0);
+
+        assertEquals(0, tablero.obtener(PRIMERA_FILA_PROPIA, 0).obtenerCantidadObjetos());
+        assertEquals(1, ejercito.obtenerCantidadObjetos());
+        assertEquals(espada, ejercito.obtenerObjeto(0));
+    }
+
+    @Test
     void Equipar_sobre_una_celda_vacia_o_ajena_debe_fallar() {
         ejercito.agregarObjeto(new Componente("Espada", Estadistica.DANIO, 15));
 

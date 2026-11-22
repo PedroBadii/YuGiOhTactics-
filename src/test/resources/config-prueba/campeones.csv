@@ -1,3 +1,3 @@
-nombre;rareza;vida;danio;rango;cadencia;manaMaximo;manaPorAtaque
-CampeonA;COMUN;100;10;1;1;30;5
-CampeonB;RARA;120;12;2;2;40;4
+nombre;abreviatura;rareza;vida;danio;rango;cadencia;manaMaximo;manaPorAtaque
+CampeonA;A1BC;COMUN;100;10;1;1;30;5
+CampeonB;B2CD;RARA;120;12;2;2;40;4
