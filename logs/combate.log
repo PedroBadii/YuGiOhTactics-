@@ -1,36 +1,54 @@
 === Combate 1 ===
-Ciclo 2: DragonBebe se mueve de (0, 0) a (1, 0) para acercarse a SoldadoDelBrilloNegro.
-Ciclo 2: SoldadoDelBrilloNegro se mueve de (7, 0) a (6, 0) para acercarse a DragonBebe.
-Ciclo 3: DragonBebe se mueve de (1, 0) a (2, 0) para acercarse a SoldadoDelBrilloNegro.
-Ciclo 3: SoldadoDelBrilloNegro se mueve de (6, 0) a (5, 0) para acercarse a DragonBebe.
-Ciclo 4: DragonBebe se mueve de (2, 0) a (3, 0) para acercarse a SoldadoDelBrilloNegro.
-Ciclo 4: SoldadoDelBrilloNegro se mueve de (5, 0) a (4, 0) para acercarse a DragonBebe.
-Ciclo 5: DragonBebe ataca a SoldadoDelBrilloNegro e inflige 6 de daño (PV 134/140).
-Ciclo 5: DragonBebe gana 10 de maná por atacar (10/45).
-Ciclo 5: SoldadoDelBrilloNegro ataca a DragonBebe e inflige 13 de daño (PV 57/70).
-Ciclo 5: SoldadoDelBrilloNegro gana 9 de maná por atacar (9/65).
-Ciclo 6: DragonBebe ataca a SoldadoDelBrilloNegro e inflige 4 de daño (PV 130/140).
-Ciclo 6: DragonBebe gana 10 de maná por atacar (20/45).
-Ciclo 6: SoldadoDelBrilloNegro ataca a DragonBebe e inflige 12 de daño (PV 45/70).
-Ciclo 6: SoldadoDelBrilloNegro gana 9 de maná por atacar (18/65).
-Ciclo 7: DragonBebe ataca a SoldadoDelBrilloNegro e inflige 4 de daño (PV 126/140).
-Ciclo 7: DragonBebe gana 10 de maná por atacar (30/45).
-Ciclo 7: SoldadoDelBrilloNegro ataca a DragonBebe e inflige 12 de daño (PV 33/70).
-Ciclo 7: SoldadoDelBrilloNegro gana 9 de maná por atacar (27/65).
-Ciclo 8: DragonBebe ataca a SoldadoDelBrilloNegro e inflige 4 de daño (PV 122/140).
-Ciclo 8: DragonBebe gana 10 de maná por atacar (40/45).
-Ciclo 8: SoldadoDelBrilloNegro ataca a DragonBebe e inflige 13 de daño (PV 20/70).
-Ciclo 8: SoldadoDelBrilloNegro gana 9 de maná por atacar (36/65).
-Ciclo 9: DragonBebe ataca a SoldadoDelBrilloNegro e inflige 4 de daño (PV 118/140).
-Ciclo 9: DragonBebe gana 10 de maná por atacar (50/45).
-Ciclo 9: DragonBebe lanza Daño directo contra SoldadoDelBrilloNegro.
-Ciclo 9: Daño directo de DragonBebe inflige 10 de daño a SoldadoDelBrilloNegro (PV 108/140).
-Ciclo 9: DragonBebe pierde 50 de maná al lanzar Daño directo (0/45).
-Ciclo 9: SoldadoDelBrilloNegro ataca a DragonBebe e inflige 14 de daño (PV 6/70).
-Ciclo 9: SoldadoDelBrilloNegro gana 9 de maná por atacar (45/65).
-Ciclo 10: DragonBebe ataca a SoldadoDelBrilloNegro e inflige 7 de daño (PV 101/140).
-Ciclo 10: DragonBebe gana 10 de maná por atacar (10/45).
-Ciclo 10: SoldadoDelBrilloNegro ataca a DragonBebe e inflige 6 de daño (PV 0/70).
-Ciclo 10: DragonBebe fue derrotado.
-Ciclo 10: SoldadoDelBrilloNegro gana 9 de maná por atacar (54/65).
+Ciclo 2: DragonBebe se mueve de (0, 0) a (0, 1) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 3: DragonBlancoDeOjosAzules se mueve de (7, 7) a (6, 7) para acercarse a DragonBebe.
+Ciclo 3: DragonBebe se mueve de (0, 1) a (1, 1) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 4: DragonBebe se mueve de (1, 1) a (1, 2) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 5: DragonBlancoDeOjosAzules se mueve de (6, 7) a (6, 6) para acercarse a DragonBebe.
+Ciclo 5: DragonBebe se mueve de (1, 2) a (2, 2) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 6: DragonBebe se mueve de (2, 2) a (2, 3) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 7: DragonBlancoDeOjosAzules se mueve de (6, 6) a (5, 6) para acercarse a DragonBebe.
+Ciclo 7: DragonBebe se mueve de (2, 3) a (3, 3) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 8: DragonBebe se mueve de (3, 3) a (3, 4) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 9: DragonBlancoDeOjosAzules se mueve de (5, 6) a (4, 6) para acercarse a DragonBebe.
+Ciclo 9: DragonBebe se mueve de (3, 4) a (3, 5) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 10: DragonBebe se mueve de (3, 5) a (3, 6) para acercarse a DragonBlancoDeOjosAzules.
+Ciclo 11: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 57/70).
+Ciclo 11: DragonBlancoDeOjosAzules gana 8 de maná por atacar (8/70).
+Ciclo 11: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 7 de daño (PV 138/145).
+Ciclo 11: DragonBebe gana 10 de maná por atacar (10/45).
+Ciclo 12: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 6 de daño (PV 132/145).
+Ciclo 12: DragonBebe gana 10 de maná por atacar (20/45).
+Ciclo 13: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 12 de daño (PV 45/70).
+Ciclo 13: DragonBlancoDeOjosAzules gana 8 de maná por atacar (16/70).
+Ciclo 13: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 128/145).
+Ciclo 13: DragonBebe gana 10 de maná por atacar (30/45).
+Ciclo 14: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 7 de daño (PV 121/145).
+Ciclo 14: DragonBebe gana 10 de maná por atacar (40/45).
+Ciclo 15: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 32/70).
+Ciclo 15: DragonBlancoDeOjosAzules gana 8 de maná por atacar (24/70).
+Ciclo 15: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 5 de daño (PV 116/145).
+Ciclo 15: DragonBebe gana 10 de maná por atacar (50/45).
+Ciclo 15: DragonBebe lanza Daño directo contra DragonBlancoDeOjosAzules.
+Ciclo 15: Daño directo de DragonBebe inflige 10 de daño a DragonBlancoDeOjosAzules (PV 106/145).
+Ciclo 15: DragonBebe pierde 50 de maná al lanzar Daño directo (0/45).
+Ciclo 16: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 102/145).
+Ciclo 16: DragonBebe gana 10 de maná por atacar (10/45).
+Ciclo 17: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 14 de daño (PV 18/70).
+Ciclo 17: DragonBlancoDeOjosAzules gana 8 de maná por atacar (32/70).
+Ciclo 17: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 5 de daño (PV 97/145).
+Ciclo 17: DragonBebe gana 10 de maná por atacar (20/45).
+Ciclo 18: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 93/145).
+Ciclo 18: DragonBebe gana 10 de maná por atacar (30/45).
+Ciclo 19: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 5/70).
+Ciclo 19: DragonBlancoDeOjosAzules gana 8 de maná por atacar (40/70).
+Ciclo 19: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 89/145).
+Ciclo 19: DragonBebe gana 10 de maná por atacar (40/45).
+Ciclo 20: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 7 de daño (PV 82/145).
+Ciclo 20: DragonBebe gana 10 de maná por atacar (50/45).
+Ciclo 20: DragonBebe lanza Daño directo contra DragonBlancoDeOjosAzules.
+Ciclo 20: Daño directo de DragonBebe inflige 10 de daño a DragonBlancoDeOjosAzules (PV 72/145).
+Ciclo 20: DragonBebe pierde 50 de maná al lanzar Daño directo (0/45).
+Ciclo 21: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 5 de daño (PV 0/70).
+Ciclo 21: DragonBebe fue derrotado.
+Ciclo 21: DragonBlancoDeOjosAzules gana 8 de maná por atacar (48/70).
 Fin del combate: ganan los aliados.
