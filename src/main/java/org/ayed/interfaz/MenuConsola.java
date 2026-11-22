@@ -38,6 +38,8 @@ public class MenuConsola {
     private final Partida partida;
     private final Scanner entrada;
     private final PrintStream salida;
+    private final RenderizadorCombateConsola renderizadorCombate;
+    private final VectorDinamico<String> eventosRecientes;
     private boolean finEntrada;
 
     public MenuConsola(Partida partida) {
@@ -51,6 +53,9 @@ public class MenuConsola {
         this.partida = partida;
         this.entrada = entrada;
         this.salida = salida;
+        this.renderizadorCombate = new RenderizadorCombateConsola(
+                salida, partida.obtenerConfiguracion());
+        this.eventosRecientes = new VectorDinamico<>();
         this.finEntrada = false;
     }
 
@@ -182,9 +187,13 @@ public class MenuConsola {
         mostrarTablero(partida.obtenerEjercitoJugador(), false);
     }
 
-    private void mostrarTableroCombate() {
-        salida.println("Tablero de combate († indica campeón derrotado):");
-        mostrarTablero(partida.obtenerTableroCombateActual(), true);
+    private void mostrarTableroCombate(int ciclo) {
+        renderizadorCombate.renderizar(
+                partida.obtenerTableroCombateActual(),
+                partida.obtenerCombateActual(),
+                partida.obtenerNivelActual(),
+                ciclo,
+                eventosRecientes);
     }
 
     private void mostrarTablero(Ejercito ejercito, boolean combate) {
@@ -193,17 +202,6 @@ public class MenuConsola {
             salida.printf("%d ", fila);
             for (int columna = 0; columna < ejercito.obtenerColumnasDelTablero(); columna++) {
                 imprimirCasilla(ejercito.obtenerDelTablero(fila, columna), combate);
-            }
-            salida.println();
-        }
-    }
-
-    private void mostrarTablero(Tablero tablero, boolean combate) {
-        salida.println("    0    1    2    3    4    5    6    7");
-        for (int fila = 0; fila < tablero.obtenerFilas(); fila++) {
-            salida.printf("%d ", fila);
-            for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
-                imprimirCasilla(tablero.obtener(fila, columna), combate);
             }
             salida.println();
         }
@@ -458,23 +456,36 @@ public class MenuConsola {
     private void iniciarCombate() {
         try {
             partida.iniciarCombate();
-            salida.println("¡Comienza el combate " + partida.obtenerNivelActual() + "!");
-            mostrarTableroCombate();
+            renderizadorCombate.iniciarCombate();
+            while (eventosRecientes.tamanio() > 0) {
+                eventosRecientes.eliminar();
+            }
+            agregarEventoReciente("Comienza el combate " + partida.obtenerNivelActual() + ".");
+            mostrarTableroCombate(0);
             int ciclos = 0;
             while (partida.obtenerEstado() == EstadoPartida.COMBATE) {
                 partida.avanzar();
                 ciclos++;
                 if (ciclos % CICLOS_ENTRE_DIBUJOS == 0
                         && partida.obtenerEstado() == EstadoPartida.COMBATE) {
-                    salida.println("Ciclo " + ciclos + ":");
-                    mostrarTableroCombate();
+                    agregarEventoReciente("Avanzó hasta el ciclo " + ciclos + ".");
+                    mostrarTableroCombate(ciclos);
                 }
             }
-            mostrarTableroCombate();
-            mostrarResultadoCombate(partida.obtenerResultadoUltimoCombate());
+            Resultado resultado = partida.obtenerResultadoUltimoCombate();
+            agregarEventoReciente(describirResultado(resultado));
+            mostrarTableroCombate(ciclos);
+            mostrarResultadoCombate(resultado);
         } catch (IllegalArgumentException | IllegalStateException excepcion) {
             salida.println("No se pudo iniciar el combate: " + excepcion.getMessage());
         }
+    }
+
+    private void agregarEventoReciente(String evento) {
+        if (eventosRecientes.tamanio() == 8) {
+            eventosRecientes.eliminar(0);
+        }
+        eventosRecientes.agregar(evento);
     }
 
     private void mostrarResultadoCombate(Resultado resultado) {
