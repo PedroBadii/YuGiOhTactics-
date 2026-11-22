@@ -33,7 +33,8 @@ import org.ayed.tft.tienda.CampeonNoEncontradoException;
  */
 public class MenuConsola {
     private static final int CANTIDAD_COMPONENTES_INICIALES = 2;
-    private static final int CICLOS_ENTRE_DIBUJOS = 100;
+    private static final long DURACION_CICLO_MS_PREDETERMINADA = 150;
+    private static final long DURACION_RESULTADO_MS = 1000;
     private static final int ORO_PARA_REFRESCAR = 2;
 
     private final Partida partida;
@@ -41,10 +42,12 @@ public class MenuConsola {
     private final PrintStream salida;
     private final RenderizadorCombateConsola renderizadorCombate;
     private final RegistroCombateArchivo registroCombate;
+    private final long duracionCicloMs;
     private final VectorDinamico<String> eventosRecientes;
     private int cantidadEventosProcesados;
     private boolean finEntrada;
     private boolean registroCombateDisponible;
+    private boolean esperaInterrumpida;
     private String mensajeErrorRegistro;
 
     public MenuConsola(Partida partida) {
@@ -60,8 +63,20 @@ public class MenuConsola {
             Scanner entrada,
             PrintStream salida,
             RegistroCombateArchivo registroCombate) {
+        this(partida, entrada, salida, registroCombate, obtenerDuracionCicloMs());
+    }
+
+    MenuConsola(
+            Partida partida,
+            Scanner entrada,
+            PrintStream salida,
+            RegistroCombateArchivo registroCombate,
+            long duracionCicloMs) {
         if (partida == null || entrada == null || salida == null || registroCombate == null) {
             throw new IllegalArgumentException();
+        }
+        if (duracionCicloMs < 0) {
+            throw new IllegalArgumentException("La duración del ciclo no puede ser negativa.");
         }
         this.partida = partida;
         this.entrada = entrada;
@@ -69,10 +84,12 @@ public class MenuConsola {
         this.renderizadorCombate = new RenderizadorCombateConsola(
                 salida, partida.obtenerConfiguracion());
         this.registroCombate = registroCombate;
+        this.duracionCicloMs = duracionCicloMs;
         this.eventosRecientes = new VectorDinamico<>();
         this.cantidadEventosProcesados = 0;
         this.finEntrada = false;
         this.registroCombateDisponible = true;
+        this.esperaInterrumpida = false;
         this.mensajeErrorRegistro = null;
     }
 
@@ -487,26 +504,38 @@ public class MenuConsola {
             agregarEventosDeCombate();
             mostrarTableroCombate(0);
             int ciclos = 0;
+            boolean estadoFinalMostrado = false;
             while (partida.obtenerEstado() == EstadoPartida.COMBATE) {
                 partida.avanzar();
                 ciclos++;
-                if (ciclos % CICLOS_ENTRE_DIBUJOS == 0
-                        && partida.obtenerEstado() == EstadoPartida.COMBATE) {
-                    agregarEventosDeCombate();
-                    agregarEventoReciente("Avanzó hasta el ciclo " + ciclos + ".");
+                boolean huboEventos = agregarEventosDeCombate();
+                if (huboEventos) {
                     mostrarTableroCombate(ciclos);
+                    boolean combateFinalizado =
+                            partida.obtenerEstado() != EstadoPartida.COMBATE;
+                    esperarDuracionCiclo(combateFinalizado);
+                    if (combateFinalizado) {
+                        estadoFinalMostrado = true;
+                    }
                 }
             }
-            agregarEventosDeCombate();
+            boolean huboEventosFinales = agregarEventosDeCombate();
+            if (huboEventosFinales) {
+                mostrarTableroCombate(ciclos);
+                esperarDuracionCiclo(true);
+                estadoFinalMostrado = true;
+            }
             Resultado resultado = partida.obtenerResultadoUltimoCombate();
-            mostrarTableroCombate(ciclos);
+            if (!estadoFinalMostrado) {
+                mostrarTableroCombate(ciclos);
+            }
             mostrarResultadoCombate(resultado);
         } catch (IllegalArgumentException | IllegalStateException excepcion) {
             salida.println("No se pudo iniciar el combate: " + excepcion.getMessage());
         }
     }
 
-    private void agregarEventosDeCombate() {
+    private boolean agregarEventosDeCombate() {
         VectorDinamico<String> nuevosEventos =
                 partida.obtenerCombateActual().obtenerEventosDesde(this.cantidadEventosProcesados);
         for (int i = 0; i < nuevosEventos.tamanio(); i++) {
@@ -520,6 +549,43 @@ public class MenuConsola {
             }
         }
         this.cantidadEventosProcesados += nuevosEventos.tamanio();
+        boolean hayEventos = nuevosEventos.tamanio() > 0;
+        return hayEventos;
+    }
+
+    private void esperarDuracionCiclo(boolean combateFinalizado) {
+        long duracion = this.duracionCicloMs;
+        if (combateFinalizado && duracion > 0) {
+            duracion = Math.max(duracion, DURACION_RESULTADO_MS);
+        }
+        if (duracion > 0 && !this.esperaInterrumpida) {
+            try {
+                Thread.sleep(duracion);
+            } catch (InterruptedException excepcion) {
+                Thread.currentThread().interrupt();
+                this.esperaInterrumpida = true;
+                salida.println("Se interrumpió la espera de visualización del combate.");
+            }
+        }
+    }
+
+    private static long obtenerDuracionCicloMs() {
+        String configuracion = System.getProperty("ayed.duracionCicloMs");
+        long duracion = DURACION_CICLO_MS_PREDETERMINADA;
+        if (configuracion != null) {
+            try {
+                duracion = Long.parseLong(configuracion);
+            } catch (NumberFormatException excepcion) {
+                throw new IllegalArgumentException(
+                        "La propiedad ayed.duracionCicloMs debe ser un entero no negativo.",
+                        excepcion);
+            }
+        }
+        if (duracion < 0) {
+            throw new IllegalArgumentException(
+                    "La propiedad ayed.duracionCicloMs debe ser un entero no negativo.");
+        }
+        return duracion;
     }
 
     private void iniciarRegistroPartidaNueva() {

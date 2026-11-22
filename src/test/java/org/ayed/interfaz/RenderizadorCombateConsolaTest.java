@@ -82,13 +82,13 @@ class RenderizadorCombateConsolaTest {
 
         String[] lineas = salidaCapturada.toString().split("\\R");
         String pantalla = salidaCapturada.toString();
-        assertEquals(34, lineas.length);
+        assertEquals(30, lineas.length);
         for (String linea : lineas) {
-            assertEquals(160, linea.length());
+            assertEquals(120, linea.length());
         }
         assertTrue(pantalla.contains("TABLERO 8x8"));
         assertTrue(pantalla.contains("UNIDADES | PV actuales/max | TIPO/EG"));
-        assertTrue(pantalla.contains("SINERGIAS ACTIVAS"));
+        assertTrue(pantalla.contains("SINERGIAS ALIADAS"));
         assertTrue(pantalla.contains("ALIADAS"));
         assertTrue(pantalla.contains("ENEMIGAS"));
         assertTrue(pantalla.contains("EVENTOS RECIENTES"));
@@ -99,7 +99,9 @@ class RenderizadorCombateConsolaTest {
                 aliado.obtenerVidaActual() + "/"
                         + partida.obtenerCombateActual().obtenerEstadisticaEfectiva(
                                 aliado, org.ayed.tft.Estadistica.VIDA)));
+        assertTrue(pantalla.contains("Evento 5"));
         assertTrue(pantalla.contains("Evento 9"));
+        assertFalse(pantalla.contains("Evento 4"));
         assertFalse(pantalla.contains("Evento 1"));
         assertTrue(pantalla.contains("[CAAM]"));
         assertTrue(pantalla.contains("[CABM]"));

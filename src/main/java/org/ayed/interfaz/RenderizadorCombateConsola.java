@@ -17,12 +17,16 @@ import org.ayed.tft.tablero.Tablero;
  * Dibuja el estado del combate en regiones fijas de la terminal.
  */
 public class RenderizadorCombateConsola {
-    private static final int ANCHO_PANTALLA = 160;
-    private static final int ALTO_PANTALLA = 34;
+    private static final int ANCHO_PANTALLA = 120;
+    private static final int ALTO_PANTALLA = 30;
     private static final int ANCHO_CASILLA = 6;
-    private static final int CANTIDAD_EVENTOS_VISIBLES = 8;
-    private static final int COLUMNA_UNIDADES = 58;
-    private static final int COLUMNA_SINERGIAS = 122;
+    private static final int CANTIDAD_EVENTOS_VISIBLES = 5;
+    private static final int COLUMNA_UNIDADES = 53;
+    private static final int ANCHO_UNIDADES = ANCHO_PANTALLA - COLUMNA_UNIDADES;
+    private static final int ANCHO_SINERGIAS = COLUMNA_UNIDADES - 1;
+    private static final int FILA_SINERGIAS_ALIADAS = 11;
+    private static final int FILA_SINERGIAS_ENEMIGAS = 17;
+    private static final int FILAS_SINERGIAS_POR_BANDO = 5;
 
     private final PrintStream salida;
     private final CalculadoraSinergias calculadoraSinergias;
@@ -33,7 +37,7 @@ public class RenderizadorCombateConsola {
         this(
                 salida,
                 configuracion,
-                System.console() != null && !"dumb".equals(System.getenv("TERM")));
+                usaAnsiPorDefecto());
     }
 
     RenderizadorCombateConsola(
@@ -86,20 +90,36 @@ public class RenderizadorCombateConsola {
         char[][] pantalla = new char[ALTO_PANTALLA][ANCHO_PANTALLA];
         for (int fila = 0; fila < ALTO_PANTALLA; fila++) {
             Arrays.fill(pantalla[fila], ' ');
-            pantalla[fila][COLUMNA_UNIDADES - 1] = '|';
-            pantalla[fila][COLUMNA_SINERGIAS - 1] = '|';
+            if (fila < 23) {
+                pantalla[fila][COLUMNA_UNIDADES - 1] = '|';
+            }
         }
         return pantalla;
     }
 
     private void dibujarEncabezados(char[][] pantalla, int nivel, int ciclo) {
-        escribir(pantalla, 0, 0, "COMBATE | NIVEL " + nivel + " | CICLO " + ciclo, 55);
-        escribir(pantalla, 1, 0, "TABLERO 8x8", 55);
-        escribir(pantalla, 1, COLUMNA_UNIDADES, "UNIDADES | PV actuales/max | TIPO/EG", 62);
-        escribir(pantalla, 1, COLUMNA_SINERGIAS, "SINERGIAS ACTIVAS", 38);
-        escribir(pantalla, 2, 0, "     0     1     2     3     4     5     6     7", 55);
-        escribir(pantalla, 2, COLUMNA_UNIDADES, "EQUIPO ID   NOMBRE | PV | TIPO/EG", 62);
-        escribir(pantalla, 2, COLUMNA_SINERGIAS, "ALIADAS", 38);
+        escribir(pantalla, 0, 0, "COMBATE | NIVEL " + nivel + " | CICLO " + ciclo, ANCHO_PANTALLA);
+        escribir(pantalla, 1, 0, "TABLERO 8x8", ANCHO_SINERGIAS);
+        escribir(
+                pantalla,
+                1,
+                COLUMNA_UNIDADES,
+                "UNIDADES | PV actuales/max | TIPO/EG",
+                ANCHO_UNIDADES);
+        escribir(
+                pantalla,
+                2,
+                0,
+                "     0     1     2     3     4     5     6     7",
+                ANCHO_SINERGIAS);
+        escribir(
+                pantalla,
+                2,
+                COLUMNA_UNIDADES,
+                "EQUIPO ID   NOMBRE | PV | TIPO/EG",
+                ANCHO_UNIDADES);
+        escribir(pantalla, FILA_SINERGIAS_ALIADAS, 0, "SINERGIAS ALIADAS", ANCHO_SINERGIAS);
+        escribir(pantalla, FILA_SINERGIAS_ENEMIGAS, 0, "SINERGIAS ENEMIGAS", ANCHO_SINERGIAS);
         escribir(pantalla, 23, 0, "-".repeat(ANCHO_PANTALLA), ANCHO_PANTALLA);
         escribir(pantalla, 24, 0, "EVENTOS RECIENTES", ANCHO_PANTALLA);
     }
@@ -147,7 +167,7 @@ public class RenderizadorCombateConsola {
                     nombreTipo,
                     nombreEstrella,
                     estado);
-            escribir(pantalla, i + 3, COLUMNA_UNIDADES, descripcion, 62);
+            escribir(pantalla, i + 3, COLUMNA_UNIDADES, descripcion, ANCHO_UNIDADES);
         }
     }
 
@@ -158,31 +178,56 @@ public class RenderizadorCombateConsola {
                 this.calculadoraSinergias.calcular(aliados);
         VectorDinamico<SinergiaActiva> sinergiasEnemigas =
                 this.calculadoraSinergias.calcular(enemigos);
-        int fila = 3;
-
-        fila = escribirSinergias(pantalla, fila, sinergiasAliadas);
-        if (fila < 22) {
-            escribir(pantalla, fila, COLUMNA_SINERGIAS, "ENEMIGAS", 38);
-            fila++;
-        }
-        escribirSinergias(pantalla, fila, sinergiasEnemigas);
+        escribirSinergias(
+                pantalla,
+                FILA_SINERGIAS_ALIADAS + 1,
+                sinergiasAliadas);
+        escribirSinergias(
+                pantalla,
+                FILA_SINERGIAS_ENEMIGAS + 1,
+                sinergiasEnemigas);
     }
 
-    private int escribirSinergias(
+    private void escribirSinergias(
             char[][] pantalla,
             int filaInicial,
             VectorDinamico<SinergiaActiva> sinergias) {
         int fila = filaInicial;
-        if (sinergias.tamanio() == 0 && fila < 23) {
-            escribir(pantalla, fila, COLUMNA_SINERGIAS, "Ninguna activa.", 38);
+        int columna = 0;
+        int filaFinal = filaInicial + FILAS_SINERGIAS_POR_BANDO;
+        boolean cabenTodas = true;
+        if (sinergias.tamanio() == 0) {
+            escribir(pantalla, fila, 0, "Ninguna activa.", ANCHO_SINERGIAS);
             fila++;
         }
-        for (int i = 0; i < sinergias.tamanio() && fila < 23; i++) {
+        for (int i = 0; i < sinergias.tamanio() && cabenTodas; i++) {
             SinergiaActiva activa = sinergias.obtener(i);
-            escribir(pantalla, fila, COLUMNA_SINERGIAS, describirSinergia(activa), 38);
-            fila++;
+            String descripcion = describirSinergiaCompacta(activa);
+            int separador = columna == 0 ? 0 : 2;
+            if (columna + separador + descripcion.length() > ANCHO_SINERGIAS) {
+                fila++;
+                columna = 0;
+                separador = 0;
+            }
+            if (fila >= filaFinal) {
+                escribir(
+                        pantalla,
+                        filaFinal - 1,
+                        0,
+                        "+" + (sinergias.tamanio() - i) + " más",
+                        ANCHO_SINERGIAS);
+                cabenTodas = false;
+            } else {
+                columna += separador;
+                escribir(
+                        pantalla,
+                        fila,
+                        columna,
+                        descripcion,
+                        ANCHO_SINERGIAS - columna);
+                columna += descripcion.length();
+            }
         }
-        return fila;
     }
 
     String describirSinergia(SinergiaActiva activa) {
@@ -192,6 +237,21 @@ public class RenderizadorCombateConsola {
                 + " (" + activa.obtenerCantidadCampeones() + "): "
                 + signo + bonificacion + " "
                 + activa.obtenerEstadisticaBonificada();
+        return descripcion;
+    }
+
+    private String describirSinergiaCompacta(SinergiaActiva activa) {
+        int bonificacion = activa.obtenerBonificacion();
+        String signo = bonificacion > 0 ? "+" : "";
+        String estadistica = activa.obtenerEstadisticaBonificada().name();
+        if (activa.obtenerEstadisticaBonificada() == Estadistica.MANA_MAXIMO) {
+            estadistica = "MANA_MAX";
+        } else if (activa.obtenerEstadisticaBonificada() == Estadistica.MANA_POR_ATAQUE) {
+            estadistica = "MANA_ATQ";
+        }
+        String descripcion = activa.obtenerNombre()
+                + "(" + activa.obtenerCantidadCampeones() + "):"
+                + signo + bonificacion + " " + estadistica;
         return descripcion;
     }
 
@@ -302,9 +362,27 @@ public class RenderizadorCombateConsola {
             this.salida.print("\u001b[2J\u001b[H");
         }
         for (int fila = 0; fila < ALTO_PANTALLA; fila++) {
-            this.salida.println(pantalla[fila]);
+            this.salida.print(pantalla[fila]);
+            if (fila < ALTO_PANTALLA - 1) {
+                this.salida.println();
+            }
         }
         this.salida.flush();
+    }
+
+    private static boolean usaAnsiPorDefecto() {
+        String configuracion = System.getProperty("ayed.ansi");
+        boolean usaAnsi;
+        if (configuracion != null) {
+            usaAnsi = Boolean.parseBoolean(configuracion);
+        } else {
+            String terminal = System.getenv("TERM");
+            boolean termCompatible = terminal != null
+                    && !terminal.isBlank()
+                    && !"dumb".equals(terminal);
+            usaAnsi = termCompatible || System.console() != null;
+        }
+        return usaAnsi;
     }
 
     private static class UnidadIdentificada {

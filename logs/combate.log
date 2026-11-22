@@ -1,0 +1,36 @@
+=== Combate 1 ===
+Ciclo 2: DragonBebe se mueve de (0, 0) a (1, 0) para acercarse a ObeliscoElAtormentador.
+Ciclo 2: ObeliscoElAtormentador se mueve de (7, 0) a (6, 0) para acercarse a DragonBebe.
+Ciclo 3: DragonBebe se mueve de (1, 0) a (2, 0) para acercarse a ObeliscoElAtormentador.
+Ciclo 3: ObeliscoElAtormentador se mueve de (6, 0) a (5, 0) para acercarse a DragonBebe.
+Ciclo 4: DragonBebe se mueve de (2, 0) a (3, 0) para acercarse a ObeliscoElAtormentador.
+Ciclo 4: ObeliscoElAtormentador se mueve de (5, 0) a (4, 0) para acercarse a DragonBebe.
+Ciclo 5: DragonBebe ataca a ObeliscoElAtormentador e inflige 6 de daño (PV 154/160).
+Ciclo 5: DragonBebe gana 10 de maná por atacar (10/45).
+Ciclo 5: ObeliscoElAtormentador ataca a DragonBebe e inflige 13 de daño (PV 57/70).
+Ciclo 5: ObeliscoElAtormentador gana 8 de maná por atacar (8/80).
+Ciclo 6: DragonBebe ataca a ObeliscoElAtormentador e inflige 6 de daño (PV 148/160).
+Ciclo 6: DragonBebe gana 10 de maná por atacar (20/45).
+Ciclo 6: ObeliscoElAtormentador ataca a DragonBebe e inflige 15 de daño (PV 42/70).
+Ciclo 6: ObeliscoElAtormentador gana 8 de maná por atacar (16/80).
+Ciclo 7: DragonBebe ataca a ObeliscoElAtormentador e inflige 6 de daño (PV 142/160).
+Ciclo 7: DragonBebe gana 10 de maná por atacar (30/45).
+Ciclo 7: ObeliscoElAtormentador ataca a DragonBebe e inflige 14 de daño (PV 28/70).
+Ciclo 7: ObeliscoElAtormentador gana 8 de maná por atacar (24/80).
+Ciclo 8: DragonBebe ataca a ObeliscoElAtormentador e inflige 5 de daño (PV 137/160).
+Ciclo 8: DragonBebe gana 10 de maná por atacar (40/45).
+Ciclo 8: ObeliscoElAtormentador ataca a DragonBebe e inflige 13 de daño (PV 15/70).
+Ciclo 8: ObeliscoElAtormentador gana 8 de maná por atacar (32/80).
+Ciclo 9: DragonBebe ataca a ObeliscoElAtormentador e inflige 6 de daño (PV 131/160).
+Ciclo 9: DragonBebe gana 10 de maná por atacar (50/45).
+Ciclo 9: DragonBebe lanza Daño directo contra ObeliscoElAtormentador.
+Ciclo 9: Daño directo de DragonBebe inflige 10 de daño a ObeliscoElAtormentador (PV 121/160).
+Ciclo 9: DragonBebe pierde 50 de maná al lanzar Daño directo (0/45).
+Ciclo 9: ObeliscoElAtormentador ataca a DragonBebe e inflige 13 de daño (PV 2/70).
+Ciclo 9: ObeliscoElAtormentador gana 8 de maná por atacar (40/80).
+Ciclo 10: DragonBebe ataca a ObeliscoElAtormentador e inflige 4 de daño (PV 117/160).
+Ciclo 10: DragonBebe gana 10 de maná por atacar (10/45).
+Ciclo 10: ObeliscoElAtormentador ataca a DragonBebe e inflige 2 de daño (PV 0/70).
+Ciclo 10: DragonBebe fue derrotado.
+Ciclo 10: ObeliscoElAtormentador gana 8 de maná por atacar (48/80).
+Fin del combate: ganan los aliados.

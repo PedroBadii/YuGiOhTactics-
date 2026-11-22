@@ -88,7 +88,8 @@ class MenuConsolaTest {
                 partida,
                 new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n8\n0\n"),
                 new PrintStream(salidaCapturada),
-                new RegistroCombateArchivo(rutaRegistro));
+                new RegistroCombateArchivo(rutaRegistro),
+                0);
 
         menu.ejecutar();
 
@@ -98,6 +99,10 @@ class MenuConsolaTest {
         assertTrue(registro.contains("ataca a"));
         assertTrue(registro.contains("Fin del combate:"));
         assertTrue(pantalla.contains("ataca a"));
+        assertTrue(
+                pantalla.indexOf("COMBATE | NIVEL")
+                        != pantalla.lastIndexOf("COMBATE | NIVEL"),
+                "La pantalla debe redibujarse durante el combate.");
     }
 
     @Test

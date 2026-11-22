@@ -139,6 +139,11 @@ mvn compile
 java -cp target/classes org.ayed.Main
 ```
 
+La pantalla de combate ocupa 120 columnas por 30 filas y se actualiza al ocurrir
+acciones. La pausa predeterminada es de 150 ms por actualización; se puede ajustar,
+por ejemplo, con `java -Dayed.duracionCicloMs=300 -cp target/classes org.ayed.Main`.
+Usar `0` elimina la pausa.
+
 Al iniciar, se puede comenzar una partida nueva (y elegir sus dos componentes
 iniciales) o cargar un archivo guardado. Durante la preparación, las opciones
 10 y 11 también permiten guardar y cargar indicando la ruta. `Partida.guardar(ruta)` y
