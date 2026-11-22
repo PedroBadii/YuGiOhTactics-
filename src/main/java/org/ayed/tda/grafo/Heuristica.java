@@ -1,8 +1,8 @@
 package org.ayed.tda.grafo;
 
 /**
- * Interfaz para una función heurística,
- * para el algoritmo A*.
+ * Interfaz para una función heurística que estima el costo
+ * de ir de un vértice a otro.
  *
  * @param <T> Tipo de dato del vértice.
  */

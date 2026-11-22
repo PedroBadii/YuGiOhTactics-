@@ -14,9 +14,10 @@ import org.ayed.tda.lista.Lista;
  * Admite tipo genérico para indicarle el tipo de dato
  * de los vértices. Esto permite agregar datos/comportamiento
  * a los vértices (por ejemplo, si queremos buscar un AEM en
- * un contexto de red social), además de permitir la
- * implementación del algoritmo A*, donde la heurística se
- * define a partir de los vértices.
+ * un contexto de red social).
+ * <p>
+ * El recorrido implementado es en anchura (BFS), asumiendo
+ * que todas las aristas tienen el mismo costo.
  */
 public class Grafo<T> {
     private static final int DISTANCIA_INICIAL = 0;

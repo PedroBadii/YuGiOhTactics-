@@ -3,8 +3,7 @@ package org.ayed.tda.tupla;
 /**
  * Clase auxiliar para guardar una tupla de datos genéricos.
  * Esta clase puede ser de utilidad para estructuras
- * asociativas como diccionarios, y para algoritmos como A* y
- * Dijkstra.
+ * asociativas como diccionarios.
  * En caso de necesitarlo, pueden crear clases similares
  * para devolver datos de diferentes tipos.
  */
