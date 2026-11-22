@@ -332,65 +332,88 @@ public class CargadorConfiguracion {
     }
 
     private VectorDinamico<SinergiaConfigurada> cargarSinergias(VectorDinamico<FilaCsv> filas) {
+        VectorDinamico<FilaSinergia> filasParseadas = parsearFilasSinergia(filas);
+        VectorDinamico<SinergiaConfigurada> sinergias = agruparSinergias(filasParseadas);
+        return sinergias;
+    }
+
+    private VectorDinamico<FilaSinergia> parsearFilasSinergia(VectorDinamico<FilaCsv> filas) {
         VectorDinamico<FilaSinergia> filasParseadas = new VectorDinamico<>();
         for (int i = 0; i < filas.tamanio(); i++) {
-            FilaCsv fila = filas.obtener(i);
-            String identificador = exigirTexto(fila.columnas[0], "sinergias.csv", fila.numeroLinea);
-            String nombre = exigirTexto(fila.columnas[1], "sinergias.csv", fila.numeroLinea);
-            CategoriaSinergia categoria = parsearCategoria(
-                    fila.columnas[2], "sinergias.csv", fila.numeroLinea);
-            Estadistica estadistica = parsearEstadistica(
-                    fila.columnas[3], "sinergias.csv", fila.numeroLinea);
-            int cantidadMinima = parsearEntero(
-                    fila.columnas[4], "sinergias.csv", fila.numeroLinea);
-            int bonificacion = parsearEntero(
-                    fila.columnas[5], "sinergias.csv", fila.numeroLinea);
-            String ventajaContra = fila.columnas[6];
-            filasParseadas.agregar(new FilaSinergia(
-                    identificador,
-                    nombre,
-                    categoria,
-                    estadistica,
-                    cantidadMinima,
-                    bonificacion,
-                    ventajaContra,
-                    fila.numeroLinea));
+            filasParseadas.agregar(parsearFilaSinergia(filas.obtener(i)));
         }
+        return filasParseadas;
+    }
 
+    private FilaSinergia parsearFilaSinergia(FilaCsv fila) {
+        String identificador = exigirTexto(
+                fila.columnas[0], "sinergias.csv", fila.numeroLinea);
+        String nombre = exigirTexto(fila.columnas[1], "sinergias.csv", fila.numeroLinea);
+        CategoriaSinergia categoria = parsearCategoria(
+                fila.columnas[2], "sinergias.csv", fila.numeroLinea);
+        Estadistica estadistica = parsearEstadistica(
+                fila.columnas[3], "sinergias.csv", fila.numeroLinea);
+        int cantidadMinima = parsearEntero(
+                fila.columnas[4], "sinergias.csv", fila.numeroLinea);
+        int bonificacion = parsearEntero(
+                fila.columnas[5], "sinergias.csv", fila.numeroLinea);
+        FilaSinergia filaSinergia = new FilaSinergia(
+                identificador,
+                nombre,
+                categoria,
+                estadistica,
+                cantidadMinima,
+                bonificacion,
+                fila.columnas[6],
+                fila.numeroLinea);
+        return filaSinergia;
+    }
+
+    private VectorDinamico<SinergiaConfigurada> agruparSinergias(
+            VectorDinamico<FilaSinergia> filasParseadas) {
         VectorDinamico<SinergiaConfigurada> sinergias = new VectorDinamico<>();
         VectorDinamico<String> identificadoresProcesados = new VectorDinamico<>();
         for (int i = 0; i < filasParseadas.tamanio(); i++) {
             FilaSinergia primera = filasParseadas.obtener(i);
             if (!contiene(identificadoresProcesados, primera.identificador)) {
-                int cantidadFilas = contarFilas(filasParseadas, primera.identificador);
-                int[] cantidadesMinimas = new int[cantidadFilas];
-                int[] bonificaciones = new int[cantidadFilas];
-                int posicion = 0;
-                for (int j = 0; j < filasParseadas.tamanio(); j++) {
-                    FilaSinergia fila = filasParseadas.obtener(j);
-                    if (fila.identificador.equals(primera.identificador)) {
-                        validarConsistencia(primera, fila);
-                        cantidadesMinimas[posicion] = fila.cantidadMinima;
-                        bonificaciones[posicion] = fila.bonificacion;
-                        posicion++;
-                    }
-                }
-                try {
-                    sinergias.agregar(new SinergiaConfigurada(
-                            primera.identificador,
-                            primera.nombre,
-                            primera.categoria,
-                            primera.estadistica,
-                            cantidadesMinimas,
-                            bonificaciones,
-                            primera.ventajaContra));
-                } catch (IllegalArgumentException excepcion) {
-                    throw error("sinergias.csv", primera.numeroLinea, "definición de sinergia inválida");
-                }
+                sinergias.agregar(crearSinergia(primera, filasParseadas));
                 identificadoresProcesados.agregar(primera.identificador);
             }
         }
         return sinergias;
+    }
+
+    private SinergiaConfigurada crearSinergia(
+            FilaSinergia primera,
+            VectorDinamico<FilaSinergia> filas) {
+        int cantidadFilas = contarFilas(filas, primera.identificador);
+        int[] cantidadesMinimas = new int[cantidadFilas];
+        int[] bonificaciones = new int[cantidadFilas];
+        int posicion = 0;
+        for (int i = 0; i < filas.tamanio(); i++) {
+            FilaSinergia fila = filas.obtener(i);
+            if (fila.identificador.equals(primera.identificador)) {
+                validarConsistencia(primera, fila);
+                cantidadesMinimas[posicion] = fila.cantidadMinima;
+                bonificaciones[posicion] = fila.bonificacion;
+                posicion++;
+            }
+        }
+
+        SinergiaConfigurada sinergia;
+        try {
+            sinergia = new SinergiaConfigurada(
+                    primera.identificador,
+                    primera.nombre,
+                    primera.categoria,
+                    primera.estadistica,
+                    cantidadesMinimas,
+                    bonificaciones,
+                    primera.ventajaContra);
+        } catch (IllegalArgumentException excepcion) {
+            throw error("sinergias.csv", primera.numeroLinea, "definición de sinergia inválida");
+        }
+        return sinergia;
     }
 
     private void validarConsistencia(FilaSinergia primera, FilaSinergia otra) {

@@ -705,67 +705,7 @@ public class Ejercito {
             String linea;
 
             while ((linea = lector.readLine()) != null) {
-                String[] partes = linea.split(";");
-                String clave = partes[0];
-
-                switch (clave) {
-                    case "ORO":
-                        ejercitoReconstruido.oro = Integer.parseInt(partes[1]);
-                        break;
-
-                    case "NIVEL":
-                        ejercitoReconstruido.nivel = Integer.parseInt(partes[1]);
-                        break;
-
-                    case "BANCO":
-                        int indiceBanco = Integer.parseInt(partes[1]);
-                        String nombreBanco = partes[2];
-                        int estrellasBanco = Integer.parseInt(partes[3]);
-
-                        Campeon baseBanco = catalogo.obtener(nombreBanco);
-                        Campeon clonBanco = new Campeon(baseBanco);
-
-                        while (clonBanco.obtenerEstrellas() < estrellasBanco) {
-                            clonBanco.subirEstrella();
-                        }
-
-                        for (int i = 4; i < partes.length; i++) {
-                            clonBanco.equipar(deserializarObjeto(partes[i]));
-                        }
-
-                        ejercitoReconstruido.banco.colocar(clonBanco, indiceBanco);
-                        break;
-
-                    case "TABLERO":
-                        int fila = Integer.parseInt(partes[1]);
-                        int col = Integer.parseInt(partes[2]);
-                        String nombreTablero = partes[3];
-                        int estrellasTablero = Integer.parseInt(partes[4]);
-
-                        Campeon baseTablero = catalogo.obtener(nombreTablero);
-                        Campeon clonTablero = new Campeon(baseTablero);
-
-                        while (clonTablero.obtenerEstrellas() < estrellasTablero) {
-                            clonTablero.subirEstrella();
-                        }
-
-                        for (int i = 5; i < partes.length; i++) {
-                            clonTablero.equipar(deserializarObjeto(partes[i]));
-                        }
-
-                        ejercitoReconstruido.tablero.colocar(fila, col, clonTablero);
-                        break;
-
-                    case "INVENTARIO":
-                        ejercitoReconstruido.inventario.agregar(deserializarObjeto(partes[1]));
-                        break;
-
-                    case "RESERVA":
-                        String nombreReserva = partes[1];
-                        int cantidad = Integer.parseInt(partes[2]);
-                        ejercitoReconstruido.tienda.setearReserva(nombreReserva, cantidad);
-                        break;
-                }
+                procesarLineaGuardado(linea, ejercitoReconstruido, catalogo);
             }
 
         } catch (FileNotFoundException e) {
@@ -776,5 +716,59 @@ public class Ejercito {
 
         ejercitoReconstruido.tienda.refrescar();
         return ejercitoReconstruido;
+    }
+
+    private static void procesarLineaGuardado(
+            String linea,
+            Ejercito ejercito,
+            Catalogo catalogo) {
+        String[] partes = linea.split(";");
+        switch (partes[0]) {
+            case "ORO" -> ejercito.oro = Integer.parseInt(partes[1]);
+            case "NIVEL" -> ejercito.nivel = Integer.parseInt(partes[1]);
+            case "BANCO" -> cargarCampeonEnBanco(partes, ejercito, catalogo);
+            case "TABLERO" -> cargarCampeonEnTablero(partes, ejercito, catalogo);
+            case "INVENTARIO" ->
+                ejercito.inventario.agregar(deserializarObjeto(partes[1]));
+            case "RESERVA" -> ejercito.tienda.setearReserva(
+                    partes[1], Integer.parseInt(partes[2]));
+        }
+    }
+
+    private static void cargarCampeonEnBanco(
+            String[] partes,
+            Ejercito ejercito,
+            Catalogo catalogo) {
+        int indice = Integer.parseInt(partes[1]);
+        Campeon campeon = reconstruirCampeon(
+                partes[2], Integer.parseInt(partes[3]), partes, 4, catalogo);
+        ejercito.banco.colocar(campeon, indice);
+    }
+
+    private static void cargarCampeonEnTablero(
+            String[] partes,
+            Ejercito ejercito,
+            Catalogo catalogo) {
+        int fila = Integer.parseInt(partes[1]);
+        int columna = Integer.parseInt(partes[2]);
+        Campeon campeon = reconstruirCampeon(
+                partes[3], Integer.parseInt(partes[4]), partes, 5, catalogo);
+        ejercito.tablero.colocar(fila, columna, campeon);
+    }
+
+    private static Campeon reconstruirCampeon(
+            String nombre,
+            int estrellas,
+            String[] partes,
+            int indicePrimerObjeto,
+            Catalogo catalogo) {
+        Campeon campeon = new Campeon(catalogo.obtener(nombre));
+        while (campeon.obtenerEstrellas() < estrellas) {
+            campeon.subirEstrella();
+        }
+        for (int i = indicePrimerObjeto; i < partes.length; i++) {
+            campeon.equipar(deserializarObjeto(partes[i]));
+        }
+        return campeon;
     }
 }
