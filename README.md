@@ -127,8 +127,9 @@ La partida comienza con 10 oros.
 Para el ciclo de juego, `iniciarCombate()` comienza el nivel actual; `avanzar()`
 resuelve un ciclo y `resolverCombate()` lo resuelve hasta el final. Una victoria
 otorga la recompensa del nivel (20, 25, 30, 40, 50, 65, 80, 100, 120 o 145 oros);
-un empate avanza sin oro y una derrota finaliza la partida. Completar el combate 10
-marca la partida como completada.
+al ganar o empatar se avanza de nivel y la tienda se actualiza sin costo. Un empate
+no da oro y una derrota finaliza la partida. Completar el combate 10 marca la partida
+como completada.
 
 ### Ejecución y partidas guardadas
 

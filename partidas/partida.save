@@ -1,10 +1,14 @@
-ORO;34
-NIVEL;4
+ORO;51
+NIVEL;5
+BANCO;0;DragonBlancoDeOjosAzules;1
 BANCO;1;DragonMilenario;1
+BANCO;2;DragonMaldito;1
 TABLERO;7;0;DragonDefinitivoDeOjosAzules;1;F,VientoDeHarpia,Arco,CADENCIA,-1,Arco,CADENCIA,-1
 TABLERO;7;2;DragonNegroDeOjosRojos;2
 TABLERO;7;3;DragonMilenario;1;C,Espadon,DANIO,2;C,Vara,MANA_MAXIMO,-10
+TABLERO;7;7;DragonNegroDeOjosRojos;1
 INVENTARIO;C,Cinto,VIDA,20
+INVENTARIO;C,Lagrima,MANA_POR_ATAQUE,2
 RESERVA;DragonBebe;30
 RESERVA;DianKeto;30
 RESERVA;Kuriboh;30
@@ -18,7 +22,7 @@ RESERVA;InsectoComeHombres;25
 RESERVA;GuardianCelta;25
 RESERVA;BrujaOscura;18
 RESERVA;ElfaOscura;18
-RESERVA;DragonMaldito;18
+RESERVA;DragonMaldito;17
 RESERVA;CraneoConvocado;18
 RESERVA;GaiaElCaballeroFeroz;18
 RESERVA;Jinzo;18
@@ -27,8 +31,8 @@ RESERVA;CaballeroEspejo;18
 RESERVA;DragonMilenario;10
 RESERVA;MagoOscuro;12
 RESERVA;MagaOscura;12
-RESERVA;DragonNegroDeOjosRojos;9
-RESERVA;DragonBlancoDeOjosAzules;12
+RESERVA;DragonNegroDeOjosRojos;8
+RESERVA;DragonBlancoDeOjosAzules;11
 RESERVA;SoldadoDelBrilloNegro;12
 RESERVA;Shinatoh;12
 RESERVA;ConvocaAlDragon;12

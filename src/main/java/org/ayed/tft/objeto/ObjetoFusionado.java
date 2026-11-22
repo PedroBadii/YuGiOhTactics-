@@ -4,7 +4,7 @@ import org.ayed.tft.Estadistica;
 
 public class ObjetoFusionado implements Objeto {
 
-    final int AUMENTO_POR_COMBINACION = 110;
+    private static final int AUMENTO_POR_COMBINACION = 120;
     private final String nombre;
     private final Componente componente1;
     private final Componente componente2;

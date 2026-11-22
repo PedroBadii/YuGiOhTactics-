@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @Tag("entrega2")
@@ -57,6 +59,7 @@ class PartidaTest {
         Ejercito ejercito = prepararUnCampeon(partida);
         Campeon aliado = ejercito.obtenerDelTablero(4, 0);
         int oroInicial = ejercito.obtenerOro();
+        assertNull(ejercito.obtenerOferta(0));
 
         partida.iniciarCombate();
         partida.obtenerCombateActual().forzarVictoria(aliado);
@@ -67,6 +70,7 @@ class PartidaTest {
         assertEquals(2, ejercito.obtenerNivel());
         assertEquals(oroInicial + 20, ejercito.obtenerOro());
         assertEquals(Resultado.GANAN_ALIADOS, partida.obtenerResultadoUltimoCombate());
+        assertNotNull(ejercito.obtenerOferta(0));
     }
 
     @Test

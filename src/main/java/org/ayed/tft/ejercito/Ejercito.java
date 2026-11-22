@@ -114,10 +114,11 @@ public class Ejercito {
     }
 
     /**
-     * Sube al jugador un nivel, permitiéndole desplegar un campeón más.
+     * Sube al jugador un nivel y actualiza la tienda sin costo.
      */
     public void subirNivel() {
         nivel++;
+        tienda.refrescar();
     }
 
     //metodo agregado por mi
