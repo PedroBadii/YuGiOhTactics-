@@ -683,7 +683,7 @@ public class MenuConsola {
         if (!Files.exists(this.rutaPartida)) {
             salida.println(
                     "No hay una partida guardada en " + this.rutaPartida
-                            + ". Usá la opción 10 para guardar una.");
+                            + ". Usá la opción 11 para guardar una.");
         } else {
             try {
                 partida.cargar(this.rutaPartida.toString());

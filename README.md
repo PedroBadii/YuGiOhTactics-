@@ -20,6 +20,8 @@ Se puede compilar y ejecutar el programa con un solo código:
 ./YuGiOhTactics.bash
 ``
 
+---
+
 ## El juego
 
 ## Fase de Preparación 
@@ -27,25 +29,72 @@ Se puede compilar y ejecutar el programa con un solo código:
 Es un autobattler estilo TFT con temática de YuGiOh!.
 Todo comienza en la fase de preparacion, en la que se puede:
 
-``1 Comprar``\
-``2 Refrescar (2 oro)``\
-``3 Vender  ``\
-``4 Desplegar  ``\
-``5 Replegar``\
-``6 Combinar componentes  ``\
-``7 Equipar objeto  ``\
-``8 Desequipar objeto``\
-``9 Combatir  ``\
-``10 Ver sinergias  ``\
-``11 Guardar partida  ``\
-``12 Cargar partida``\
-``
+1. Comprar
+2. Refrescar (2 oro)
+3. Vender
+4. Desplegar
+5. Replegar
+6. Combinar componentes
+7. Equipar objeto
+8. Desequipar objeto
+9. Combatir
+10. Ver sinergias
+11. Guardar partida
+12. Cargar partida
 
 ## Fase de batalla
 
-Luego de preparado la batalle y seleccionado ``9 Combatir`` la batalla ocurre automáticamente. Se podrá observar:\
+Luego de preparado la batalle y seleccionado ``9 Combatir`` la batalla ocurre automáticamente. Se podrá observar:
 
-- El movimiento de los campeones por el tablero. Esto se lleva a cabo mediante 
+- El movimiento de los campeones por el tablero se resuelve de la siguiente manera:                             
+  - Se ejecuta un `Recorrido BFS` desde la posición del atacante sobre el grafo de casillas                                                                 
+  transitables, para obtener la distancia mínima a cada casilla alcanzable.                                                                             
+  - Para cada enemigo vivo, se utiliza la `Distancia Manhattan` y el rango del atacante                                                                     
+  para encontrar las casillas desde las que se lo puede atacar. De esas casillas se                                                                     
+  elige la que tenga menor distancia `BFS` desde el atacante.                                                                                             
+  - Se selecciona como objetivo al enemigo cuya casilla de ataque tenga la menor distancia                                                                
+    `BFS`. Si ningún enemigo tiene una casilla alcanzable, se usa la menor `Distancia Manhattan`                                                              
+  como criterio de desempate.                                                                                                                           
+  - Si el objetivo ya está dentro del rango `Manhattan`, el campeón lo ataca sin moverse.                                                                   
+  Si no, reconstruye el camino `BFS` hasta su casilla de ataque y avanza una sola casilla                                                                 
+  por turno. Si no hay camino, permanece quieto hasta que se libere el paso
+
+- Se podrá visualizar cada movimiento de campeón en el tablero, además de los logs de las acciones realizadas:
+  - Ataques, y su consecuencia en la vida del objetivo
+  - Carga de maná por ataque
+  - Lanzamiento de Habilidades
+  
+## Avance del Juego
+
+- Por cada victoria, el jugador obtiene oro y 1 componente.
+- No se puede desplegar una cantidad de campeones mayor al nivel del jugador
+- El juego se completa al ganar el nivel 10.
+
+---
+
+## Sinergias:
+
+Bonificaciones que se activan al desplegar campeones que compartan `Sinergia`
+Se activan al juntar 2/4/6/8/10 campeones distintos con la misma `Sinergia`, a mayor sinergia mayor bonificación. Las sinergias son dos:
+
+## Tipos
+
+Da una bonificación estadística a todo el equipo.
+
+## EstrellaGuardiana
+
+Da una bonificación de ataque cuando un campeón con una `Sinergia` de tipo `EstrellaGuardiana` está activada. Esta bonificación es solo de danio de ataque, y solo se aplica si el atacante tiene ventaja de `EstrellaGuardiana` contra su objetivo.
+En pocas palabras, funciona como los tipos débiles/efectivos en Pokemón.
+
+La tabla de eficacia es la siguiente:
+
+`Sol` le gana a `Luna`\
+`Luna` le gana a `Venus`\
+`Venus` le gana a `Mercurio`\
+`Mercurio` le gana a `Sol`
+
+---
+
 
 ## Archivos de configuración
 
@@ -109,20 +158,25 @@ como completada.
 
 ### Partidas guardadas
 
-La pantalla de combate ocupa 120 columnas por 30 filas y se actualiza al ocurrir
-acciones.
-
 Al iniciar, se puede comenzar una partida nueva (y elegir sus dos componentes
-iniciales) o cargar un archivo guardado. Las opciones 10 y 11 guardan y cargan
-automáticamente `partidas/partida.save`, relativo al directorio desde donde se
-ejecuta el programa. La opción 10 crea la carpeta si hace falta y reemplaza ese
-único archivo; la opción 11 informa si todavía no existe. `Partida.guardar(ruta)` y
-`Partida.cargar(ruta)` exponen las mismas operaciones desde el modelo; solo se
-permiten durante la preparación. El guardado contiene registros separados por
-`;`: `ORO`, `NIVEL`, `BANCO`, `TABLERO`, `INVENTARIO` y `RESERVA`. Los campeones
-guardan estrellas y objetos; los componentes usan `C,nombre,estadistica,bonificacion`
-y los objetos combinados `F,nombre,componente1,componente2`. Al cargar se
-restauran las copias de la reserva y se generan nuevas ofertas para la tienda.
+iniciales) o cargar un archivo guardado. Las opciones **11** (guardar) y **12**
+(cargar) usan automáticamente `partidas/partida.save`, relativo al directorio
+desde donde se ejecuta el programa. La opción 11 crea la carpeta si hace falta
+y reemplaza ese único archivo; la opción 12 informa si todavía no existe.
+
+Los registros se separan con `;`:
+
+| Registro | Formato |
+| --- | --- |
+| `ORO` | `ORO;<oro>` |
+| `NIVEL` | `NIVEL;<nivel>` |
+| `BANCO` | `BANCO;<indice>;<campeon>;<estrellas>[;<objeto>...]` |
+| `TABLERO` | `TABLERO;<fila>;<columna>;<campeon>;<estrellas>[;<objeto>...]` |
+| `INVENTARIO` | `INVENTARIO;<objeto>` |
+| `RESERVA` | `RESERVA;<campeon>;<copias>` |
+
+Los objetos usan `,`: `C,nombre,estadistica,bonificacion` para un componente y
+`F,nombre,<componente1>,<componente2>` para un objeto fusionado.
 
 ---
 
