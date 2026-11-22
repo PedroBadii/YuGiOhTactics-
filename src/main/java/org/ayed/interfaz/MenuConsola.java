@@ -33,7 +33,7 @@ import org.ayed.tft.tienda.CampeonNoEncontradoException;
  */
 public class MenuConsola {
     private static final int CANTIDAD_COMPONENTES_INICIALES = 2;
-    private static final long DURACION_CICLO_MS_PREDETERMINADA = 150;
+    private static final long DURACION_CICLO_MS_PREDETERMINADA = 1000;
     private static final long DURACION_RESULTADO_MS = 1000;
     private static final int ORO_PARA_REFRESCAR = 2;
 
