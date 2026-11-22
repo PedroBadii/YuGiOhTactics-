@@ -1,54 +1,204 @@
 === Combate 1 ===
-Ciclo 2: DragonBebe se mueve de (0, 0) a (0, 1) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 3: DragonBlancoDeOjosAzules se mueve de (7, 7) a (6, 7) para acercarse a DragonBebe.
-Ciclo 3: DragonBebe se mueve de (0, 1) a (1, 1) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 4: DragonBebe se mueve de (1, 1) a (1, 2) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 5: DragonBlancoDeOjosAzules se mueve de (6, 7) a (6, 6) para acercarse a DragonBebe.
-Ciclo 5: DragonBebe se mueve de (1, 2) a (2, 2) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 6: DragonBebe se mueve de (2, 2) a (2, 3) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 7: DragonBlancoDeOjosAzules se mueve de (6, 6) a (5, 6) para acercarse a DragonBebe.
-Ciclo 7: DragonBebe se mueve de (2, 3) a (3, 3) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 8: DragonBebe se mueve de (3, 3) a (3, 4) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 9: DragonBlancoDeOjosAzules se mueve de (5, 6) a (4, 6) para acercarse a DragonBebe.
-Ciclo 9: DragonBebe se mueve de (3, 4) a (3, 5) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 10: DragonBebe se mueve de (3, 5) a (3, 6) para acercarse a DragonBlancoDeOjosAzules.
-Ciclo 11: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 57/70).
-Ciclo 11: DragonBlancoDeOjosAzules gana 8 de maná por atacar (8/70).
-Ciclo 11: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 7 de daño (PV 138/145).
-Ciclo 11: DragonBebe gana 10 de maná por atacar (10/45).
-Ciclo 12: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 6 de daño (PV 132/145).
-Ciclo 12: DragonBebe gana 10 de maná por atacar (20/45).
-Ciclo 13: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 12 de daño (PV 45/70).
-Ciclo 13: DragonBlancoDeOjosAzules gana 8 de maná por atacar (16/70).
-Ciclo 13: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 128/145).
-Ciclo 13: DragonBebe gana 10 de maná por atacar (30/45).
-Ciclo 14: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 7 de daño (PV 121/145).
-Ciclo 14: DragonBebe gana 10 de maná por atacar (40/45).
-Ciclo 15: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 32/70).
-Ciclo 15: DragonBlancoDeOjosAzules gana 8 de maná por atacar (24/70).
-Ciclo 15: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 5 de daño (PV 116/145).
-Ciclo 15: DragonBebe gana 10 de maná por atacar (50/45).
-Ciclo 15: DragonBebe lanza Daño directo contra DragonBlancoDeOjosAzules.
-Ciclo 15: Daño directo de DragonBebe inflige 10 de daño a DragonBlancoDeOjosAzules (PV 106/145).
-Ciclo 15: DragonBebe pierde 50 de maná al lanzar Daño directo (0/45).
-Ciclo 16: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 102/145).
-Ciclo 16: DragonBebe gana 10 de maná por atacar (10/45).
-Ciclo 17: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 14 de daño (PV 18/70).
-Ciclo 17: DragonBlancoDeOjosAzules gana 8 de maná por atacar (32/70).
-Ciclo 17: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 5 de daño (PV 97/145).
-Ciclo 17: DragonBebe gana 10 de maná por atacar (20/45).
-Ciclo 18: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 93/145).
-Ciclo 18: DragonBebe gana 10 de maná por atacar (30/45).
-Ciclo 19: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 5/70).
-Ciclo 19: DragonBlancoDeOjosAzules gana 8 de maná por atacar (40/70).
-Ciclo 19: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 4 de daño (PV 89/145).
-Ciclo 19: DragonBebe gana 10 de maná por atacar (40/45).
-Ciclo 20: DragonBebe ataca a DragonBlancoDeOjosAzules e inflige 7 de daño (PV 82/145).
-Ciclo 20: DragonBebe gana 10 de maná por atacar (50/45).
-Ciclo 20: DragonBebe lanza Daño directo contra DragonBlancoDeOjosAzules.
-Ciclo 20: Daño directo de DragonBebe inflige 10 de daño a DragonBlancoDeOjosAzules (PV 72/145).
-Ciclo 20: DragonBebe pierde 50 de maná al lanzar Daño directo (0/45).
-Ciclo 21: DragonBlancoDeOjosAzules ataca a DragonBebe e inflige 5 de daño (PV 0/70).
-Ciclo 21: DragonBebe fue derrotado.
-Ciclo 21: DragonBlancoDeOjosAzules gana 8 de maná por atacar (48/70).
+Ciclo 2: DragonBebe se mueve de (0, 0) a (1, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 2: DragonDefinitivoDeOjosAzules se mueve de (7, 0) a (6, 0) para acercarse a DragonBebe.
+Ciclo 3: DragonBebe se mueve de (1, 0) a (2, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 3: DragonDefinitivoDeOjosAzules se mueve de (6, 0) a (5, 0) para acercarse a DragonBebe.
+Ciclo 4: DragonBebe se mueve de (2, 0) a (3, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 4: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 16 de daño (PV 54/70).
+Ciclo 4: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (7/95).
+Ciclo 5: DragonBebe se mueve de (3, 0) a (4, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 5: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 14 de daño (PV 40/70).
+Ciclo 5: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (14/95).
+Ciclo 6: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 4 de daño (PV 156/160).
+Ciclo 6: DragonBebe gana 10 de maná por atacar (10/45).
+Ciclo 6: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 14 de daño (PV 26/70).
+Ciclo 6: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (21/95).
+Ciclo 7: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 5 de daño (PV 151/160).
+Ciclo 7: DragonBebe gana 10 de maná por atacar (20/45).
+Ciclo 7: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 15 de daño (PV 11/70).
+Ciclo 7: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (28/95).
+Ciclo 8: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 4 de daño (PV 147/160).
+Ciclo 8: DragonBebe gana 10 de maná por atacar (30/45).
+Ciclo 8: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 11 de daño (PV 0/70).
+Ciclo 8: DragonBebe fue derrotado.
+Ciclo 8: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (35/95).
+Fin del combate: ganan los aliados.
+=== Combate 2 ===
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al inicio; intervalo de 1 ciclo.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al inicio; intervalo de 1 ciclo.
+Ciclo 2: DragonBebe se mueve de (0, 0) a (1, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 2: DragonMilenario se mueve de (7, 1) a (6, 1) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 2: DragonDefinitivoDeOjosAzules se mueve de (7, 0) a (6, 0) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 3: DianKeto se mueve de (0, 1) a (1, 1) para acercarse a DragonMilenario.
+Ciclo 3: DragonDefinitivoDeOjosAzules se mueve de (6, 0) a (5, 0) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 3: DragonMilenario se mueve de (6, 1) a (5, 1) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 3: DragonBebe se mueve de (1, 0) a (2, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 4: DragonDefinitivoDeOjosAzules se mueve de (5, 0) a (4, 0) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 4: DragonBebe se mueve de (2, 0) a (3, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 4: DragonMilenario se mueve de (5, 1) a (4, 1) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 5: DianKeto ataca a DragonMilenario e inflige 5 de daño (PV 130/135).
+Ciclo 5: DianKeto gana 12 de maná por atacar (12/40).
+Ciclo 5: DragonMilenario ataca a DragonBebe e inflige 14 de daño (PV 56/70).
+Ciclo 5: DragonMilenario gana 10 de maná por atacar (10/60).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 5: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 4 de daño (PV 156/160).
+Ciclo 5: DragonBebe gana 10 de maná por atacar (10/45).
+Ciclo 5: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 43/70).
+Ciclo 5: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (7/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 6: DragonMilenario ataca a DragonBebe e inflige 13 de daño (PV 30/70).
+Ciclo 6: DragonMilenario gana 10 de maná por atacar (20/60).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 6: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 16 de daño (PV 14/70).
+Ciclo 6: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (14/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 6: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 5 de daño (PV 151/160).
+Ciclo 6: DragonBebe gana 10 de maná por atacar (20/45).
+Ciclo 7: DianKeto ataca a DragonMilenario e inflige 7 de daño (PV 123/135).
+Ciclo 7: DianKeto gana 12 de maná por atacar (24/40).
+Ciclo 7: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 7 de daño (PV 144/160).
+Ciclo 7: DragonBebe gana 10 de maná por atacar (30/45).
+Ciclo 7: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 14 de daño (PV 0/70).
+Ciclo 7: DragonBebe fue derrotado.
+Ciclo 7: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (21/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 7: DragonMilenario se mueve de (4, 1) a (3, 1) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 8: DragonDefinitivoDeOjosAzules se mueve de (4, 0) a (4, 1) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 8: DragonMilenario ataca a DianKeto e inflige 14 de daño (PV 61/75).
+Ciclo 8: DragonMilenario gana 10 de maná por atacar (30/60).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 9: DianKeto ataca a DragonMilenario e inflige 4 de daño (PV 119/135).
+Ciclo 9: DianKeto gana 12 de maná por atacar (36/40).
+Ciclo 9: DragonMilenario ataca a DianKeto e inflige 12 de daño (PV 49/75).
+Ciclo 9: DragonMilenario gana 10 de maná por atacar (40/60).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 9: DragonDefinitivoDeOjosAzules se mueve de (4, 1) a (4, 2) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 10: DragonMilenario ataca a DianKeto e inflige 12 de daño (PV 37/75).
+Ciclo 10: DragonMilenario gana 10 de maná por atacar (50/60).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 10: DragonDefinitivoDeOjosAzules se mueve de (4, 2) a (3, 2) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 11: DianKeto ataca a DragonMilenario e inflige 7 de daño (PV 112/135).
+Ciclo 11: DianKeto gana 12 de maná por atacar (48/40).
+Ciclo 11: DianKeto lanza Curación de aliado contra DragonMilenario.
+Ciclo 11: Curación de aliado no produjo cambios visibles.
+Ciclo 11: DianKeto pierde 48 de maná al lanzar Curación de aliado (0/40).
+Ciclo 11: DragonDefinitivoDeOjosAzules se mueve de (3, 2) a (2, 2) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 11: DragonMilenario ataca a DianKeto e inflige 14 de daño (PV 23/75).
+Ciclo 11: DragonMilenario gana 10 de maná por atacar (60/60).
+Ciclo 11: DragonMilenario lanza Interrupción contra DianKeto.
+Ciclo 11: Interrupción no produjo cambios visibles.
+Ciclo 11: DragonMilenario pierde 60 de maná al lanzar Interrupción (0/60).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 12: DragonDefinitivoDeOjosAzules ataca a DianKeto e inflige 14 de daño (PV 9/75).
+Ciclo 12: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (28/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 12: DragonMilenario ataca a DianKeto e inflige 9 de daño (PV 0/75).
+Ciclo 12: DianKeto fue derrotado.
+Ciclo 12: DragonMilenario gana 10 de maná por atacar (10/60).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Fin del combate: ganan los aliados.
+=== Combate 3 ===
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al inicio; intervalo de 1 ciclo.
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al inicio; intervalo de 1 ciclo.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al inicio; intervalo de 1 ciclo.
+Ciclo 2: DragonBebe se mueve de (0, 0) a (1, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 2: DragonMilenario se mueve de (7, 3) a (6, 3) para acercarse a Kuriboh.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 2: DragonNegroDeOjosRojos se mueve de (7, 2) a (6, 2) para acercarse a Kuriboh.
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Ciclo 2: DragonDefinitivoDeOjosAzules se mueve de (7, 0) a (6, 0) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 2: Kuriboh se mueve de (0, 2) a (1, 2) para acercarse a DragonNegroDeOjosRojos.
+Ciclo 3: DianKeto se mueve de (0, 1) a (1, 1) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 3: Kuriboh se mueve de (1, 2) a (2, 2) para acercarse a DragonNegroDeOjosRojos.
+Ciclo 3: DragonDefinitivoDeOjosAzules se mueve de (6, 0) a (5, 0) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 3: DragonNegroDeOjosRojos se mueve de (6, 2) a (5, 2) para acercarse a Kuriboh.
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Ciclo 3: DragonMilenario se mueve de (6, 3) a (5, 3) para acercarse a Kuriboh.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 3: DragonBebe se mueve de (1, 0) a (2, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 4: Kuriboh se mueve de (2, 2) a (3, 2) para acercarse a DragonNegroDeOjosRojos.
+Ciclo 4: DragonBebe se mueve de (2, 0) a (3, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 4: DragonMilenario se mueve de (5, 3) a (4, 3) para acercarse a Kuriboh.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 4: DragonNegroDeOjosRojos ataca a Kuriboh e inflige 26 de daño (PV 49/75).
+Ciclo 4: DragonNegroDeOjosRojos gana 9 de maná por atacar (9/65).
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Ciclo 4: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 14 de daño (PV 56/70).
+Ciclo 4: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (7/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 5: DianKeto se mueve de (1, 1) a (1, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 5: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 43/70).
+Ciclo 5: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (14/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 5: DragonNegroDeOjosRojos ataca a Kuriboh e inflige 25 de daño (PV 24/75).
+Ciclo 5: DragonNegroDeOjosRojos gana 9 de maná por atacar (18/65).
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Sinergia Sol aporta +2 DANIO a DragonMilenario contra Kuriboh.
+Ciclo 5: DragonMilenario ataca a Kuriboh e inflige 18 de daño (PV 6/75).
+Ciclo 5: DragonMilenario gana 10 de maná por atacar (10/50).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 5: DragonBebe se mueve de (3, 0) a (4, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 5: Kuriboh se mueve de (3, 2) a (4, 2) para acercarse a DragonNegroDeOjosRojos.
+Ciclo 6: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 13 de daño (PV 30/70).
+Ciclo 6: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (21/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 6: Kuriboh ataca a DragonNegroDeOjosRojos e inflige 5 de daño (PV 265/270).
+Ciclo 6: Kuriboh gana 10 de maná por atacar (10/45).
+Ciclo 6: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 4 de daño (PV 156/160).
+Ciclo 6: DragonBebe gana 10 de maná por atacar (10/45).
+Sinergia Sol aporta +2 DANIO a DragonMilenario contra Kuriboh.
+Ciclo 6: DragonMilenario ataca a Kuriboh e inflige 6 de daño (PV 0/75).
+Ciclo 6: Kuriboh fue derrotado.
+Ciclo 6: DragonMilenario gana 10 de maná por atacar (20/50).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 6: DragonNegroDeOjosRojos se mueve de (5, 2) a (5, 1) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Ciclo 7: DianKeto se mueve de (1, 0) a (2, 0) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 7: DragonNegroDeOjosRojos ataca a DragonBebe e inflige 24 de daño (PV 6/70).
+Ciclo 7: DragonNegroDeOjosRojos gana 9 de maná por atacar (27/65).
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Ciclo 7: DragonMilenario se mueve de (4, 3) a (3, 3) para acercarse a DragonBebe.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 7: DragonBebe ataca a DragonDefinitivoDeOjosAzules e inflige 7 de daño (PV 149/160).
+Ciclo 7: DragonBebe gana 10 de maná por atacar (20/45).
+Ciclo 7: DragonDefinitivoDeOjosAzules ataca a DragonBebe e inflige 6 de daño (PV 0/70).
+Ciclo 7: DragonBebe fue derrotado.
+Ciclo 7: DragonDefinitivoDeOjosAzules gana 7 de maná por atacar (28/95).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 8: DragonNegroDeOjosRojos se mueve de (5, 1) a (4, 1) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Ciclo 8: DragonDefinitivoDeOjosAzules se mueve de (5, 0) a (5, 1) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 8: DragonMilenario se mueve de (3, 3) a (2, 3) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 9: DianKeto se mueve de (2, 0) a (2, 1) para acercarse a DragonDefinitivoDeOjosAzules.
+Ciclo 9: DragonMilenario ataca a DianKeto e inflige 15 de daño (PV 60/75).
+Ciclo 9: DragonMilenario gana 10 de maná por atacar (30/50).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 9: DragonDefinitivoDeOjosAzules se mueve de (5, 1) a (5, 2) para acercarse a DianKeto.
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
+Ciclo 9: DragonNegroDeOjosRojos ataca a DianKeto e inflige 27 de daño (PV 33/75).
+Ciclo 9: DragonNegroDeOjosRojos gana 9 de maná por atacar (36/65).
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Ciclo 10: DragonMilenario ataca a DianKeto e inflige 13 de daño (PV 20/75).
+Ciclo 10: DragonMilenario gana 10 de maná por atacar (40/50).
+Sinergia Dragon aporta -5 CADENCIA a DragonMilenario al próximo turno (1 ciclo).
+Ciclo 10: DragonNegroDeOjosRojos ataca a DianKeto e inflige 20 de daño (PV 0/75).
+Ciclo 10: DianKeto fue derrotado.
+Ciclo 10: DragonNegroDeOjosRojos gana 9 de maná por atacar (45/65).
+Sinergia Dragon aporta -5 CADENCIA a DragonNegroDeOjosRojos al próximo turno (1 ciclo).
+Sinergia Dragon aporta -5 CADENCIA a DragonDefinitivoDeOjosAzules al próximo turno (1 ciclo).
 Fin del combate: ganan los aliados.

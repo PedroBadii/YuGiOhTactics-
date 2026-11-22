@@ -2,6 +2,8 @@ package org.ayed.interfaz;
 
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Scanner;
 import org.ayed.tda.vector.VectorDinamico;
@@ -35,6 +37,7 @@ public class MenuConsola {
     private static final int CANTIDAD_COMPONENTES_INICIALES = 2;
     private static final long DURACION_CICLO_MS_PREDETERMINADA = 1000;
     private static final long DURACION_RESULTADO_MS = 1000;
+    private static final Path RUTA_PARTIDA = Path.of("partidas", "partida.save");
     private static final int ORO_PARA_REFRESCAR = 2;
 
     private final Partida partida;
@@ -43,6 +46,7 @@ public class MenuConsola {
     private final RenderizadorCombateConsola renderizadorCombate;
     private final RegistroCombateArchivo registroCombate;
     private final long duracionCicloMs;
+    private final Path rutaPartida;
     private final VectorDinamico<String> eventosRecientes;
     private int cantidadEventosProcesados;
     private boolean finEntrada;
@@ -63,7 +67,13 @@ public class MenuConsola {
             Scanner entrada,
             PrintStream salida,
             RegistroCombateArchivo registroCombate) {
-        this(partida, entrada, salida, registroCombate, obtenerDuracionCicloMs());
+        this(
+                partida,
+                entrada,
+                salida,
+                registroCombate,
+                obtenerDuracionCicloMs(),
+                RUTA_PARTIDA);
     }
 
     MenuConsola(
@@ -72,7 +82,21 @@ public class MenuConsola {
             PrintStream salida,
             RegistroCombateArchivo registroCombate,
             long duracionCicloMs) {
-        if (partida == null || entrada == null || salida == null || registroCombate == null) {
+        this(partida, entrada, salida, registroCombate, duracionCicloMs, RUTA_PARTIDA);
+    }
+
+    MenuConsola(
+            Partida partida,
+            Scanner entrada,
+            PrintStream salida,
+            RegistroCombateArchivo registroCombate,
+            long duracionCicloMs,
+            Path rutaPartida) {
+        if (partida == null
+                || entrada == null
+                || salida == null
+                || registroCombate == null
+                || rutaPartida == null) {
             throw new IllegalArgumentException();
         }
         if (duracionCicloMs < 0) {
@@ -85,6 +109,7 @@ public class MenuConsola {
                 salida, partida.obtenerConfiguracion());
         this.registroCombate = registroCombate;
         this.duracionCicloMs = duracionCicloMs;
+        this.rutaPartida = rutaPartida;
         this.eventosRecientes = new VectorDinamico<>();
         this.cantidadEventosProcesados = 0;
         this.finEntrada = false;
@@ -460,29 +485,37 @@ public class MenuConsola {
     }
 
     private void guardarPartida() {
-        String ruta = leerTexto("Ruta del archivo para guardar: ");
-        if (!finEntrada) {
-            try {
-                partida.guardar(ruta);
-                salida.println("Partida guardada.");
-            } catch (IllegalArgumentException | IllegalStateException
-                    | ArchivoNoGuardadoException excepcion) {
-                salida.println("No se pudo guardar la partida: " + excepcion.getMessage());
+        try {
+            Path directorio = this.rutaPartida.getParent();
+            if (directorio != null) {
+                Files.createDirectories(directorio);
             }
+            partida.guardar(this.rutaPartida.toString());
+            salida.println("Partida guardada en " + this.rutaPartida + ".");
+        } catch (IOException | IllegalArgumentException | IllegalStateException
+                | ArchivoNoGuardadoException excepcion) {
+            salida.println(
+                    "No se pudo guardar la partida en " + this.rutaPartida + ": "
+                            + excepcion.getMessage());
         }
     }
 
     private boolean cargarPartida() {
         boolean cargada = false;
-        String ruta = leerTexto("Ruta del archivo para cargar: ");
-        if (!finEntrada) {
+        if (!Files.exists(this.rutaPartida)) {
+            salida.println(
+                    "No hay una partida guardada en " + this.rutaPartida
+                            + ". Usá la opción 10 para guardar una.");
+        } else {
             try {
-                partida.cargar(ruta);
-                salida.println("Partida cargada.");
+                partida.cargar(this.rutaPartida.toString());
+                salida.println("Partida cargada desde " + this.rutaPartida + ".");
                 cargada = true;
             } catch (ArchivoNoExistenteException | CampeonNoEncontradoException
                     | IllegalArgumentException | IllegalStateException excepcion) {
-                salida.println("No se pudo cargar la partida: " + excepcion.getMessage());
+                salida.println(
+                        "No se pudo cargar la partida desde " + this.rutaPartida + ": "
+                                + excepcion.getMessage());
             }
         }
         return cargada;

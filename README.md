@@ -140,13 +140,15 @@ java -cp target/classes org.ayed.Main
 ```
 
 La pantalla de combate ocupa 120 columnas por 30 filas y se actualiza al ocurrir
-acciones. La pausa predeterminada es de 150 ms por actualización; se puede ajustar,
+acciones. La pausa predeterminada es de 1000 ms por actualización; se puede ajustar,
 por ejemplo, con `java -Dayed.duracionCicloMs=300 -cp target/classes org.ayed.Main`.
 Usar `0` elimina la pausa.
 
 Al iniciar, se puede comenzar una partida nueva (y elegir sus dos componentes
-iniciales) o cargar un archivo guardado. Durante la preparación, las opciones
-10 y 11 también permiten guardar y cargar indicando la ruta. `Partida.guardar(ruta)` y
+iniciales) o cargar un archivo guardado. Las opciones 10 y 11 guardan y cargan
+automáticamente `partidas/partida.save`, relativo al directorio desde donde se
+ejecuta el programa. La opción 10 crea la carpeta si hace falta y reemplaza ese
+único archivo; la opción 11 informa si todavía no existe. `Partida.guardar(ruta)` y
 `Partida.cargar(ruta)` exponen las mismas operaciones desde el modelo; solo se
 permiten durante la preparación. El guardado contiene registros separados por
 `;`: `ORO`, `NIVEL`, `BANCO`, `TABLERO`, `INVENTARIO` y `RESERVA`. Los campeones
