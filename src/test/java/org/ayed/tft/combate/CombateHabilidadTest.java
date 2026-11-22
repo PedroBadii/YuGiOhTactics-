@@ -1,5 +1,6 @@
 package org.ayed.tft.combate;
 
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.RNGFijo;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
@@ -33,6 +34,25 @@ class CombateHabilidadTest {
     private static final int CICLOS = 100;
 
     @Test
+    void Registra_la_derrota_y_el_resultado_del_combate() {
+        Tablero tablero = new Tablero(FILAS, COLUMNAS);
+        Campeon aliado = campeon(
+                "Aliado", 100, 100, 1, 1, 1_000, 0,
+                EstrellaGuardiana.SOL, Tipo.GUERRERO, new HabilidadDanioDirecto(1));
+        Campeon enemigo = campeon(
+                "Enemigo", 100, 1, 1, 1_000, 1_000, 0,
+                EstrellaGuardiana.LUNA, Tipo.DIOS, new HabilidadDanioDirecto(1));
+        tablero.colocar(FILA_ALIADA, 0, aliado);
+        tablero.colocar(FILA_ENEMIGA, 0, enemigo);
+        Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
+
+        avanzar(combate, 2);
+
+        assertTrue(contieneEvento(combate, "Enemigo fue derrotado."));
+        assertTrue(contieneEvento(combate, "Fin del combate: ganan los aliados."));
+    }
+
+    @Test
     void Lanza_danio_fijo_al_alcanzar_el_mana_y_reinicia_el_mana_a_cero() {
         Tablero tablero = new Tablero(FILAS, COLUMNAS);
         Campeon atacante = campeon(
@@ -53,6 +73,11 @@ class CombateHabilidadTest {
 
         assertEquals(461, enemigo.obtenerVidaActual());
         assertEquals(0, atacante.obtenerMana());
+        assertTrue(contieneEvento(combate, "Atacante ataca a Enemigo e inflige"));
+        assertTrue(contieneEvento(combate, "Atacante gana 1 de maná por atacar"));
+        assertTrue(contieneEvento(combate, "Atacante lanza Daño directo contra Enemigo"));
+        assertTrue(contieneEvento(combate, "Daño directo de Atacante inflige 25 de daño"));
+        assertTrue(contieneEvento(combate, "Atacante pierde 1 de maná al lanzar Daño directo"));
     }
 
     @Test
@@ -77,6 +102,7 @@ class CombateHabilidadTest {
 
         assertEquals(115, sanador.obtenerVidaActual());
         assertEquals(0, sanador.obtenerMana());
+        assertTrue(contieneEvento(combate, "Curación propia de Sanador cura 100 PV"));
     }
 
     @Test
@@ -315,5 +341,16 @@ class CombateHabilidadTest {
         for (int i = 0; i < cantidad; i++) {
             combate.avanzar();
         }
+    }
+
+    private boolean contieneEvento(Combate combate, String fragmento) {
+        VectorDinamico<String> eventos = combate.obtenerEventosDesde(0);
+        boolean encontrado = false;
+        for (int i = 0; i < eventos.tamanio(); i++) {
+            if (eventos.obtener(i).contains(fragmento)) {
+                encontrado = true;
+            }
+        }
+        return encontrado;
     }
 }

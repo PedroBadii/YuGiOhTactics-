@@ -179,17 +179,20 @@ public class RenderizadorCombateConsola {
         }
         for (int i = 0; i < sinergias.tamanio() && fila < 23; i++) {
             SinergiaActiva activa = sinergias.obtener(i);
-            int bonificacion = activa.obtenerBonificacion();
-            String signo = bonificacion > 0 ? "+" : "";
-            String descripcion = activa.obtenerNombre()
-                    + " " + activa.obtenerCantidadCampeones()
-                    + " (nivel " + activa.obtenerNivel() + "): "
-                    + signo + bonificacion + " "
-                    + activa.obtenerEstadisticaBonificada();
-            escribir(pantalla, fila, COLUMNA_SINERGIAS, descripcion, 38);
+            escribir(pantalla, fila, COLUMNA_SINERGIAS, describirSinergia(activa), 38);
             fila++;
         }
         return fila;
+    }
+
+    String describirSinergia(SinergiaActiva activa) {
+        int bonificacion = activa.obtenerBonificacion();
+        String signo = bonificacion > 0 ? "+" : "";
+        String descripcion = activa.obtenerNombre()
+                + " (" + activa.obtenerCantidadCampeones() + "): "
+                + signo + bonificacion + " "
+                + activa.obtenerEstadisticaBonificada();
+        return descripcion;
     }
 
     private VectorDinamico<Campeon> obtenerCampeones(boolean aliados) {
@@ -245,18 +248,35 @@ public class RenderizadorCombateConsola {
         return encontrada;
     }
 
-    private String generarAbreviatura(String nombre) {
-        String base = nombre.substring(0, Math.min(4, nombre.length()))
-                .toUpperCase(Locale.ROOT);
-        String abreviatura = String.format(Locale.ROOT, "%-4s", base);
+    String generarAbreviatura(String nombre) {
+        String base = generarAbreviaturaBase(nombre);
+        String abreviatura = base;
         int numero = 1;
-        while (existeAbreviatura(abreviatura) && numero < 100) {
-            String prefijo = nombre.substring(0, Math.min(2, nombre.length()))
-                    .toUpperCase(Locale.ROOT);
-            abreviatura = String.format(Locale.ROOT, "%-2s%02d", prefijo, numero);
+        while (existeAbreviatura(abreviatura)) {
+            String sufijo = String.format(Locale.ROOT, "%02d", numero);
+            int longitudPrefijo = ANCHO_CASILLA - 2 - sufijo.length();
+            String prefijo = base.substring(0, Math.min(longitudPrefijo, base.length()));
+            abreviatura = prefijo + sufijo;
             numero++;
         }
         return abreviatura;
+    }
+
+    String generarAbreviaturaBase(String nombre) {
+        String[] palabras = nombre.split("(?=[A-Z])");
+        StringBuilder base = new StringBuilder();
+        int caracteresIniciales = Math.min(2, palabras[0].length());
+        base.append(palabras[0], 0, caracteresIniciales);
+        for (int i = 1; i < palabras.length && base.length() < 4; i++) {
+            base.append(palabras[i].charAt(0));
+        }
+        for (int i = palabras.length - 1; i >= 0 && base.length() < 4; i--) {
+            int inicio = i == 0 ? caracteresIniciales : 1;
+            for (int j = inicio; j < palabras[i].length() && base.length() < 4; j++) {
+                base.append(palabras[i].charAt(j));
+            }
+        }
+        return String.format(Locale.ROOT, "%-4s", base.toString().toUpperCase(Locale.ROOT));
     }
 
     private boolean existeAbreviatura(String abreviatura) {

@@ -39,8 +39,10 @@ public class Combate {
     private final VectorDinamico<TurnoCampeon> turnos;
     private final VectorDinamico<SinergiaActiva> sinergiasAliadas;
     private final VectorDinamico<SinergiaActiva> sinergiasEnemigas;
+    private final VectorDinamico<String> eventos;
     private int cicloActual;
     private Resultado resultadoForzado;
+    private boolean resultadoRegistrado;
 
     /**
      * Constructor de Combate.
@@ -104,6 +106,8 @@ public class Combate {
         };
         this.colaTurnos = new ColaPrioridad<>(comparadorTurnos);
         this.turnos = new VectorDinamico<>();
+        this.eventos = new VectorDinamico<>();
+        this.resultadoRegistrado = false;
 
         VectorDinamico<Campeon> aliados = new VectorDinamico<>();
         VectorDinamico<Campeon> enemigos = new VectorDinamico<>();
@@ -152,7 +156,32 @@ public class Combate {
             TurnoCampeon turno = new TurnoCampeon(campeon, esAliado, cadencia);
             this.turnos.agregar(turno);
             this.colaTurnos.agregar(turno);
+            registrarContribucionesTipo(
+                    turno,
+                    Estadistica.VIDA,
+                    " al inicio; vida máxima " + campeon.obtenerEstadistica(
+                            Estadistica.VIDA, bonificacionVida));
+            registrarContribucionesTipo(
+                    turno,
+                    Estadistica.CADENCIA,
+                    " al inicio; intervalo de " + describirCiclos(cadencia));
         }
+    }
+
+    /**
+     * Obtiene una copia de los eventos registrados durante este combate.
+     *
+     * @return los eventos en orden cronológico.
+     */
+    public VectorDinamico<String> obtenerEventosDesde(int indice) {
+        if (indice < 0 || indice > this.eventos.tamanio()) {
+            throw new IllegalArgumentException();
+        }
+        VectorDinamico<String> copia = new VectorDinamico<>();
+        for (int i = indice; i < this.eventos.tamanio(); i++) {
+            copia.agregar(this.eventos.obtener(i));
+        }
+        return copia;
     }
 
     /**
@@ -198,6 +227,10 @@ public class Combate {
             } else {
                 this.resultadoForzado = Resultado.GANAN_ENEMIGOS;
             }
+            registrarEvento(
+                    "La habilidad de " + campeon.obtenerNombre()
+                            + " fuerza la victoria de "
+                            + (turno.esAliado ? "los aliados." : "los enemigos."));
         }
     }
 
@@ -439,6 +472,10 @@ public class Combate {
                             atacante,
                             Estadistica.CADENCIA,
                             obtenerSinergias(campeonConTurno));
+                    registrarContribucionesTipo(
+                            campeonConTurno,
+                            Estadistica.CADENCIA,
+                            " al próximo turno (" + describirCiclos(cadencia) + ")");
                     campeonConTurno.proximoCiclo = cicloActual + cadencia;
                     atacaronEsteCiclo.agregar(campeonConTurno);
                 }
@@ -455,6 +492,7 @@ public class Combate {
 
             cicloActual++;
         }
+        registrarResultadoSiTermino();
     }
 
     /**
@@ -528,6 +566,8 @@ public class Combate {
         if (objetivo != null) {
             Posicion posicionObjetivo = tablero.obtenerPosicion(objetivo);
             int rango = obtenerEstadisticaEnCombate(atacante, Estadistica.RANGO, sinergias);
+            registrarContribucionesTipo(
+                    turno, Estadistica.RANGO, " al rango de ataque contra " + objetivo.obtenerNombre());
             int distanciaManhattan = calcularDistanciaManhattan(origen, posicionObjetivo);
             if (distanciaManhattan <= rango) {
                 int bonificacionDanio =
@@ -535,7 +575,24 @@ public class Combate {
                                 + obtenerBonificacionEstrella(turno, objetivo);
                 int bonificacionMana =
                         obtenerBonificacionTipo(sinergias, Estadistica.MANA_POR_ATAQUE);
+                registrarContribucionesTipo(
+                        turno, Estadistica.DANIO, " en el ataque contra " + objetivo.obtenerNombre());
+                registrarContribucionEstrella(turno, objetivo);
+                registrarContribucionesTipo(
+                        turno, Estadistica.MANA_POR_ATAQUE, " al maná ganado por atacar");
+                int vidaObjetivoAntes = objetivo.obtenerVidaActual();
+                int manaAtacanteAntes = atacante.obtenerMana();
                 atacante.atacar(objetivo, rng, bonificacionDanio, bonificacionMana);
+                int danioReal = vidaObjetivoAntes - objetivo.obtenerVidaActual();
+                registrarEvento(
+                        "Ciclo " + (cicloActual + 1) + ": "
+                                + atacante.obtenerNombre() + " ataca a "
+                                + objetivo.obtenerNombre() + " e inflige "
+                                + danioReal + " de daño (PV "
+                                + objetivo.obtenerVidaActual() + "/"
+                                + obtenerEstadisticaEfectiva(objetivo, Estadistica.VIDA) + ").");
+                registrarDerrotaSiCorresponde(objetivo, vidaObjetivoAntes);
+                registrarCambioMana(atacante, manaAtacanteAntes, "por atacar");
                 lanzarHabilidadSiCorresponde(turno, objetivo);
             } else {
                 Posicion casillaDeAtaque = obtenerCasillaDeAtaqueMasCercana(
@@ -550,7 +607,18 @@ public class Combate {
                                 origen.obtenerColumna(),
                                 siguientePaso.obtenerFila(),
                                 siguientePaso.obtenerColumna());
+                        registrarEvento(
+                                "Ciclo " + (cicloActual + 1) + ": "
+                                        + atacante.obtenerNombre() + " se mueve de "
+                                        + describirPosicion(origen) + " a "
+                                        + describirPosicion(siguientePaso)
+                                        + " para acercarse a " + objetivo.obtenerNombre() + ".");
                     }
+                } else {
+                    registrarEvento(
+                            "Ciclo " + (cicloActual + 1) + ": "
+                                    + atacante.obtenerNombre() + " no puede llegar a "
+                                    + objetivo.obtenerNombre() + "; no hay camino transitable.");
                 }
             }
         }
@@ -562,10 +630,236 @@ public class Combate {
         if (lanzador.obtenerMana() >= manaMaximo) {
             Habilidad habilidad = lanzador.obtenerHabilidad();
             if (!habilidad.requiereObjetivo() || (objetivo != null && objetivo.estaVivo())) {
+                VectorDinamico<EstadoCampeon> estadosAntes = capturarEstados();
+                Resultado resultadoAntes = obtenerResultado();
+                String nombreHabilidad = obtenerNombreHabilidad(habilidad);
+                registrarContribucionesTipo(
+                        turno,
+                        Estadistica.MANA_MAXIMO,
+                        " al umbral de lanzamiento (" + manaMaximo + ")");
+                registrarEvento(
+                        "Ciclo " + (cicloActual + 1) + ": "
+                                + lanzador.obtenerNombre() + " lanza "
+                                + nombreHabilidad
+                                + (objetivo == null
+                                        ? " (sin objetivo único)."
+                                        : " contra " + objetivo.obtenerNombre() + "."));
                 habilidad.ejecutar(lanzador, objetivo, this);
+                boolean huboCambios = registrarCambiosHabilidad(
+                        estadosAntes, lanzador, nombreHabilidad);
+                if (!huboCambios && resultadoAntes == obtenerResultado()) {
+                    registrarEvento(
+                            "Ciclo " + (cicloActual + 1) + ": "
+                                    + nombreHabilidad + " no produjo cambios visibles.");
+                }
+                int manaAntesDeReiniciar = lanzador.obtenerMana();
                 lanzador.reiniciarMana();
+                registrarCambioMana(
+                        lanzador, manaAntesDeReiniciar, "al lanzar " + nombreHabilidad);
             }
         }
+    }
+
+    private VectorDinamico<EstadoCampeon> capturarEstados() {
+        VectorDinamico<EstadoCampeon> estados = new VectorDinamico<>();
+        for (int i = 0; i < this.turnos.tamanio(); i++) {
+            Campeon campeon = this.turnos.obtener(i).campeon;
+            estados.agregar(new EstadoCampeon(
+                    campeon, campeon.obtenerVidaActual(), campeon.obtenerMana()));
+        }
+        return estados;
+    }
+
+    private boolean registrarCambiosHabilidad(
+            VectorDinamico<EstadoCampeon> estadosAntes,
+            Campeon lanzador,
+            String nombreHabilidad) {
+        boolean huboCambios = false;
+        for (int i = 0; i < estadosAntes.tamanio(); i++) {
+            EstadoCampeon estado = estadosAntes.obtener(i);
+            Campeon afectado = estado.campeon;
+            int vidaActual = afectado.obtenerVidaActual();
+            if (vidaActual != estado.vida) {
+                huboCambios = true;
+                if (vidaActual < estado.vida) {
+                    registrarEvento(
+                            "Ciclo " + (cicloActual + 1) + ": "
+                                    + nombreHabilidad + " de " + lanzador.obtenerNombre()
+                                    + " inflige " + (estado.vida - vidaActual)
+                                    + " de daño a " + afectado.obtenerNombre()
+                                    + " (PV " + vidaActual + "/"
+                                    + obtenerEstadisticaEfectiva(afectado, Estadistica.VIDA) + ").");
+                } else {
+                    registrarEvento(
+                            "Ciclo " + (cicloActual + 1) + ": "
+                                    + nombreHabilidad + " de " + lanzador.obtenerNombre()
+                                    + " cura " + (vidaActual - estado.vida)
+                                    + " PV a " + afectado.obtenerNombre()
+                                    + " (PV " + vidaActual + "/"
+                                    + obtenerEstadisticaEfectiva(afectado, Estadistica.VIDA) + ").");
+                }
+                registrarDerrotaSiCorresponde(afectado, estado.vida);
+            }
+            int manaActual = afectado.obtenerMana();
+            if (manaActual != estado.mana) {
+                huboCambios = true;
+                registrarCambioMana(afectado, estado.mana, "por " + nombreHabilidad);
+            }
+        }
+        return huboCambios;
+    }
+
+    private void registrarCambioMana(Campeon campeon, int manaAnterior, String motivo) {
+        int manaActual = campeon.obtenerMana();
+        int diferencia = manaActual - manaAnterior;
+        if (diferencia > 0) {
+            registrarEvento(
+                    "Ciclo " + (cicloActual + 1) + ": "
+                            + campeon.obtenerNombre() + " gana " + diferencia
+                            + " de maná " + motivo + " ("
+                            + manaActual + "/"
+                            + obtenerEstadisticaEfectiva(campeon, Estadistica.MANA_MAXIMO) + ").");
+        } else if (diferencia < 0) {
+            registrarEvento(
+                    "Ciclo " + (cicloActual + 1) + ": "
+                            + campeon.obtenerNombre() + " pierde " + (-diferencia)
+                            + " de maná " + motivo + " ("
+                            + manaActual + "/"
+                            + obtenerEstadisticaEfectiva(campeon, Estadistica.MANA_MAXIMO) + ").");
+        }
+    }
+
+    private void registrarDerrotaSiCorresponde(Campeon campeon, int vidaAnterior) {
+        if (vidaAnterior > 0 && !campeon.estaVivo()) {
+            registrarEvento(
+                    "Ciclo " + (cicloActual + 1) + ": "
+                            + campeon.obtenerNombre() + " fue derrotado.");
+        }
+    }
+
+    private void registrarContribucionesTipo(
+            TurnoCampeon turno,
+            Estadistica estadistica,
+            String contexto) {
+        VectorDinamico<SinergiaActiva> sinergias = obtenerSinergias(turno);
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            SinergiaActiva activa = sinergias.obtener(i);
+            Sinergia sinergia = activa.obtenerSinergia();
+            int bonificacion = activa.obtenerBonificacion();
+            boolean esTipo = sinergia instanceof Tipo
+                    || (sinergia instanceof SinergiaConfigurada configurada
+                            && configurada.obtenerCategoria() == CategoriaSinergia.TIPO);
+            if (esTipo && activa.obtenerEstadisticaBonificada() == estadistica
+                    && bonificacion != 0) {
+                registrarEvento(
+                        "Sinergia " + activa.obtenerNombre() + " aporta "
+                                + formatearBonificacion(bonificacion) + " " + estadistica
+                                + " a " + turno.campeon.obtenerNombre() + contexto + ".");
+            }
+        }
+    }
+
+    private void registrarContribucionEstrella(TurnoCampeon turno, Campeon objetivo) {
+        String estrellaAtacante = obtenerIdentificadorEstrella(turno.campeon);
+        String estrellaObjetivo = obtenerIdentificadorEstrella(objetivo);
+        VectorDinamico<SinergiaActiva> sinergias = obtenerSinergias(turno);
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            SinergiaActiva activa = sinergias.obtener(i);
+            Sinergia sinergia = activa.obtenerSinergia();
+            int bonificacion = activa.obtenerBonificacion();
+            if (esSinergiaEstrella(sinergia)
+                    && obtenerIdentificador(sinergia).equals(estrellaAtacante)
+                    && tieneVentajaContra(sinergia, estrellaObjetivo)
+                    && bonificacion != 0) {
+                registrarEvento(
+                        "Sinergia " + activa.obtenerNombre() + " aporta "
+                                + formatearBonificacion(bonificacion) + " DANIO a "
+                                + turno.campeon.obtenerNombre() + " contra "
+                                + objetivo.obtenerNombre() + ".");
+            }
+        }
+    }
+
+    private boolean esSinergiaEstrella(Sinergia sinergia) {
+        boolean esEstrella = sinergia instanceof EstrellaGuardiana
+                || (sinergia instanceof SinergiaConfigurada configurada
+                        && configurada.obtenerCategoria()
+                                == CategoriaSinergia.ESTRELLA_GUARDIANA);
+        return esEstrella;
+    }
+
+    private boolean tieneVentajaContra(Sinergia sinergia, String identificadorObjetivo) {
+        boolean tieneVentaja;
+        if (sinergia instanceof EstrellaGuardiana estrella) {
+            tieneVentaja = estrella.obtenerEstrellaDebil().name().equals(identificadorObjetivo);
+        } else if (sinergia instanceof SinergiaConfigurada configurada) {
+            tieneVentaja = configurada.obtenerVentajaContra().equals(identificadorObjetivo);
+        } else {
+            tieneVentaja = false;
+        }
+        return tieneVentaja;
+    }
+
+    private String obtenerNombreHabilidad(Habilidad habilidad) {
+        String nombre;
+        switch (habilidad.getClass().getSimpleName()) {
+            case "HabilidadDanioDirecto" -> nombre = "Daño directo";
+            case "HabilidadDrenaje" -> nombre = "Drenaje";
+            case "HabilidadCuracionPropia" -> nombre = "Curación propia";
+            case "HabilidadCuracionAliado" -> nombre = "Curación de aliado";
+            case "HabilidadAumentoManaAliados" -> nombre = "Aumento de maná a aliados";
+            case "HabilidadOndaExpansiva" -> nombre = "Onda expansiva";
+            case "HabilidadEjecucion" -> nombre = "Ejecución";
+            case "HabilidadInterrupcion" -> nombre = "Interrupción";
+            case "HabilidadManifestacionExodia" -> nombre = "Manifestación de Exodia";
+            default -> {
+                nombre = habilidad.getClass().getSimpleName().replaceFirst("^Habilidad", "");
+                nombre = nombre.replaceAll("(?<=[a-z])(?=[A-Z])", " ");
+            }
+        }
+        return nombre;
+    }
+
+    private String describirCiclos(int cantidad) {
+        String unidad = cantidad == 1 ? " ciclo" : " ciclos";
+        String descripcion = cantidad + unidad;
+        return descripcion;
+    }
+
+    private String describirPosicion(Posicion posicion) {
+        String descripcion = "(" + posicion.obtenerFila() + ", "
+                + posicion.obtenerColumna() + ")";
+        return descripcion;
+    }
+
+    private String formatearBonificacion(int bonificacion) {
+        String signo = bonificacion > 0 ? "+" : "";
+        String descripcion = signo + bonificacion;
+        return descripcion;
+    }
+
+    private void registrarEvento(String evento) {
+        this.eventos.agregar(evento);
+    }
+
+    private void registrarResultadoSiTermino() {
+        Resultado resultado = obtenerResultado();
+        if (resultado != Resultado.EN_CURSO && !this.resultadoRegistrado) {
+            registrarEvento("Fin del combate: " + describirResultado(resultado) + ".");
+            this.resultadoRegistrado = true;
+        }
+    }
+
+    private String describirResultado(Resultado resultado) {
+        String descripcion;
+        if (resultado == Resultado.GANAN_ALIADOS) {
+            descripcion = "ganan los aliados";
+        } else if (resultado == Resultado.GANAN_ENEMIGOS) {
+            descripcion = "ganan los enemigos";
+        } else {
+            descripcion = "empate";
+        }
+        return descripcion;
     }
 
     private Campeon obtenerObjetivoDelTurno(
@@ -663,6 +957,18 @@ public class Combate {
         int distanciaColumna = Math.abs(origen.obtenerColumna() - destino.obtenerColumna());
         int distancia = distanciaFila + distanciaColumna;
         return distancia;
+    }
+
+    private static class EstadoCampeon {
+        private final Campeon campeon;
+        private final int vida;
+        private final int mana;
+
+        private EstadoCampeon(Campeon campeon, int vida, int mana) {
+            this.campeon = campeon;
+            this.vida = vida;
+            this.mana = mana;
+        }
     }
 
 }

@@ -1,5 +1,6 @@
 package org.ayed.tft.combate;
 
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.RNGFijo;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
@@ -13,7 +14,9 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("entrega3")
 class CombateSinergiasTest {
@@ -46,6 +49,7 @@ class CombateSinergiasTest {
         assertEquals(115, aliado.obtenerVidaActual());
         assertEquals(100, enemigo.obtenerVidaActual());
         assertEquals(115, combate.obtenerEstadisticaEfectiva(aliado, Estadistica.VIDA));
+        assertTrue(contieneEvento(combate, "Sinergia Dios aporta +15 VIDA a Dios A"));
 
         diosA.recibirDanio(diosA.obtenerVidaActual());
         assertEquals(115, combate.obtenerEstadisticaEfectiva(aliado, Estadistica.VIDA));
@@ -82,6 +86,7 @@ class CombateSinergiasTest {
 
         Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
         avanzar(combate, 2);
+        assertTrue(contieneEvento(combate, "Sinergia Luz aporta +1 MANA_POR_ATAQUE"));
 
         assertEquals(1, atacante.obtenerMana());
         assertEquals(1, combate.obtenerEstadisticaEfectiva(atacante, Estadistica.MANA_POR_ATAQUE));
@@ -149,6 +154,12 @@ class CombateSinergiasTest {
         Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
 
         avanzar(combate, 2);
+        assertTrue(contieneEvento(combate, "Sinergia Guerrero aporta +2 DANIO"));
+        if (estrellaObjetivo == EstrellaGuardiana.LUNA) {
+            assertTrue(contieneEvento(combate, "Sinergia Sol aporta +2 DANIO"));
+        } else {
+            assertFalse(contieneEvento(combate, "Sinergia Sol aporta +2 DANIO"));
+        }
 
         return enemigo.obtenerVidaActual();
     }
@@ -178,5 +189,16 @@ class CombateSinergiasTest {
         for (int i = 0; i < cantidad; i++) {
             combate.avanzar();
         }
+    }
+
+    private boolean contieneEvento(Combate combate, String fragmento) {
+        VectorDinamico<String> eventos = combate.obtenerEventosDesde(0);
+        boolean encontrado = false;
+        for (int i = 0; i < eventos.tamanio(); i++) {
+            if (eventos.obtener(i).contains(fragmento)) {
+                encontrado = true;
+            }
+        }
+        return encontrado;
     }
 }

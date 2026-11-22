@@ -1,5 +1,6 @@
 package org.ayed.interfaz;
 
+import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Locale;
 import java.util.Scanner;
@@ -39,15 +40,27 @@ public class MenuConsola {
     private final Scanner entrada;
     private final PrintStream salida;
     private final RenderizadorCombateConsola renderizadorCombate;
+    private final RegistroCombateArchivo registroCombate;
     private final VectorDinamico<String> eventosRecientes;
+    private int cantidadEventosProcesados;
     private boolean finEntrada;
+    private boolean registroCombateDisponible;
+    private String mensajeErrorRegistro;
 
     public MenuConsola(Partida partida) {
         this(partida, new Scanner(System.in), System.out);
     }
 
     public MenuConsola(Partida partida, Scanner entrada, PrintStream salida) {
-        if (partida == null || entrada == null || salida == null) {
+        this(partida, entrada, salida, new RegistroCombateArchivo());
+    }
+
+    MenuConsola(
+            Partida partida,
+            Scanner entrada,
+            PrintStream salida,
+            RegistroCombateArchivo registroCombate) {
+        if (partida == null || entrada == null || salida == null || registroCombate == null) {
             throw new IllegalArgumentException();
         }
         this.partida = partida;
@@ -55,8 +68,12 @@ public class MenuConsola {
         this.salida = salida;
         this.renderizadorCombate = new RenderizadorCombateConsola(
                 salida, partida.obtenerConfiguracion());
+        this.registroCombate = registroCombate;
         this.eventosRecientes = new VectorDinamico<>();
+        this.cantidadEventosProcesados = 0;
         this.finEntrada = false;
+        this.registroCombateDisponible = true;
+        this.mensajeErrorRegistro = null;
     }
 
     /**
@@ -88,6 +105,7 @@ public class MenuConsola {
                 continuar = false;
                 iniciado = true;
             } else if (opcion == 1) {
+                iniciarRegistroPartidaNueva();
                 continuar = seleccionarComponentesIniciales();
                 iniciado = true;
             } else if (opcion == 2) {
@@ -460,7 +478,13 @@ public class MenuConsola {
             while (eventosRecientes.tamanio() > 0) {
                 eventosRecientes.eliminar();
             }
+            this.cantidadEventosProcesados = 0;
+            if (this.mensajeErrorRegistro != null) {
+                agregarEventoReciente(this.mensajeErrorRegistro);
+            }
+            registrarInicioCombate(partida.obtenerNivelActual());
             agregarEventoReciente("Comienza el combate " + partida.obtenerNivelActual() + ".");
+            agregarEventosDeCombate();
             mostrarTableroCombate(0);
             int ciclos = 0;
             while (partida.obtenerEstado() == EstadoPartida.COMBATE) {
@@ -468,17 +492,63 @@ public class MenuConsola {
                 ciclos++;
                 if (ciclos % CICLOS_ENTRE_DIBUJOS == 0
                         && partida.obtenerEstado() == EstadoPartida.COMBATE) {
+                    agregarEventosDeCombate();
                     agregarEventoReciente("Avanzó hasta el ciclo " + ciclos + ".");
                     mostrarTableroCombate(ciclos);
                 }
             }
+            agregarEventosDeCombate();
             Resultado resultado = partida.obtenerResultadoUltimoCombate();
-            agregarEventoReciente(describirResultado(resultado));
             mostrarTableroCombate(ciclos);
             mostrarResultadoCombate(resultado);
         } catch (IllegalArgumentException | IllegalStateException excepcion) {
             salida.println("No se pudo iniciar el combate: " + excepcion.getMessage());
         }
+    }
+
+    private void agregarEventosDeCombate() {
+        VectorDinamico<String> nuevosEventos =
+                partida.obtenerCombateActual().obtenerEventosDesde(this.cantidadEventosProcesados);
+        for (int i = 0; i < nuevosEventos.tamanio(); i++) {
+            agregarEventoReciente(nuevosEventos.obtener(i));
+        }
+        if (this.registroCombateDisponible) {
+            try {
+                this.registroCombate.registrarEventos(nuevosEventos);
+            } catch (IOException excepcion) {
+                informarErrorRegistro(excepcion);
+            }
+        }
+        this.cantidadEventosProcesados += nuevosEventos.tamanio();
+    }
+
+    private void iniciarRegistroPartidaNueva() {
+        this.registroCombateDisponible = true;
+        try {
+            this.registroCombate.iniciarPartidaNueva();
+        } catch (IOException excepcion) {
+            informarErrorRegistro(excepcion);
+        }
+    }
+
+    private void registrarInicioCombate(int numero) {
+        if (this.registroCombateDisponible) {
+            try {
+                this.registroCombate.iniciarCombate(numero);
+            } catch (IOException excepcion) {
+                informarErrorRegistro(excepcion);
+            }
+        }
+    }
+
+    private void informarErrorRegistro(IOException excepcion) {
+        this.registroCombateDisponible = false;
+        this.mensajeErrorRegistro =
+                "No se pudo guardar el registro en "
+                        + this.registroCombate.obtenerRuta() + ": "
+                        + excepcion.getMessage();
+        salida.println(this.mensajeErrorRegistro);
+        agregarEventoReciente(this.mensajeErrorRegistro);
     }
 
     private void agregarEventoReciente(String evento) {

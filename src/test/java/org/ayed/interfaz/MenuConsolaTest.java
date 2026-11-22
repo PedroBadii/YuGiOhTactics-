@@ -3,6 +3,7 @@ package org.ayed.interfaz;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Scanner;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
@@ -20,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("entrega2")
 class MenuConsolaTest {
     @Test
-    void Permite_elegir_los_componentes_iniciales_y_salir_de_la_preparacion()
+    void Permite_elegir_los_componentes_iniciales_y_salir_de_la_preparacion(
+            @TempDir Path carpeta)
             throws IOException {
         Partida partida = new Partida(
                 new CargadorConfiguracion("config-prueba").cargar(),
@@ -30,7 +32,7 @@ class MenuConsolaTest {
         PrintStream salida = new PrintStream(salidaCapturada);
         MenuConsola menu = new MenuConsola(
                 partida, new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n0\n"),
-                salida);
+                salida, new RegistroCombateArchivo(carpeta.resolve("combate.log")));
 
         menu.ejecutar();
 
@@ -57,14 +59,45 @@ class MenuConsolaTest {
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         PrintStream salida = new PrintStream(salidaCapturada);
         String ruta = carpeta.resolve("partida.save").toString();
+        Path rutaRegistro = carpeta.resolve("combate.log");
+        Files.writeString(rutaRegistro, "registro anterior");
         MenuConsola menu = new MenuConsola(
-                partida, new Scanner("1\n1\n2\n10\n" + ruta + "\n11\n" + ruta + "\n0\n"), salida);
+                partida,
+                new Scanner("1\n1\n2\n10\n" + ruta + "\n11\n" + ruta + "\n0\n"),
+                salida,
+                new RegistroCombateArchivo(rutaRegistro));
 
         menu.ejecutar();
 
         assertTrue(salidaCapturada.toString().contains("Partida guardada."));
         assertTrue(salidaCapturada.toString().contains("Partida cargada."));
         assertEquals(2, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
+        assertEquals("", Files.readString(rutaRegistro));
+    }
+
+    @Test
+    void El_menu_guarda_los_eventos_del_combate_y_los_muestra_en_pantalla(
+            @TempDir Path carpeta) throws IOException {
+        Partida partida = new Partida(
+                new CargadorConfiguracion("config-prueba").cargar(),
+                new RNGConSemilla(1),
+                100);
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        Path rutaRegistro = carpeta.resolve("combate.log");
+        MenuConsola menu = new MenuConsola(
+                partida,
+                new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n8\n0\n"),
+                new PrintStream(salidaCapturada),
+                new RegistroCombateArchivo(rutaRegistro));
+
+        menu.ejecutar();
+
+        String registro = Files.readString(rutaRegistro);
+        String pantalla = salidaCapturada.toString();
+        assertTrue(registro.contains("=== Combate 1 ==="));
+        assertTrue(registro.contains("ataca a"));
+        assertTrue(registro.contains("Fin del combate:"));
+        assertTrue(pantalla.contains("ataca a"));
     }
 
     @Test
@@ -77,17 +110,21 @@ class MenuConsolaTest {
         partida.obtenerEjercitoJugador().agregarObjeto(
                 new Componente("Capa", Estadistica.VIDA, 20));
         String ruta = carpeta.resolve("partida.save").toString();
+        Path rutaRegistro = carpeta.resolve("combate.log");
+        Files.writeString(rutaRegistro, "historial existente");
         partida.guardar(ruta);
 
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
                 partida, new Scanner("2\n" + ruta + "\n0\n"),
-                new PrintStream(salidaCapturada));
+                new PrintStream(salidaCapturada),
+                new RegistroCombateArchivo(rutaRegistro));
 
         menu.ejecutar();
 
         assertTrue(salidaCapturada.toString().contains("Partida cargada."));
         assertEquals(1, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
         assertEquals("Capa", partida.obtenerEjercitoJugador().obtenerObjeto(0).obtenerNombre());
+        assertEquals("historial existente", Files.readString(rutaRegistro));
     }
 }

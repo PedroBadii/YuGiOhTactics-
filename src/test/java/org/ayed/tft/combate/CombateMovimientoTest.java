@@ -1,5 +1,6 @@
 package org.ayed.tft.combate;
 
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.RNGFijo;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("entrega3")
 class CombateMovimientoTest {
@@ -40,6 +42,7 @@ class CombateMovimientoTest {
         avanzar(combate, 2);
 
         assertEquals(new Posicion(6, 1), tablero.obtenerPosicion(atacante));
+        assertTrue(contieneEvento(combate, "Atacante se mueve de (6, 0) a (6, 1)"));
     }
 
     @Test
@@ -113,5 +116,16 @@ class CombateMovimientoTest {
         for (int i = 0; i < cantidad; i++) {
             combate.avanzar();
         }
+    }
+
+    private boolean contieneEvento(Combate combate, String fragmento) {
+        VectorDinamico<String> eventos = combate.obtenerEventosDesde(0);
+        boolean encontrado = false;
+        for (int i = 0; i < eventos.tamanio(); i++) {
+            if (eventos.obtener(i).contains(fragmento)) {
+                encontrado = true;
+            }
+        }
+        return encontrado;
     }
 }

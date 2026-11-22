@@ -10,14 +10,49 @@ import org.ayed.tft.configuracion.ConfiguracionJuego;
 import org.ayed.tft.ejercito.Ejercito;
 import org.ayed.tft.partida.Partida;
 import org.ayed.tft.rng.RNGConSemilla;
+import org.ayed.tft.sinergia.Sinergia;
+import org.ayed.tft.sinergia.SinergiaActiva;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("entrega2")
 class RenderizadorCombateConsolaTest {
+    @Test
+    void DescribeUnaSinergiaConSuCantidadYBonificacionConcretas() throws IOException {
+        ConfiguracionJuego configuracion =
+                new CargadorConfiguracion("config-prueba").cargar();
+        Sinergia dios = null;
+        VectorDinamico<Sinergia> sinergias = configuracion.obtenerSinergias();
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            if (sinergias.obtener(i).obtenerNombre().equals("Dios")) {
+                dios = sinergias.obtener(i);
+            }
+        }
+        RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
+                new PrintStream(new ByteArrayOutputStream()), configuracion, false);
+
+        assertTrue(dios != null);
+        assertEquals(
+                "Dios (2): +15 VIDA",
+                renderizador.describirSinergia(new SinergiaActiva(dios, 2, 2)));
+    }
+
+    @Test
+    void GeneraAbreviaturasReconociblesConComponentesDelNombre() throws IOException {
+        ConfiguracionJuego configuracion =
+                new CargadorConfiguracion("config-prueba").cargar();
+        RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
+                new PrintStream(new ByteArrayOutputStream()), configuracion, false);
+
+        assertEquals("DRBE", renderizador.generarAbreviaturaBase("DragonBebe"));
+        assertEquals("DRBD", renderizador.generarAbreviaturaBase("DragonBlancoDeOjosAzules"));
+        assertEquals("EXOD", renderizador.generarAbreviaturaBase("Exodia"));
+    }
+
     @Test
     void Dibuja_el_tablero_y_las_fichas_en_una_pantalla_de_ancho_fijo() throws IOException {
         ConfiguracionJuego configuracion =
@@ -34,7 +69,9 @@ class RenderizadorCombateConsolaTest {
         RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
                 new PrintStream(salidaCapturada), configuracion, false);
         VectorDinamico<String> eventos = new VectorDinamico<>();
-        eventos.agregar("Comienza el combate 1.");
+        for (int i = 0; i < 10; i++) {
+            eventos.agregar("Evento " + i);
+        }
 
         renderizador.renderizar(
                 partida.obtenerTableroCombateActual(),
@@ -52,6 +89,8 @@ class RenderizadorCombateConsolaTest {
         assertTrue(pantalla.contains("TABLERO 8x8"));
         assertTrue(pantalla.contains("UNIDADES | PV actuales/max | TIPO/EG"));
         assertTrue(pantalla.contains("SINERGIAS ACTIVAS"));
+        assertTrue(pantalla.contains("ALIADAS"));
+        assertTrue(pantalla.contains("ENEMIGAS"));
         assertTrue(pantalla.contains("EVENTOS RECIENTES"));
         assertTrue(pantalla.contains(aliado.obtenerNombre()));
         assertTrue(pantalla.contains(aliado.obtenerTipo().obtenerNombre()));
@@ -60,7 +99,10 @@ class RenderizadorCombateConsolaTest {
                 aliado.obtenerVidaActual() + "/"
                         + partida.obtenerCombateActual().obtenerEstadisticaEfectiva(
                                 aliado, org.ayed.tft.Estadistica.VIDA)));
-        assertTrue(pantalla.contains("[CAMP]"));
-        assertTrue(pantalla.contains("[CA01]"));
+        assertTrue(pantalla.contains("Evento 9"));
+        assertFalse(pantalla.contains("Evento 1"));
+        assertTrue(pantalla.contains("[CAAM]"));
+        assertTrue(pantalla.contains("[CABM]"));
+        assertEquals("CA01", renderizador.generarAbreviatura("CampeonA"));
     }
 }
