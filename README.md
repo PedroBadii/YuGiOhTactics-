@@ -6,74 +6,46 @@
 
 ## Alumno
 
-- BADII, PEDRO KATU
+- BADII, PEDRO KATÚ
 
 ## Entregables
 
 1. [Video de demostración del programa](https://www.enlaceaca.com/)
 
-## Configuración del proyecto
+## Ejecución
 
-El proyecto está configurado usando [Maven](https://maven.apache.org/),
-y puede ser compilado, empaquetado y probado fácilmente usando los siguientes comandos:
+Se puede compilar y ejecutar el programa con un solo código:
 
-### Compilar
+``
+./YuGiOhTactics.bash
+``
 
-```
-mvn compile
-```
+## El juego
 
-### Empaquetar
+## Fase de Preparación 
 
-```
-mvn package
-```
+Es un autobattler estilo TFT con temática de YuGiOh!.
+Todo comienza en la fase de preparacion, en la que se puede:
 
-### Pruebas
+``1 Comprar``\
+``2 Refrescar (2 oro)``\
+``3 Vender  ``\
+``4 Desplegar  ``\
+``5 Replegar``\
+``6 Combinar componentes  ``\
+``7 Equipar objeto  ``\
+``8 Desequipar objeto``\
+``9 Combatir  ``\
+``10 Ver sinergias  ``\
+``11 Guardar partida  ``\
+``12 Cargar partida``\
+``
 
-```
-mvn test
-```
+## Fase de batalla
 
-Corre las pruebas de **todas** las entregas. Es lo mismo que hace la corrección automática,
-así que es esperable que fallen las de las entregas que todavía no encaraste.
+Luego de preparado la batalle y seleccionado ``9 Combatir`` la batalla ocurre automáticamente. Se podrá observar:\
 
-### Pruebas de una entrega
-
-Cada suite está etiquetada con la entrega a la que pertenece, así que se pueden correr
-por separado:
-
-```
-mvn test -Dgroups=entrega1
-```
-
-Para correr una entrega junto con las anteriores, que es como se corrige cada una:
-
-```
-mvn test -Dgroups=entrega1,entrega2
-```
-
-### Pruebas de un solo TDA
-
-Mientras estás implementando algo puntual conviene correr solamente su suite:
-
-```
-mvn test -Dtest=ListaTest -DfailIfNoSpecifiedTests=false
-```
-
-También se pueden encadenar varias separándolas con comas:
-
-```
-mvn test -Dtest=PilaTest,ColaTest -DfailIfNoSpecifiedTests=false
-```
-
-Estas son las suites de cada entrega:
-
-| Entrega | Suites |
-| :-- | :-- |
-| 1 | `VectorEstaticoTest`, `VectorDinamicoTest`, `MatrizTest`, `RarezaTest`, `EstadisticasTest`, `ComponenteTest`, `CampeonTest`, `BancoTest`, `TableroTest`, `CatalogoTest`, `TiendaTest`, `EjercitoTest` |
-| 2 | `ListaTest`, `PilaTest`, `ColaTest`, `ColaPrioridadTest`, `DiccionarioOrdenadoTest`, `ConjuntoOrdenadoTest`, `CampeonCombateTest`, `CombinadorTest`, `CombateTest` |
-| 3 | `DiccionarioTest`, `ConjuntoTest` |
+- El movimiento de los campeones por el tablero. Esto se lleva a cabo mediante 
 
 ## Archivos de configuración
 
@@ -135,19 +107,10 @@ al ganar o empatar se avanza de nivel y la tienda se actualiza sin costo. Un emp
 no da oro y una derrota finaliza la partida. Completar el combate 10 marca la partida
 como completada.
 
-### Ejecución y partidas guardadas
-
-Para iniciar el menú de consola:
-
-```
-mvn compile
-java -cp target/classes org.ayed.Main
-```
+### Partidas guardadas
 
 La pantalla de combate ocupa 120 columnas por 30 filas y se actualiza al ocurrir
-acciones. La pausa predeterminada es de 1000 ms por actualización; se puede ajustar,
-por ejemplo, con `java -Dayed.duracionCicloMs=300 -cp target/classes org.ayed.Main`.
-Usar `0` elimina la pausa.
+acciones.
 
 Al iniciar, se puede comenzar una partida nueva (y elegir sus dos componentes
 iniciales) o cargar un archivo guardado. Las opciones 10 y 11 guardan y cargan
@@ -161,11 +124,6 @@ guardan estrellas y objetos; los componentes usan `C,nombre,estadistica,bonifica
 y los objetos combinados `F,nombre,componente1,componente2`. Al cargar se
 restauran las copias de la reserva y se generan nuevas ofertas para la tienda.
 
-MVN ## Aclaraciones para el corrector
-
-Si necesitás aclarar o justificar alguna decisión de implementación,
-lo podés hacer escribiendo en esta sección del README.
-
 ---
 
 ## Licencia y Propiedad Intelectual
@@ -174,5 +132,5 @@ Todo el código producido por los estudiantes debe ser de código abierto bajo l
 
 **Aviso Legal:** Este proyecto es un trabajo práctico educativo, **no comercial**. Todos los
 recursos visuales y los nombres de campeones, rasgos y objetos del juego original son propiedad
-intelectual de **Riot Games** y se utilizan en este repositorio únicamente con fines educativos y
-de aprendizaje sobre estructuras de datos y algoritmos.
+intelectual de **Riot Games** y **Konami**, y se utilizan en este repositorio únicamente con fines educativos y
+de aprendizaje sobre estructuras de datos y algoritmos. Igual Yu Gi Oh tiene sus juegos re contra hackeados ya.
