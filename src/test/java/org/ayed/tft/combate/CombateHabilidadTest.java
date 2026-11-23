@@ -49,7 +49,8 @@ class CombateHabilidadTest {
         avanzar(combate, 2);
 
         assertTrue(contieneEvento(combate, "Enemigo fue derrotado."));
-        assertTrue(contieneEvento(combate, "Fin del combate: ganan los aliados."));
+        assertTrue(contieneEvento(
+                combate, "¡Victoria! Ganaste la recompensa de oro y un componente."));
     }
 
     @Test

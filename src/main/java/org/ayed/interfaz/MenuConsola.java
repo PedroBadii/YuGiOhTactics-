@@ -213,6 +213,7 @@ public class MenuConsola {
                 + " | Oro " + ejercito.obtenerOro() + " ===");
         mostrarTableroYBanco(ejercito, abreviaturas);
         mostrarPanelesInferiores(ejercito, abreviaturas);
+        salida.println();
         salida.println("1 Comprar  2 Refrescar (" + ORO_PARA_REFRESCAR + " oro)"
                 + "  3 Vender  4 Desplegar  5 Replegar");
         salida.println("6 Combinar componentes  7 Equipar objeto  8 Desequipar objeto");
@@ -233,23 +234,35 @@ public class MenuConsola {
     private void mostrarPanelesInferiores(Ejercito ejercito, String[][] abreviaturas) {
         VectorDinamico<String> lineasIzquierda =
                 obtenerLineasCampeonesYTienda(ejercito, abreviaturas);
+        int filaTienda = 0;
+        while (filaTienda < lineasIzquierda.tamanio()
+                && !"Tienda:".equals(lineasIzquierda.obtener(filaTienda))) {
+            filaTienda++;
+        }
+        for (int i = 0; i < filaTienda; i++) {
+            salida.println(lineasIzquierda.obtener(i));
+        }
+
         VectorDinamico<String> lineasDerecha = obtenerLineasInventario(ejercito);
-        int anchoColumnaIzquierda = ANCHO_PANEL_TABLERO;
-        int cantidadLineas = Math.max(lineasIzquierda.tamanio(), lineasDerecha.tamanio());
-        for (int i = 0; i < lineasIzquierda.tamanio(); i++) {
-            anchoColumnaIzquierda = Math.max(
-                    anchoColumnaIzquierda,
+        int anchoColumnaTienda = ANCHO_PANEL_TABLERO;
+        for (int i = filaTienda; i < lineasIzquierda.tamanio(); i++) {
+            anchoColumnaTienda = Math.max(
+                    anchoColumnaTienda,
                     lineasIzquierda.obtener(i).length() + 8);
         }
+        int cantidadLineas = Math.max(
+                lineasIzquierda.tamanio() - filaTienda,
+                lineasDerecha.tamanio());
         for (int i = 0; i < cantidadLineas; i++) {
-            String lineaIzquierda = i < lineasIzquierda.tamanio()
-                    ? lineasIzquierda.obtener(i)
+            int fila = filaTienda + i;
+            String lineaIzquierda = fila < lineasIzquierda.tamanio()
+                    ? lineasIzquierda.obtener(fila)
                     : "";
             String lineaDerecha = i < lineasDerecha.tamanio()
                     ? lineasDerecha.obtener(i)
                     : "";
             salida.printf(
-                    "%-" + anchoColumnaIzquierda + "s%s%n",
+                    "%-" + anchoColumnaTienda + "s%s%n",
                     lineaIzquierda,
                     lineaDerecha);
         }
@@ -259,6 +272,7 @@ public class MenuConsola {
             Ejercito ejercito, String[][] abreviaturas) {
         VectorDinamico<String> lineas = new VectorDinamico<>();
         agregarLineasCampeonesDesplegados(ejercito, abreviaturas, lineas);
+        lineas.agregar("");
         lineas.agregar("Tienda:");
         for (int i = 0; i < ejercito.obtenerCantidadOfertas(); i++) {
             Campeon campeon = ejercito.obtenerOferta(i);
@@ -714,6 +728,7 @@ public class MenuConsola {
             agregarEventoReciente("Comienza el combate " + partida.obtenerNivelActual() + ".");
             agregarEventosDeCombate();
             mostrarTableroCombate(0);
+            renderizadorCombate.separarCiclos();
             int ciclos = 0;
             boolean estadoFinalMostrado = false;
             while (partida.obtenerEstado() == EstadoPartida.COMBATE) {
@@ -722,6 +737,7 @@ public class MenuConsola {
                 boolean huboEventos = agregarEventosDeCombate();
                 if (huboEventos) {
                     mostrarTableroCombate(ciclos);
+                    renderizadorCombate.separarCiclos();
                     boolean combateFinalizado =
                             partida.obtenerEstado() != EstadoPartida.COMBATE;
                     esperarDuracionCiclo(combateFinalizado);
@@ -740,7 +756,10 @@ public class MenuConsola {
             if (!estadoFinalMostrado) {
                 mostrarTableroCombate(ciclos);
             }
-            mostrarResultadoCombate(resultado);
+            salida.println();
+            if (resultado == Resultado.GANAN_ALIADOS) {
+                entregarComponentePorVictoria();
+            }
         } catch (IllegalArgumentException | IllegalStateException excepcion) {
             salida.println("No se pudo iniciar el combate: " + excepcion.getMessage());
         }
@@ -833,25 +852,6 @@ public class MenuConsola {
             eventosRecientes.eliminar(0);
         }
         eventosRecientes.agregar(evento);
-    }
-
-    private void mostrarResultadoCombate(Resultado resultado) {
-        salida.println(describirResultado(resultado));
-        if (resultado == Resultado.GANAN_ALIADOS) {
-            entregarComponentePorVictoria();
-        }
-    }
-
-    private String describirResultado(Resultado resultado) {
-        String descripcion;
-        if (resultado == Resultado.GANAN_ALIADOS) {
-            descripcion = "¡Victoria! Ganaste la recompensa de oro y un componente.";
-        } else if (resultado == Resultado.GANAN_ENEMIGOS) {
-            descripcion = "Derrota. La partida terminó.";
-        } else {
-            descripcion = "Empate. Avanzás al siguiente nivel sin recompensa.";
-        }
-        return descripcion;
     }
 
     private void entregarComponentePorVictoria() {

@@ -57,6 +57,15 @@ public class RenderizadorCombateConsola {
     }
 
     /**
+     * Dibuja una línea de separación entre dos frames consecutivos.
+     */
+    public void separarCiclos() {
+        this.salida.println();
+        this.salida.println("=".repeat(ANCHO_PANTALLA));
+        this.salida.println();
+    }
+
+    /**
      * Descarta las referencias y abreviaturas del combate anterior.
      */
     public void iniciarCombate() {
@@ -124,7 +133,12 @@ public class RenderizadorCombateConsola {
         escribir(pantalla, FILA_SINERGIAS_ALIADAS, 0, "SINERGIAS ALIADAS", ANCHO_SINERGIAS);
         escribir(pantalla, FILA_SINERGIAS_ENEMIGAS, 0, "SINERGIAS ENEMIGAS", ANCHO_SINERGIAS);
         escribir(pantalla, 23, 0, "-".repeat(ANCHO_PANTALLA), ANCHO_PANTALLA);
-        escribir(pantalla, 24, 0, "EVENTOS RECIENTES", ANCHO_PANTALLA);
+        escribir(
+                pantalla,
+                24,
+                0,
+                "EVENTOS RECIENTES | CICLO " + ciclo,
+                ANCHO_PANTALLA);
     }
 
     private void dibujarTablero(char[][] pantalla, Tablero tablero) {
@@ -337,6 +351,9 @@ public class RenderizadorCombateConsola {
             if (fila < ALTO_PANTALLA - 1) {
                 this.salida.println();
             }
+        }
+        if (!this.usaAnsi) {
+            this.salida.println();
         }
         this.salida.flush();
     }

@@ -845,7 +845,7 @@ public class Combate {
     private void registrarResultadoSiTermino() {
         Resultado resultado = obtenerResultado();
         if (resultado != Resultado.EN_CURSO && !this.resultadoRegistrado) {
-            registrarEvento("Fin del combate: " + describirResultado(resultado) + ".");
+            registrarEvento(describirResultado(resultado));
             this.resultadoRegistrado = true;
         }
     }
@@ -853,11 +853,11 @@ public class Combate {
     private String describirResultado(Resultado resultado) {
         String descripcion;
         if (resultado == Resultado.GANAN_ALIADOS) {
-            descripcion = "ganan los aliados";
+            descripcion = "¡Victoria! Ganaste la recompensa de oro y un componente.";
         } else if (resultado == Resultado.GANAN_ENEMIGOS) {
-            descripcion = "ganan los enemigos";
+            descripcion = "Derrota. La partida terminó.";
         } else {
-            descripcion = "empate";
+            descripcion = "Empate. Avanzás al siguiente nivel sin recompensa.";
         }
         return descripcion;
     }

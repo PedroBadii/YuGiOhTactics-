@@ -54,7 +54,7 @@ class MenuConsolaTest {
         boolean titulosEnColumnas = false;
         boolean separadorAntesDePreparacion = false;
         boolean espacioEntrePaneles = false;
-        boolean inventarioJuntoADesplegados = false;
+        boolean inventarioJuntoATienda = false;
         boolean ultimaFilaVisible = false;
         String[] lineas = salidaCapturada.toString().split("\\R");
         for (int i = 0; i < lineas.length; i++) {
@@ -71,8 +71,8 @@ class MenuConsolaTest {
                     && linea.indexOf("Posición / campeón") == 59) {
                 espacioEntrePaneles = true;
             }
-            if (linea.startsWith("Campeones desplegados:") && linea.contains("Inventario:")) {
-                inventarioJuntoADesplegados = true;
+            if (linea.startsWith("Tienda:") && linea.contains("Inventario:")) {
+                inventarioJuntoATienda = true;
             }
             if (linea.startsWith(" 7 ") && linea.contains("8. (vacío)")) {
                 ultimaFilaVisible = true;
@@ -81,7 +81,7 @@ class MenuConsolaTest {
         assertTrue(titulosEnColumnas);
         assertTrue(separadorAntesDePreparacion);
         assertTrue(espacioEntrePaneles);
-        assertTrue(inventarioJuntoADesplegados);
+        assertTrue(inventarioJuntoATienda);
         assertTrue(ultimaFilaVisible);
     }
 
@@ -204,7 +204,10 @@ class MenuConsolaTest {
         String pantalla = salidaCapturada.toString();
         assertTrue(registro.contains("=== Combate 1 ==="));
         assertTrue(registro.contains("ataca a"));
-        assertTrue(registro.contains("Fin del combate:"));
+        assertFalse(registro.contains("Fin del combate:"));
+        assertTrue(registro.contains("¡Victoria!")
+                || registro.contains("Derrota.")
+                || registro.contains("Empate."));
         assertTrue(pantalla.contains("ataca a"));
         assertTrue(
                 pantalla.indexOf("COMBATE | NIVEL")
