@@ -18,15 +18,15 @@ import org.ayed.tft.tablero.Tablero;
  */
 public class RenderizadorCombateConsola {
     private static final int ANCHO_PANTALLA = 120;
-    private static final int ALTO_PANTALLA = 30;
+    private static final int ALTO_PANTALLA = 28;
     private static final int ANCHO_CASILLA = 6;
     private static final int CANTIDAD_EVENTOS_VISIBLES = 5;
     private static final int COLUMNA_UNIDADES = 53;
     private static final int ANCHO_UNIDADES = ANCHO_PANTALLA - COLUMNA_UNIDADES;
     private static final int ANCHO_SINERGIAS = COLUMNA_UNIDADES - 1;
     private static final int FILA_SINERGIAS_ALIADAS = 11;
-    private static final int FILA_SINERGIAS_ENEMIGAS = 17;
-    private static final int FILAS_SINERGIAS_POR_BANDO = 5;
+    private static final int FILA_SINERGIAS_ENEMIGAS = 16;
+    private static final int FILAS_SINERGIAS_POR_BANDO = 4;
 
     private final PrintStream salida;
     private final CalculadoraSinergias calculadoraSinergias;
@@ -57,12 +57,13 @@ public class RenderizadorCombateConsola {
     }
 
     /**
-     * Dibuja una línea de separación entre dos frames consecutivos.
+     * Dibuja una única línea de separación entre dos frames consecutivos.
+     * <p>
+     * El frame ya ocupa toda la altura visible de la consola, así que agregar
+     * líneas en blanco haría que el público se desplace y se pierda el encabezado.
      */
     public void separarCiclos() {
-        this.salida.println();
         this.salida.println("=".repeat(ANCHO_PANTALLA));
-        this.salida.println();
     }
 
     /**
@@ -132,10 +133,10 @@ public class RenderizadorCombateConsola {
                 ANCHO_UNIDADES);
         escribir(pantalla, FILA_SINERGIAS_ALIADAS, 0, "SINERGIAS ALIADAS", ANCHO_SINERGIAS);
         escribir(pantalla, FILA_SINERGIAS_ENEMIGAS, 0, "SINERGIAS ENEMIGAS", ANCHO_SINERGIAS);
-        escribir(pantalla, 23, 0, "-".repeat(ANCHO_PANTALLA), ANCHO_PANTALLA);
+        escribir(pantalla, 21, 0, "-".repeat(ANCHO_PANTALLA), ANCHO_PANTALLA);
         escribir(
                 pantalla,
-                24,
+                22,
                 0,
                 "EVENTOS RECIENTES | CICLO " + ciclo,
                 ANCHO_PANTALLA);
@@ -287,7 +288,7 @@ public class RenderizadorCombateConsola {
         int cantidad = Math.min(eventos.tamanio(), CANTIDAD_EVENTOS_VISIBLES);
         int primerEvento = eventos.tamanio() - cantidad;
         for (int i = 0; i < cantidad; i++) {
-            escribir(pantalla, 25 + i, 0, eventos.obtener(primerEvento + i), ANCHO_PANTALLA);
+            escribir(pantalla, 23 + i, 0, eventos.obtener(primerEvento + i), ANCHO_PANTALLA);
         }
     }
 
@@ -343,18 +344,14 @@ public class RenderizadorCombateConsola {
     }
 
     private void mostrarPantalla(char[][] pantalla) {
+        StringBuilder bloque = new StringBuilder();
         if (this.usaAnsi) {
-            this.salida.print("\u001b[2J\u001b[H");
+            bloque.append("\u001b[2J\u001b[H");
         }
         for (int fila = 0; fila < ALTO_PANTALLA; fila++) {
-            this.salida.print(pantalla[fila]);
-            if (fila < ALTO_PANTALLA - 1) {
-                this.salida.println();
-            }
+            bloque.append(pantalla[fila]).append('\n');
         }
-        if (!this.usaAnsi) {
-            this.salida.println();
-        }
+        this.salida.print(bloque);
         this.salida.flush();
     }
 

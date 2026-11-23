@@ -98,7 +98,7 @@ class RenderizadorCombateConsolaTest {
 
         String[] lineas = salidaCapturada.toString().split("\\R");
         String pantalla = salidaCapturada.toString();
-        assertEquals(30, lineas.length);
+        assertEquals(28, lineas.length);
         for (String linea : lineas) {
             assertEquals(120, linea.length());
         }
@@ -122,5 +122,20 @@ class RenderizadorCombateConsolaTest {
         assertTrue(pantalla.contains("[A1BC]"));
         assertTrue(pantalla.contains("[B2CD]"));
         assertEquals("CAAM", renderizador.generarAbreviatura("CampeonA"));
+    }
+
+    @Test
+    void SeparaLosCiclosConUnaSolaLinea() throws IOException {
+        ConfiguracionJuego configuracion =
+                new CargadorConfiguracion("config-prueba").cargar();
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
+                new PrintStream(salidaCapturada), configuracion, false);
+
+        renderizador.separarCiclos();
+
+        assertEquals(
+                "=".repeat(120) + System.lineSeparator(),
+                salidaCapturada.toString());
     }
 }
