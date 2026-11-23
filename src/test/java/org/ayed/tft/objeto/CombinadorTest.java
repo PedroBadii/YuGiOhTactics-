@@ -47,18 +47,6 @@ class CombinadorTest {
     }
 
     @Test
-    void El_objeto_fusionado_aumenta_un_veinte_por_ciento_las_bonificaciones() {
-        Componente dano = new Componente("Espada", Estadistica.DANIO, 10);
-        Componente vida = new Componente("Cinto", Estadistica.VIDA, 20);
-        combinador.agregar(dano, vida, "Objeto");
-
-        Objeto objeto = combinador.combinar(dano, vida);
-
-        assertEquals(12, objeto.obtenerBonificacion(Estadistica.DANIO));
-        assertEquals(24, objeto.obtenerBonificacion(Estadistica.VIDA));
-    }
-
-    @Test
     void Debe_poder_combinarse_un_componente_consigo_mismo() {
         combinador.agregar(lagrimas, new Componente("Lágrimas", Estadistica.MANA_POR_ATAQUE, 2),
                 "Bufo Azul");

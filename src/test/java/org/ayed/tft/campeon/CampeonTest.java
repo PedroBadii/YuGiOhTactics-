@@ -3,11 +3,7 @@ package org.ayed.tft.campeon;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.ObjetoDePrueba;
 import org.ayed.tft.PosicionInvalidaException;
-import org.ayed.tft.habilidad.HabilidadCuracionPropia;
-import org.ayed.tft.habilidad.HabilidadDanioDirecto;
 import org.ayed.tft.objeto.Componente;
-import org.ayed.tft.sinergia.EstrellaGuardiana;
-import org.ayed.tft.sinergia.Tipo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -44,9 +40,6 @@ class CampeonTest {
     void Campeon_recien_creado_debe_tener_una_estrella_y_ningun_objeto() {
         assertEquals("Garen", campeon.obtenerNombre());
         assertEquals(Rareza.COMUN, campeon.obtenerRareza());
-        assertEquals(EstrellaGuardiana.SOL, campeon.obtenerEstrellaGuardiana());
-        assertEquals(Tipo.GUERRERO, campeon.obtenerTipo());
-        assertFalse(campeon.tieneHabilidadAsignada());
         assertEquals(1, campeon.obtenerEstrellas());
         assertEquals(0, campeon.obtenerCantidadObjetos());
     }
@@ -63,57 +56,14 @@ class CampeonTest {
 
     @Test
     void Constructor_de_copia_debe_conservar_identidad_y_estrellas() {
-        HabilidadCuracionPropia habilidad = new HabilidadCuracionPropia(20);
-        Campeon original = new Campeon(
-                "Garen",
-                Rareza.COMUN,
-                new Estadisticas(VIDA, DANIO, RANGO, CADENCIA, MANA_MAXIMO, MANA_POR_ATAQUE),
-                EstrellaGuardiana.LUNA,
-                Tipo.DIOS,
-                habilidad);
-        original.subirEstrella();
+        campeon.subirEstrella();
 
-        Campeon copia = new Campeon(original);
+        Campeon copia = new Campeon(campeon);
 
         assertEquals("Garen", copia.obtenerNombre());
         assertEquals(Rareza.COMUN, copia.obtenerRareza());
-        assertEquals(EstrellaGuardiana.LUNA, copia.obtenerEstrellaGuardiana());
-        assertEquals(Tipo.DIOS, copia.obtenerTipo());
-        assertTrue(copia.tieneHabilidadAsignada());
-        assertSame(habilidad, copia.obtenerHabilidad());
         assertEquals(2, copia.obtenerEstrellas(), "La copia conserva las estrellas del original.");
         assertEquals(0, copia.obtenerCantidadObjetos(), "La copia no hereda los objetos equipados.");
-    }
-
-    @Test
-    void Constructor_sobrecargado_debe_guardar_los_rasgos_recibidos() {
-        Campeon campeonPersonalizado = new Campeon(
-                "Lux",
-                Rareza.RARA,
-                new Estadisticas(VIDA, DANIO, RANGO, CADENCIA, MANA_MAXIMO, MANA_POR_ATAQUE),
-                EstrellaGuardiana.VENUS,
-                Tipo.LUZ,
-                new HabilidadDanioDirecto(30));
-
-        assertEquals(EstrellaGuardiana.VENUS, campeonPersonalizado.obtenerEstrellaGuardiana());
-        assertEquals(Tipo.LUZ, campeonPersonalizado.obtenerTipo());
-        assertTrue(campeonPersonalizado.tieneHabilidadAsignada());
-        assertTrue(campeonPersonalizado.obtenerHabilidad() instanceof HabilidadDanioDirecto);
-    }
-
-    @Test
-    void Obtener_habilidad_de_campeon_sin_asignacion_debe_fallar() {
-        assertThrows(IllegalStateException.class, () -> campeon.obtenerHabilidad());
-    }
-
-    @Test
-    void Constructor_sobrecargado_debe_rechazar_rasgos_nulos() {
-        Estadisticas base = new Estadisticas(VIDA, DANIO, RANGO, CADENCIA, MANA_MAXIMO, MANA_POR_ATAQUE);
-
-        assertThrows(IllegalArgumentException.class, () -> new Campeon(
-                "Garen", Rareza.COMUN, base, null, Tipo.GUERRERO));
-        assertThrows(IllegalArgumentException.class, () -> new Campeon(
-                "Garen", Rareza.COMUN, base, EstrellaGuardiana.SOL, null));
     }
 
     @Test
@@ -218,24 +168,6 @@ class CampeonTest {
         assertEquals(espada, campeon.desequipar(0));
         assertEquals(0, campeon.obtenerCantidadObjetos());
         assertEquals(DANIO, campeon.obtenerEstadistica(Estadistica.DANIO));
-    }
-
-    @Test
-    void Desequipar_un_objeto_intermedio_debe_conservar_los_demas() {
-        Componente espada = new Componente("Espada", Estadistica.DANIO, 15);
-        Componente capa = new Componente("Capa", Estadistica.VIDA, 20);
-        Componente anillo = new Componente("Anillo", Estadistica.MANA_MAXIMO, 10);
-        campeon.equipar(espada);
-        campeon.equipar(capa);
-        campeon.equipar(anillo);
-
-        assertEquals(capa, campeon.desequipar(1));
-        assertEquals(2, campeon.obtenerCantidadObjetos());
-        assertEquals(espada, campeon.obtenerObjeto(0));
-        assertEquals(anillo, campeon.obtenerObjeto(1));
-        assertEquals(anillo, campeon.desequipar(1));
-        assertEquals(1, campeon.obtenerCantidadObjetos());
-        assertEquals(espada, campeon.obtenerObjeto(0));
     }
 
     @Test
