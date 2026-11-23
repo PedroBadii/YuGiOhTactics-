@@ -43,6 +43,8 @@ public class Combate {
     private int cicloActual;
     private Resultado resultadoForzado;
     private boolean resultadoRegistrado;
+    private boolean posicionesCapturadas;
+    private final boolean restaurarPosicionesAlTerminar;
 
     /**
      * Constructor de Combate.
@@ -57,8 +59,7 @@ public class Combate {
      * @param ciclosMaximos Cantidad de ciclos tras los cuales el combate empata.
      *                      Debe ser mayor a cero.
      * @throws IllegalArgumentException si el tablero o la fuente de aleatoriedad son
-     *                                  nulos, los ciclos no son mayores a cero, o algún
-     *                                  campeón desplegado no tiene habilidad asignada.
+     *                                  nulos o los ciclos no son mayores a cero.
      */
     public Combate(Tablero tablero, RNG rng, int ciclosMaximos) {
         this(tablero, rng, ciclosMaximos, new CalculadoraSinergias());
@@ -71,14 +72,27 @@ public class Combate {
      * @param rng Fuente de aleatoriedad del combate.
      * @param ciclosMaximos Cantidad de ciclos tras los cuales el combate empata.
      * @param calculadora Calculadora configurada. No puede ser nula.
-     * @throws IllegalArgumentException si algún argumento es inválido o algún
-     *                                  campeón desplegado no tiene habilidad asignada.
+     * @throws IllegalArgumentException si algún argumento es inválido.
      */
     public Combate(
             Tablero tablero,
             RNG rng,
             int ciclosMaximos,
             CalculadoraSinergias calculadora) {
+        this(tablero, rng, ciclosMaximos, calculadora, true);
+    }
+
+    /**
+     * Crea un combate indicando si las fichas deben volver a su casilla original
+     * cuando termina. La partida usa {@code false} porque ya trabaja sobre un
+     * tablero de combate separado del tablero de preparación.
+     */
+    public Combate(
+            Tablero tablero,
+            RNG rng,
+            int ciclosMaximos,
+            CalculadoraSinergias calculadora,
+            boolean restaurarPosicionesAlTerminar) {
         if (tablero == null || rng == null || ciclosMaximos <= 0 || calculadora == null) {
             throw new IllegalArgumentException();
         }
@@ -86,6 +100,7 @@ public class Combate {
         this.tablero = tablero;
         this.rng = rng;
         this.ciclosMaximos = ciclosMaximos;
+        this.restaurarPosicionesAlTerminar = restaurarPosicionesAlTerminar;
 
         //creo el comparador de turnos para que los campeones ataquen
         Comparador<TurnoCampeon> comparadorTurnos = new Comparador<TurnoCampeon>() {
@@ -108,6 +123,7 @@ public class Combate {
         this.turnos = new VectorDinamico<>();
         this.eventos = new VectorDinamico<>();
         this.resultadoRegistrado = false;
+        this.posicionesCapturadas = false;
 
         VectorDinamico<Campeon> aliados = new VectorDinamico<>();
         VectorDinamico<Campeon> enemigos = new VectorDinamico<>();
@@ -126,21 +142,10 @@ public class Combate {
             }
         }
 
-        validarHabilidades(aliados);
-        validarHabilidades(enemigos);
         this.sinergiasAliadas = calculadora.calcular(aliados);
         this.sinergiasEnemigas = calculadora.calcular(enemigos);
         agregarTurnos(enemigos, false, this.sinergiasEnemigas);
         agregarTurnos(aliados, true, this.sinergiasAliadas);
-    }
-
-    private void validarHabilidades(VectorDinamico<Campeon> campeones) {
-        for (int i = 0; i < campeones.tamanio(); i++) {
-            if (!campeones.obtener(i).tieneHabilidadAsignada()) {
-                throw new IllegalArgumentException(
-                        "Todos los campeones desplegados deben tener una habilidad asignada.");
-            }
-        }
     }
 
     private void agregarTurnos(
@@ -457,6 +462,10 @@ public class Combate {
      * instante. No tiene efecto si el combate ya terminó.
      */
     public void avanzar() {
+        if (!this.posicionesCapturadas) {
+            capturarPosicionesIniciales();
+            this.posicionesCapturadas = true;
+        }
         if (obtenerResultado() == Resultado.EN_CURSO) {
             VectorDinamico<TurnoCampeon> atacaronEsteCiclo = new VectorDinamico<>();
 
@@ -536,6 +545,7 @@ public class Combate {
     private class TurnoCampeon {
         private final Campeon campeon;
         private final boolean esAliado;
+        private Posicion posicionInicial;
         private int proximoCiclo;
         private Campeon objetivo;
 
@@ -626,6 +636,9 @@ public class Combate {
 
     private void lanzarHabilidadSiCorresponde(TurnoCampeon turno, Campeon objetivo) {
         Campeon lanzador = turno.campeon;
+        if (!lanzador.tieneHabilidadAsignada()) {
+            return;
+        }
         int manaMaximo = obtenerEstadisticaEfectiva(lanzador, Estadistica.MANA_MAXIMO);
         if (lanzador.obtenerMana() >= manaMaximo) {
             Habilidad habilidad = lanzador.obtenerHabilidad();
@@ -847,6 +860,36 @@ public class Combate {
         if (resultado != Resultado.EN_CURSO && !this.resultadoRegistrado) {
             registrarEvento(describirResultado(resultado));
             this.resultadoRegistrado = true;
+            if (this.restaurarPosicionesAlTerminar) {
+                restaurarPosiciones();
+            }
+        }
+    }
+
+    private void capturarPosicionesIniciales() {
+        for (int i = 0; i < this.turnos.tamanio(); i++) {
+            TurnoCampeon turno = this.turnos.obtener(i);
+            turno.posicionInicial = tablero.obtenerPosicion(turno.campeon);
+        }
+    }
+
+    private void restaurarPosiciones() {
+        for (int i = 0; i < this.turnos.tamanio(); i++) {
+            Campeon campeon = this.turnos.obtener(i).campeon;
+            Posicion actual = tablero.obtenerPosicion(campeon);
+            if (actual != null) {
+                tablero.quitar(actual.obtenerFila(), actual.obtenerColumna());
+            }
+        }
+        for (int i = 0; i < this.turnos.tamanio(); i++) {
+            TurnoCampeon turno = this.turnos.obtener(i);
+            Posicion inicial = turno.posicionInicial;
+            if (inicial != null) {
+                tablero.colocar(
+                        inicial.obtenerFila(),
+                        inicial.obtenerColumna(),
+                        turno.campeon);
+            }
         }
     }
 

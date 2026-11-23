@@ -308,7 +308,7 @@ class CombateHabilidadTest {
     }
 
     @Test
-    void No_inicia_combate_si_un_campeon_desplegado_no_tiene_habilidad() {
+    void Campeon_sin_habilidad_puede_combatir_con_ataques_normales() {
         Tablero tablero = new Tablero(FILAS, COLUMNAS);
         Campeon aliado = new Campeon(
                 "Aliado", Rareza.COMUN, new Estadisticas(100, 10, 1, 1, 50, 0));
@@ -318,8 +318,10 @@ class CombateHabilidadTest {
         tablero.colocar(FILA_ALIADA, 0, aliado);
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> new Combate(tablero, new RNGFijo(2), CICLOS));
+        Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
+        combate.avanzar();
+
+        assertEquals(Resultado.EN_CURSO, combate.obtenerResultado());
     }
 
     private Campeon campeon(

@@ -243,7 +243,7 @@ public class Partida {
         CalculadoraSinergias calculadora =
                 new CalculadoraSinergias(this.configuracion.obtenerSinergias());
         Combate combate = new Combate(
-                tableroCombate, this.rng, this.ciclosMaximos, calculadora);
+                tableroCombate, this.rng, this.ciclosMaximos, calculadora, false);
         return combate;
     }
 

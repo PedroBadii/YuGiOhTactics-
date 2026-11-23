@@ -703,11 +703,10 @@ public class Campeon {
 
         int danioBase = this.obtenerEstadistica(Estadistica.DANIO, bonificacionDanio);
 
-        // Asumiendo que te piden una variación, por ejemplo de -2 a +2
         int variacion = rng.entero(-2, 2);
         int danioTotal = danioBase + variacion;
 
-        // Atajamos el daño negativo (es mejor 0 que negativo, para que no explote recibirDanio)
+        // Atajo el daño negativo (es mejor 0 que negativo, para que no explote recibirDanio)
         if (danioTotal < 0) {
             danioTotal = 0;
         }
