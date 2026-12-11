@@ -57,6 +57,18 @@ class CombateTest {
     }
 
     @Test
+    void Expone_el_tablero_y_el_ciclo_actual() {
+        tablero.colocar(FILA_ALIADA, 0, fuerte("Aliado"));
+        tablero.colocar(FILA_ENEMIGA, 0, debil("Enemigo"));
+        Combate combate = new Combate(tablero, new RNGFijo(), CICLOS_DE_SOBRA);
+
+        assertSame(tablero, combate.obtenerTablero());
+        assertEquals(0, combate.obtenerCicloActual());
+        combate.avanzar();
+        assertEquals(1, combate.obtenerCicloActual());
+    }
+
+    @Test
     void Constructor_con_argumentos_invalidos_debe_fallar() {
         assertThrows(IllegalArgumentException.class, () -> new Combate(null, new RNGFijo(), 10));
         assertThrows(IllegalArgumentException.class, () -> new Combate(tablero, null, 10));

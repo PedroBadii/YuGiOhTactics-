@@ -538,6 +538,24 @@ public class Combate {
     }
 
     /**
+     * Obtiene el tablero sobre el que se desarrolla el combate.
+     *
+     * @return el tablero del combate.
+     */
+    public Tablero obtenerTablero() {
+        return this.tablero;
+    }
+
+    /**
+     * Obtiene el ciclo que se está disputando.
+     *
+     * @return la cantidad de ciclos completados.
+     */
+    public int obtenerCicloActual() {
+        return this.cicloActual;
+    }
+
+    /**
      * Obtiene el estado en el que se encuentra el combate.
      *
      * @return EN_CURSO mientras queden campeones vivos en ambos bandos y no se

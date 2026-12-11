@@ -10,6 +10,7 @@ import org.ayed.tft.configuracion.ConfiguracionJuego;
 import org.ayed.tft.configuracion.DespliegueEnemigo;
 import org.ayed.tft.ejercito.Banco;
 import org.ayed.tft.ejercito.Ejercito;
+import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.sinergia.CalculadoraSinergias;
 import org.ayed.tft.sinergia.SinergiaActiva;
@@ -38,6 +39,8 @@ public class Partida {
     private Combate combateActual;
     private Tablero tableroCombateActual;
     private Resultado resultadoUltimoCombate;
+    private int componentesInicialesElegidos;
+    private boolean recompensaPendiente;
 
     /**
      * Crea una partida usando una configuración ya cargada.
@@ -62,6 +65,8 @@ public class Partida {
         this.combateActual = null;
         this.tableroCombateActual = null;
         this.resultadoUltimoCombate = null;
+        this.componentesInicialesElegidos = 0;
+        this.recompensaPendiente = false;
     }
 
     /**
@@ -102,6 +107,8 @@ public class Partida {
         this.combateActual = null;
         this.tableroCombateActual = null;
         this.resultadoUltimoCombate = null;
+        this.componentesInicialesElegidos = COMPONENTES_INICIALES;
+        this.recompensaPendiente = false;
     }
 
     /**
@@ -176,6 +183,72 @@ public class Partida {
      */
     public int obtenerComponentesIniciales() {
         return COMPONENTES_INICIALES;
+    }
+
+    /**
+     * Obtiene cuántos componentes iniciales faltan elegir.
+     *
+     * @return la cantidad de elecciones iniciales pendientes.
+     */
+    public int obtenerComponentesInicialesRestantes() {
+        int restantes = COMPONENTES_INICIALES - this.componentesInicialesElegidos;
+        if (restantes < 0) {
+            restantes = 0;
+        }
+        return restantes;
+    }
+
+    /**
+     * Agrega al inventario un componente elegido como parte del equipamiento
+     * inicial.
+     *
+     * @param componente Componente elegido. No puede ser nulo.
+     * @throws IllegalArgumentException si el componente es nulo.
+     * @throws IllegalStateException    si la partida no está en preparación o ya
+     *                                  se eligieron todos los componentes iniciales.
+     */
+    public void elegirComponenteInicial(Componente componente) {
+        if (componente == null) {
+            throw new IllegalArgumentException();
+        }
+        if (this.estado != EstadoPartida.PREPARACION) {
+            throw new IllegalStateException(
+                    "Los componentes iniciales solo se eligen durante la preparación.");
+        }
+        if (this.componentesInicialesElegidos >= COMPONENTES_INICIALES) {
+            throw new IllegalStateException("Ya se eligieron todos los componentes iniciales.");
+        }
+        this.ejercitoJugador.agregarObjeto(componente);
+        this.componentesInicialesElegidos++;
+    }
+
+    /**
+     * Indica si hay una recompensa de victoria sin reclamar.
+     *
+     * @return true si el jugador ganó el último combate y todavía no eligió su
+     *         recompensa.
+     */
+    public boolean hayRecompensaPendiente() {
+        return this.recompensaPendiente;
+    }
+
+    /**
+     * Agrega al inventario el componente elegido como recompensa por la victoria
+     * del último combate.
+     *
+     * @param componente Componente elegido. No puede ser nulo.
+     * @throws IllegalArgumentException si el componente es nulo.
+     * @throws IllegalStateException    si no hay una recompensa pendiente.
+     */
+    public void reclamarRecompensaDeVictoria(Componente componente) {
+        if (componente == null) {
+            throw new IllegalArgumentException();
+        }
+        if (!this.recompensaPendiente) {
+            throw new IllegalStateException("No hay una recompensa pendiente.");
+        }
+        this.ejercitoJugador.agregarObjeto(componente);
+        this.recompensaPendiente = false;
     }
 
     /**
@@ -364,6 +437,7 @@ public class Partida {
                 if (resultado == Resultado.GANAN_ALIADOS) {
                     this.ejercitoJugador.agregarOro(
                             ORO_POR_VICTORIA[this.nivelActual - 1]);
+                    this.recompensaPendiente = true;
                 }
                 if (this.nivelActual == MAXIMO_COMBATES) {
                     this.estado = EstadoPartida.COMPLETADA;

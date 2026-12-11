@@ -17,9 +17,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("entrega2")
 class PartidaTest {
@@ -75,6 +77,44 @@ class PartidaTest {
     }
 
     @Test
+    void Una_victoria_habilita_una_unica_recompensa() throws IOException {
+        Partida partida = crearPartida(100);
+        Ejercito ejercito = prepararUnCampeon(partida);
+        Componente recompensa = new Componente("Trofeo", Estadistica.DANIO, 10);
+        assertFalse(partida.hayRecompensaPendiente());
+
+        partida.iniciarCombate();
+        Campeon aliado = ejercito.obtenerDelTablero(4, 0);
+        partida.obtenerCombateActual().forzarVictoria(aliado);
+        partida.avanzar();
+
+        assertTrue(partida.hayRecompensaPendiente());
+        int objetosAntes = ejercito.obtenerCantidadObjetos();
+        partida.reclamarRecompensaDeVictoria(recompensa);
+        assertEquals(objetosAntes + 1, ejercito.obtenerCantidadObjetos());
+        assertFalse(partida.hayRecompensaPendiente());
+        assertThrows(IllegalStateException.class,
+                () -> partida.reclamarRecompensaDeVictoria(recompensa));
+    }
+
+    @Test
+    void Permite_elegir_solo_los_componentes_iniciales_configurados() throws IOException {
+        Partida partida = crearPartida(100);
+        Componente primero = new Componente("Uno", Estadistica.VIDA, 5);
+        Componente segundo = new Componente("Dos", Estadistica.DANIO, 10);
+        Componente tercero = new Componente("Tres", Estadistica.RANGO, 15);
+
+        assertEquals(2, partida.obtenerComponentesInicialesRestantes());
+        partida.elegirComponenteInicial(primero);
+        partida.elegirComponenteInicial(segundo);
+
+        assertEquals(0, partida.obtenerComponentesInicialesRestantes());
+        assertEquals(2, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
+        assertThrows(IllegalStateException.class,
+                () -> partida.elegirComponenteInicial(tercero));
+    }
+
+    @Test
     void Un_empate_avanza_sin_otorgar_oro() throws IOException {
         Partida partida = crearPartida(1);
         Ejercito ejercito = prepararUnCampeon(partida);
@@ -104,6 +144,7 @@ class PartidaTest {
         assertEquals(1, partida.obtenerNivelActual());
         assertEquals(1, ejercito.obtenerNivel());
         assertEquals(oroInicial, ejercito.obtenerOro());
+        assertFalse(partida.hayRecompensaPendiente());
         assertThrows(IllegalStateException.class, partida::iniciarCombate);
     }
 
@@ -160,6 +201,8 @@ class PartidaTest {
                 cargada.obtenerEjercitoJugador().obtenerDelTablero(4, 0).obtenerNombre());
         assertEquals(1, cargada.obtenerEjercitoJugador().obtenerCantidadObjetos());
         assertEquals("Capa", cargada.obtenerEjercitoJugador().obtenerObjeto(0).obtenerNombre());
+        assertEquals(0, cargada.obtenerComponentesInicialesRestantes());
+        assertFalse(cargada.hayRecompensaPendiente());
     }
 
     private Partida crearPartida(int ciclosMaximos) throws IOException {
