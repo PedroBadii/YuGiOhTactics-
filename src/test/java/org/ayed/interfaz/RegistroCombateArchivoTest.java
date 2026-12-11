@@ -3,13 +3,9 @@ package org.ayed.interfaz;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.campeon.Campeon;
-import org.ayed.tft.campeon.Estadisticas;
-import org.ayed.tft.campeon.Rareza;
-import org.ayed.tft.combate.Resultado;
-import org.ayed.tft.combate.evento.EventoCombate;
-import org.ayed.tft.habilidad.TipoHabilidad;
+import java.util.List;
+import org.ayed.aplicacion.EventoCombateAplicacion;
+import org.ayed.aplicacion.ResultadoCombateAplicacion;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,22 +20,17 @@ class RegistroCombateArchivoTest {
             @TempDir Path carpeta) throws IOException {
         Path ruta = carpeta.resolve("logs").resolve("combate.log");
         RegistroCombateArchivo registro = new RegistroCombateArchivo(ruta);
-        Campeon aliado = campeon("Aliado");
-        Campeon enemigo = campeon("Enemigo");
-        VectorDinamico<EventoCombate> eventosPrimerCombate = new VectorDinamico<>();
-        eventosPrimerCombate.agregar(
-                new EventoCombate.Ataque(1, aliado, enemigo, 10, 90, 100));
-        eventosPrimerCombate.agregar(
-                new EventoCombate.ResultadoCombate(Resultado.GANAN_ALIADOS));
+        List<EventoCombateAplicacion> eventosPrimerCombate = List.of(
+                new EventoCombateAplicacion.Ataque(1, "Aliado", "Enemigo", 10, 90, 100),
+                new EventoCombateAplicacion.ResultadoCombate(
+                        ResultadoCombateAplicacion.GANAN_ALIADOS));
 
         registro.iniciarPartidaNueva();
         registro.iniciarCombate(1);
         registro.registrarEventos(eventosPrimerCombate);
         registro.iniciarCombate(2);
-        VectorDinamico<EventoCombate> eventosSegundoCombate = new VectorDinamico<>();
-        eventosSegundoCombate.agregar(new EventoCombate.HabilidadLanzada(
-                1, enemigo, TipoHabilidad.DANIO_DIRECTO, aliado));
-        registro.registrarEventos(eventosSegundoCombate);
+        registro.registrarEventos(List.of(new EventoCombateAplicacion.HabilidadLanzada(
+                1, "Enemigo", "DANIO_DIRECTO", "Aliado")));
 
         String contenido = Files.readString(ruta);
         assertTrue(contenido.contains("=== Combate 1 ==="));
@@ -50,12 +41,5 @@ class RegistroCombateArchivoTest {
 
         registro.iniciarPartidaNueva();
         assertEquals("", Files.readString(ruta));
-    }
-
-    private Campeon campeon(String nombre) {
-        return new Campeon(
-                nombre,
-                Rareza.COMUN,
-                new Estadisticas(100, 10, 1, 1, 50, 0));
     }
 }

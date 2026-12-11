@@ -2,50 +2,33 @@
 
 ## Objetivo
 
-Preparar el proyecto para incorporar una interfaz gráfica (libGDX u otra) manteniendo una separación clara entre dominio, aplicación, persistencia y presentación. La consola y una futura GUI deben compartir los mismos casos de uso; el dominio no debe depender de las interfaces.
+Preparar el proyecto para una futura interfaz gráfica, manteniendo una separación clara entre dominio, aplicación, persistencia y presentación. La consola y una GUI deben compartir los mismos casos de uso.
 
-## Rama y último commit publicado
+## Rama
 
-- Rama actual: `capa-aplicacion`, con seguimiento de `origin/capa-aplicacion`.
-- Último commit: `d9311e2 agrega capa de aplicación para partidas`.
-- La Fase 5 de persistencia quedó en el commit anterior de la historia: `53f6e4a mueve la persistencia de partidas fuera del dominio`.
-- No se hizo commit ni push de los cambios descritos abajo.
+- Rama actual: `capa-aplicacion`.
+- No se creó ningún commit ni se hizo push durante esta continuación.
 
-## Trabajo actual: paso 1, limitar el acceso de presentación al dominio
+## Trabajo completado
 
-Se reemplazó el acceso directo de la presentación a `Partida`, `Ejercito` y `Tablero` por `ServicioPartida` y proyecciones de lectura:
+- La presentación usa `ServicioPartida` y vistas inmutables (`VistaPartida`, `VistaCombate`) en lugar de acceder directamente a agregados mutables.
+- El servicio proyecta estados, resultados y eventos a tipos de aplicación, y traduce errores esperables del dominio a códigos de aplicación.
+- `RepositorioPartidas` define el puerto de aplicación; `RepositorioPartidasArchivo` encapsula la ruta y las operaciones de archivos de partidas guardadas.
+- `MenuConsola` ya no conoce tipos de error/evento del dominio ni maneja rutas o archivos de partidas guardadas.
+- `Main` conecta el servicio con el adaptador de persistencia. El registro de combate en texto sigue siendo una responsabilidad de presentación.
+- Se ampliaron pruebas para la presentación durante movimiento/derrota, proyección de eventos, traducción de errores y carga/guardado.
+- `AGENTS.md` documenta la nueva frontera: la presentación depende de aplicación, no directamente de dominio ni persistencia.
 
-- Nuevos `org.ayed.aplicacion.VistaPartida` y `VistaCombate`, con colecciones inmutables y datos para presentar la partida y el combate.
-- `ServicioPartida` arma esas vistas y ya no expone getters públicos para obtener directamente `Partida`, `Ejercito`, `Combate` o `Tablero`. Las elecciones de componentes se solicitan por índice.
-- `MenuConsola` y `BienvenidaConsola` reciben el servicio. `RenderizadorCombateConsola` dibuja `VistaCombate`, sin acceder a entidades del dominio.
-- `Main` crea el servicio y lo entrega a la presentación.
-- `Combate.esAliado(Campeon)` expone al servicio la pertenencia al equipo sin duplicar esa regla.
-- Se actualizaron y ampliaron pruebas; `AGENTS.md` describe las proyecciones nuevas.
+## Validación
 
-## Validación realizada
-
-- `mvn -q test`: pasó después de los cambios.
+- `mvn -q test`: pasó; 419 pruebas en 44 clases, sin fallos, errores ni omisiones.
 - `git diff --check`: pasó.
-- Búsquedas confirmaron que las clases de `org.ayed.interfaz` no importan ni reciben directamente `Partida`, `Ejercito`, `Tablero` o `Combate`.
+- Búsqueda en `org.ayed.interfaz`: no aparecen imports de `org.ayed.tft` ni de `org.ayed.persistencia`.
 
-## Estado del árbol de trabajo
+## Estado
 
-Cambios locales sin commit:
+Los cambios de esta fase siguen locales y sin commit.
 
-- Modificados: `AGENTS.md`, `src/main/java/org/ayed/Main.java`,
-  `src/main/java/org/ayed/aplicacion/ServicioPartida.java`,
-  `src/main/java/org/ayed/interfaz/BienvenidaConsola.java`,
-  `src/main/java/org/ayed/interfaz/MenuConsola.java`,
-  `src/main/java/org/ayed/interfaz/RenderizadorCombateConsola.java`,
-  `src/main/java/org/ayed/tft/combate/Combate.java`,
-  `src/test/java/org/ayed/aplicacion/ServicioPartidaTest.java`,
-  `src/test/java/org/ayed/interfaz/MenuConsolaTest.java` y
-  `src/test/java/org/ayed/interfaz/RenderizadorCombateConsolaTest.java`.
-- Nuevos: `src/main/java/org/ayed/aplicacion/VistaPartida.java` y
-  `src/main/java/org/ayed/aplicacion/VistaCombate.java`.
+## Próximo paso sugerido
 
-## Punto de continuación
-
-Antes de cerrar este paso, revisar el diff completo y validar la presentación del combate durante movimiento y derrota de unidades, no solo el caso inicial cubierto por las pruebas existentes. `ServicioPartida.obtenerEventosCombateDesde` todavía entrega eventos tipados del dominio a la interfaz; decidir si se conserva ese contrato compartido o si se proyectan también a tipos de aplicación. Luego ejecutar `mvn -q test` y, si el cambio queda aprobado, hacer commit y push a `capa-aplicacion`.
-
-La consola aún conoce enums, eventos y excepciones del dominio, además de gestionar rutas de guardado. La presentación puede depender del dominio según las reglas actuales; separar los errores y la persistencia de la UI corresponde al siguiente trabajo de arquitectura, no está incluido en este paso.
+Evaluar si el registro de combate en archivo (`RegistroCombateArchivo`) también debe moverse detrás de un puerto de aplicación/persistencia; hoy sigue siendo una salida de presentación y es el único componente de interfaz que maneja rutas y archivos.

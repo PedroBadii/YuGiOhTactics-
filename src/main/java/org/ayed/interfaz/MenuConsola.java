@@ -2,31 +2,19 @@ package org.ayed.interfaz;
 
 import java.io.IOException;
 import java.io.PrintStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
+import org.ayed.aplicacion.CodigoErrorAplicacion;
+import org.ayed.aplicacion.EstadoPartidaAplicacion;
+import org.ayed.aplicacion.EventoCombateAplicacion;
+import org.ayed.aplicacion.FalloAplicacion;
+import org.ayed.aplicacion.ResultadoCombateAplicacion;
 import org.ayed.aplicacion.ServicioPartida;
 import org.ayed.aplicacion.VistaCombate;
 import org.ayed.aplicacion.VistaPartida;
-import org.ayed.persistencia.ArchivoNoExistenteException;
-import org.ayed.persistencia.ArchivoNoGuardadoException;
 import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.PosicionInvalidaException;
-import org.ayed.tft.campeon.ObjetosLlenosException;
-import org.ayed.tft.combate.Resultado;
-import org.ayed.tft.combate.evento.EventoCombate;
-import org.ayed.tft.ejercito.BancoLlenoException;
-import org.ayed.tft.ejercito.LimiteDeUnidadesException;
-import org.ayed.tft.ejercito.OroInsuficienteException;
-import org.ayed.tft.ejercito.ZonaNoPermitidaException;
-import org.ayed.tft.objeto.CombinacionNoEncontradaException;
-import org.ayed.tft.partida.EstadoPartida;
-import org.ayed.tft.tablero.EspacioOcupadoException;
-import org.ayed.tft.tienda.OfertaVaciaException;
-import org.ayed.tft.tienda.CampeonNoEncontradoException;
 
 /**
  * Interfaz de texto para preparar ejércitos y jugar la partida.
@@ -35,7 +23,6 @@ public class MenuConsola {
     private static final long DURACION_CICLO_MS_PREDETERMINADA = 1000;
     private static final long DURACION_RESULTADO_MS = 1000;
     private static final int ANCHO_PANEL_TABLERO = 59;
-    private static final Path RUTA_PARTIDA = Path.of("partidas", "partida.save");
 
     private final ServicioPartida servicio;
     private final Scanner entrada;
@@ -43,7 +30,6 @@ public class MenuConsola {
     private final RenderizadorCombateConsola renderizadorCombate;
     private final RegistroCombateArchivo registroCombate;
     private final long duracionCicloMs;
-    private final Path rutaPartida;
     private final List<String> eventosRecientes;
     private int cantidadEventosProcesados;
     private boolean finEntrada;
@@ -69,8 +55,7 @@ public class MenuConsola {
                 entrada,
                 salida,
                 registroCombate,
-                obtenerDuracionCicloMs(),
-                RUTA_PARTIDA);
+                obtenerDuracionCicloMs());
     }
 
     MenuConsola(
@@ -79,21 +64,10 @@ public class MenuConsola {
             PrintStream salida,
             RegistroCombateArchivo registroCombate,
             long duracionCicloMs) {
-        this(servicio, entrada, salida, registroCombate, duracionCicloMs, RUTA_PARTIDA);
-    }
-
-    MenuConsola(
-            ServicioPartida servicio,
-            Scanner entrada,
-            PrintStream salida,
-            RegistroCombateArchivo registroCombate,
-            long duracionCicloMs,
-            Path rutaPartida) {
         if (servicio == null
                 || entrada == null
                 || salida == null
-                || registroCombate == null
-                || rutaPartida == null) {
+                || registroCombate == null) {
             throw new IllegalArgumentException();
         }
         if (duracionCicloMs < 0) {
@@ -105,7 +79,6 @@ public class MenuConsola {
         this.renderizadorCombate = new RenderizadorCombateConsola(salida);
         this.registroCombate = registroCombate;
         this.duracionCicloMs = duracionCicloMs;
-        this.rutaPartida = rutaPartida;
         this.eventosRecientes = new ArrayList<>();
         this.cantidadEventosProcesados = 0;
         this.finEntrada = false;
@@ -120,7 +93,7 @@ public class MenuConsola {
     public void ejecutar() {
         boolean continuar = seleccionarModoInicial();
         while (continuar && !partidaFinalizada()) {
-            if (servicio.obtenerEstado() == EstadoPartida.PREPARACION) {
+            if (servicio.obtenerEstado() == EstadoPartidaAplicacion.PREPARACION) {
                 mostrarPreparacion();
                 int opcion = leerNumero("Opción: ");
                 if (finEntrada || opcion == 0) {
@@ -156,9 +129,9 @@ public class MenuConsola {
     }
 
     private boolean partidaFinalizada() {
-        EstadoPartida estado = servicio.obtenerEstado();
-        boolean finalizada = estado == EstadoPartida.COMPLETADA
-                || estado == EstadoPartida.PERDIDA;
+        EstadoPartidaAplicacion estado = servicio.obtenerEstado();
+        boolean finalizada = estado == EstadoPartidaAplicacion.COMPLETADA
+                || estado == EstadoPartidaAplicacion.PERDIDA;
         return finalizada;
     }
 
@@ -482,9 +455,8 @@ public class MenuConsola {
             try {
                 servicio.comprar(indice);
                 salida.println("Compra realizada.");
-            } catch (PosicionInvalidaException | OfertaVaciaException
-                    | OroInsuficienteException | BancoLlenoException excepcion) {
-                salida.println("No se pudo comprar: " + excepcion.getMessage());
+            } catch (FalloAplicacion fallo) {
+                salida.println("No se pudo comprar: " + describirFallo(fallo));
             }
         }
     }
@@ -493,8 +465,8 @@ public class MenuConsola {
         try {
             servicio.refrescarTienda();
             salida.println("Tienda refrescada.");
-        } catch (OroInsuficienteException excepcion) {
-            salida.println("No alcanza el oro para refrescar la tienda.");
+        } catch (FalloAplicacion fallo) {
+            salida.println("No se pudo refrescar la tienda: " + describirFallo(fallo));
         }
     }
 
@@ -506,8 +478,8 @@ public class MenuConsola {
             try {
                 servicio.venderDelBanco(indice);
                 salida.println("Campeón vendido; recuperaste oro y objetos.");
-            } catch (PosicionInvalidaException excepcion) {
-                salida.println("No se pudo vender: " + excepcion.getMessage());
+            } catch (FalloAplicacion fallo) {
+                salida.println("No se pudo vender: " + describirFallo(fallo));
             }
         }
     }
@@ -527,9 +499,8 @@ public class MenuConsola {
                 try {
                     servicio.desplegar(indice, fila, columna);
                     salida.println("Campeón desplegado.");
-                } catch (PosicionInvalidaException | ZonaNoPermitidaException
-                        | EspacioOcupadoException | LimiteDeUnidadesException excepcion) {
-                    salida.println("No se pudo desplegar: " + excepcion.getMessage());
+                } catch (FalloAplicacion fallo) {
+                    salida.println("No se pudo desplegar: " + describirFallo(fallo));
                 }
             }
         }
@@ -547,9 +518,8 @@ public class MenuConsola {
             try {
                 servicio.replegar(fila, columna);
                 salida.println("Campeón replegado.");
-            } catch (PosicionInvalidaException | ZonaNoPermitidaException
-                    | BancoLlenoException excepcion) {
-                salida.println("No se pudo replegar: " + excepcion.getMessage());
+            } catch (FalloAplicacion fallo) {
+                salida.println("No se pudo replegar: " + describirFallo(fallo));
             }
         }
     }
@@ -568,9 +538,8 @@ public class MenuConsola {
                 try {
                     servicio.combinarObjetos(primero, segundo);
                     salida.println("Componentes combinados.");
-                } catch (PosicionInvalidaException | IllegalArgumentException
-                        | CombinacionNoEncontradaException excepcion) {
-                    salida.println("No se pudieron combinar: " + excepcion.getMessage());
+                } catch (FalloAplicacion fallo) {
+                    salida.println("No se pudieron combinar: " + describirFallo(fallo));
                 }
             }
         }
@@ -594,9 +563,8 @@ public class MenuConsola {
                 try {
                     servicio.equiparObjeto(indiceObjeto, fila, columna);
                     salida.println("Objeto equipado.");
-                } catch (PosicionInvalidaException | ZonaNoPermitidaException
-                        | ObjetosLlenosException excepcion) {
-                    salida.println("No se pudo equipar: " + excepcion.getMessage());
+                } catch (FalloAplicacion fallo) {
+                    salida.println("No se pudo equipar: " + describirFallo(fallo));
                 }
             }
         }
@@ -625,8 +593,8 @@ public class MenuConsola {
                     try {
                         servicio.desequiparObjeto(fila, columna, indiceObjeto);
                         salida.println("Objeto devuelto al inventario.");
-                    } catch (PosicionInvalidaException | ZonaNoPermitidaException excepcion) {
-                        salida.println("No se pudo desequipar: " + excepcion.getMessage());
+                    } catch (FalloAplicacion fallo) {
+                        salida.println("No se pudo desequipar: " + describirFallo(fallo));
                     }
                 }
             }
@@ -659,40 +627,52 @@ public class MenuConsola {
 
     private void guardarPartida() {
         try {
-            Path directorio = this.rutaPartida.getParent();
-            if (directorio != null) {
-                Files.createDirectories(directorio);
-            }
-            servicio.guardarPartida(this.rutaPartida.toString());
-            salida.println("Partida guardada en " + this.rutaPartida + ".");
-        } catch (IOException | IllegalArgumentException | IllegalStateException
-                | ArchivoNoGuardadoException excepcion) {
-            salida.println(
-                    "No se pudo guardar la partida en " + this.rutaPartida + ": "
-                            + excepcion.getMessage());
+            servicio.guardarPartida();
+            salida.println("Partida guardada.");
+        } catch (FalloAplicacion fallo) {
+            salida.println("No se pudo guardar la partida: " + describirFallo(fallo));
         }
     }
 
     private boolean cargarPartida() {
         boolean cargada = false;
-        if (!Files.exists(this.rutaPartida)) {
+        if (!servicio.hayPartidaGuardada()) {
             salida.println(
-                    "No hay una partida guardada en " + this.rutaPartida
-                            + ". Usá la opción 11 para guardar una.");
+                    "No hay una partida guardada. Usá la opción 11 para guardar una.");
         } else {
             try {
-                servicio.cargarPartida(this.rutaPartida.toString());
+                servicio.cargarPartida();
                 this.cantidadEventosProcesados = 0;
-                salida.println("Partida cargada desde " + this.rutaPartida + ".");
+                salida.println("Partida cargada.");
                 cargada = true;
-            } catch (ArchivoNoExistenteException | CampeonNoEncontradoException
-                    | IllegalArgumentException | IllegalStateException excepcion) {
+            } catch (FalloAplicacion fallo) {
                 salida.println(
-                        "No se pudo cargar la partida desde " + this.rutaPartida + ": "
-                                + excepcion.getMessage());
+                        "No se pudo cargar la partida: " + describirFallo(fallo));
             }
         }
         return cargada;
+    }
+
+    private String describirFallo(FalloAplicacion fallo) {
+        String descripcion = switch (fallo.obtenerCodigo()) {
+            case ARGUMENTO_INVALIDO -> "Los datos ingresados no son válidos.";
+            case ESTADO_INVALIDO -> "La acción no está disponible en este momento.";
+            case POSICION_INVALIDA -> "La posición seleccionada no es válida.";
+            case OFERTA_VACIA -> "La oferta seleccionada no está disponible.";
+            case ORO_INSUFICIENTE -> "No alcanza el oro para realizar la acción.";
+            case BANCO_LLENO -> "No hay espacio en el banco.";
+            case ZONA_NO_PERMITIDA -> "Esa casilla no pertenece a la zona aliada.";
+            case ESPACIO_OCUPADO -> "La casilla está ocupada.";
+            case LIMITE_DE_UNIDADES -> "Alcanzaste el límite de unidades desplegadas.";
+            case COMBINACION_NO_ENCONTRADA ->
+                    "No existe una combinación para esos componentes.";
+            case OBJETOS_LLENO -> "El campeón no tiene espacio para más objetos.";
+            case CAMPEON_NO_ENCONTRADO ->
+                    "La partida guardada referencia un campeón inexistente.";
+            case ARCHIVO_NO_EXISTE -> "El archivo de partida ya no existe.";
+            case ARCHIVO_NO_GUARDADO -> "No se pudo escribir el archivo de partida.";
+        };
+        return descripcion;
     }
 
     private void iniciarCombate() {
@@ -711,14 +691,14 @@ public class MenuConsola {
             mostrarTableroCombate();
             renderizadorCombate.separarCiclos();
             boolean estadoFinalMostrado = false;
-            while (servicio.obtenerEstado() == EstadoPartida.COMBATE) {
+            while (servicio.obtenerEstado() == EstadoPartidaAplicacion.COMBATE) {
                 servicio.avanzarCiclo();
                 boolean huboEventos = agregarEventosDeCombate();
                 if (huboEventos) {
                     mostrarTableroCombate();
                     renderizadorCombate.separarCiclos();
                     boolean combateFinalizado =
-                            servicio.obtenerEstado() != EstadoPartida.COMBATE;
+                            servicio.obtenerEstado() != EstadoPartidaAplicacion.COMBATE;
                     esperarDuracionCiclo(combateFinalizado);
                     if (combateFinalizado) {
                         estadoFinalMostrado = true;
@@ -731,24 +711,24 @@ public class MenuConsola {
                 esperarDuracionCiclo(true);
                 estadoFinalMostrado = true;
             }
-            Resultado resultado = servicio.obtenerResultadoUltimoCombate();
+            ResultadoCombateAplicacion resultado = servicio.obtenerResultadoUltimoCombate();
             if (!estadoFinalMostrado) {
                 mostrarTableroCombate();
             }
             salida.println();
-            if (resultado == Resultado.GANAN_ALIADOS) {
+            if (resultado == ResultadoCombateAplicacion.GANAN_ALIADOS) {
                 entregarComponentePorVictoria();
             }
-        } catch (IllegalArgumentException | IllegalStateException excepcion) {
-            salida.println("No se pudo iniciar el combate: " + excepcion.getMessage());
+        } catch (FalloAplicacion fallo) {
+            salida.println("No se pudo iniciar el combate: " + describirFallo(fallo));
         }
     }
 
     private boolean agregarEventosDeCombate() {
-        VectorDinamico<EventoCombate> nuevosEventos =
+        List<EventoCombateAplicacion> nuevosEventos =
                 servicio.obtenerEventosCombateDesde(this.cantidadEventosProcesados);
-        for (int i = 0; i < nuevosEventos.tamanio(); i++) {
-            agregarEventoReciente(FormateadorEventos.formatear(nuevosEventos.obtener(i)));
+        for (EventoCombateAplicacion evento : nuevosEventos) {
+            agregarEventoReciente(FormateadorEventos.formatear(evento));
         }
         if (this.registroCombateDisponible) {
             try {
@@ -757,8 +737,8 @@ public class MenuConsola {
                 informarErrorRegistro(excepcion);
             }
         }
-        this.cantidadEventosProcesados += nuevosEventos.tamanio();
-        boolean hayEventos = nuevosEventos.tamanio() > 0;
+        this.cantidadEventosProcesados += nuevosEventos.size();
+        boolean hayEventos = !nuevosEventos.isEmpty();
         return hayEventos;
     }
 
@@ -905,9 +885,9 @@ public class MenuConsola {
 
     private void mostrarFinPartida() {
         VistaPartida vista = servicio.obtenerVistaPartida();
-        if (vista.obtenerEstado() == EstadoPartida.COMPLETADA) {
+        if (vista.obtenerEstado() == EstadoPartidaAplicacion.COMPLETADA) {
             salida.println("¡Completaste los " + vista.obtenerMaximoCombates() + " combates!");
-        } else if (vista.obtenerEstado() == EstadoPartida.PERDIDA) {
+        } else if (vista.obtenerEstado() == EstadoPartidaAplicacion.PERDIDA) {
             salida.println("Partida finalizada. Podés comenzar otra partida.");
         } else if (finEntrada) {
             salida.println("Partida pausada al salir del menú.");

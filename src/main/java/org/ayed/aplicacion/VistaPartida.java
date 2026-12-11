@@ -2,13 +2,12 @@ package org.ayed.aplicacion;
 
 import java.util.List;
 import java.util.Optional;
-import org.ayed.tft.partida.EstadoPartida;
 
 /**
  * Proyección de solo lectura del estado necesario para presentar una partida.
  */
 public final class VistaPartida {
-    private final EstadoPartida estado;
+    private final EstadoPartidaAplicacion estado;
     private final int nivelActual;
     private final int maximoCombates;
     private final int componentesInicialesRestantes;
@@ -26,7 +25,7 @@ public final class VistaPartida {
     private final List<Sinergia> sinergiasAliadas;
 
     public VistaPartida(
-            EstadoPartida estado,
+            EstadoPartidaAplicacion estado,
             int nivelActual,
             int maximoCombates,
             int componentesInicialesRestantes,
@@ -60,7 +59,7 @@ public final class VistaPartida {
         this.sinergiasAliadas = List.copyOf(sinergiasAliadas);
     }
 
-    public EstadoPartida obtenerEstado() {
+    public EstadoPartidaAplicacion obtenerEstado() {
         return this.estado;
     }
 

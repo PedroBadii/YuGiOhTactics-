@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.Scanner;
 import org.ayed.aplicacion.ServicioPartida;
 import org.ayed.persistencia.PersistenciaPartida;
+import org.ayed.persistencia.RepositorioPartidasArchivo;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
 import org.ayed.tft.Estadistica;
@@ -33,7 +34,7 @@ class MenuConsolaTest {
                 100);
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                new ServicioPartida(partida),
+                crearServicio(partida, carpeta.resolve("partida.save")),
                 new Scanner("1\n1\n2\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(carpeta.resolve("combate.log")),
@@ -98,7 +99,7 @@ class MenuConsolaTest {
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         PrintStream salida = new PrintStream(salidaCapturada);
         MenuConsola menu = new MenuConsola(
-                new ServicioPartida(partida),
+                crearServicio(partida, carpeta.resolve("partida.save")),
                 new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n0\n"),
                 salida, new RegistroCombateArchivo(carpeta.resolve("combate.log")));
 
@@ -138,7 +139,7 @@ class MenuConsolaTest {
                 100);
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                new ServicioPartida(partida),
+                crearServicio(partida, carpeta.resolve("partida.save")),
                 new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n8\n4\n0\n1\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(carpeta.resolve("combate.log")),
@@ -157,6 +158,27 @@ class MenuConsolaTest {
     }
 
     @Test
+    void El_menu_muestra_errores_de_aplicacion_sin_exponer_excepciones_del_dominio(
+            @TempDir Path carpeta) throws IOException {
+        Partida partida = new Partida(
+                new CargadorConfiguracion("config-prueba").cargar(),
+                new RNGConSemilla(1),
+                100);
+        ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
+        MenuConsola menu = new MenuConsola(
+                crearServicio(partida, carpeta.resolve("partida.save")),
+                new Scanner("1\n1\n2\n3\n1\n0\n"),
+                new PrintStream(salidaCapturada),
+                new RegistroCombateArchivo(carpeta.resolve("combate.log")),
+                0);
+
+        menu.ejecutar();
+
+        assertTrue(salidaCapturada.toString().contains(
+                "No se pudo vender: La posición seleccionada no es válida."));
+    }
+
+    @Test
     void El_menu_permite_guardar_y_recargar_la_partida(@TempDir Path carpeta)
             throws IOException {
         Partida partida = new Partida(
@@ -169,17 +191,16 @@ class MenuConsolaTest {
         Path rutaRegistro = carpeta.resolve("combate.log");
         Files.writeString(rutaRegistro, "registro anterior");
         MenuConsola menu = new MenuConsola(
-                new ServicioPartida(partida),
+                crearServicio(partida, rutaPartida),
                 new Scanner("1\n1\n2\n11\n12\n0\n"),
                 salida,
                 new RegistroCombateArchivo(rutaRegistro),
-                0,
-                rutaPartida);
+                0);
 
         menu.ejecutar();
 
-        assertTrue(salidaCapturada.toString().contains("Partida guardada en"));
-        assertTrue(salidaCapturada.toString().contains("Partida cargada desde"));
+        assertTrue(salidaCapturada.toString().contains("Partida guardada."));
+        assertTrue(salidaCapturada.toString().contains("Partida cargada."));
         assertTrue(Files.isDirectory(rutaPartida.getParent()));
         assertTrue(Files.exists(rutaPartida));
         assertEquals(2, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
@@ -196,7 +217,7 @@ class MenuConsolaTest {
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         Path rutaRegistro = carpeta.resolve("combate.log");
         MenuConsola menu = new MenuConsola(
-                new ServicioPartida(partida),
+                crearServicio(partida, carpeta.resolve("partida.save")),
                 new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n9\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(rutaRegistro),
@@ -235,15 +256,14 @@ class MenuConsolaTest {
         Files.writeString(rutaRegistro, "historial existente");
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                new ServicioPartida(partida), new Scanner("2\n0\n"),
+                crearServicio(partida, rutaPartida), new Scanner("2\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(rutaRegistro),
-                0,
-                rutaPartida);
+                0);
 
         menu.ejecutar();
 
-        assertTrue(salidaCapturada.toString().contains("Partida cargada desde"));
+        assertTrue(salidaCapturada.toString().contains("Partida cargada."));
         assertEquals(1, partida.obtenerEjercitoJugador().obtenerCantidadObjetos());
         assertEquals("Capa", partida.obtenerEjercitoJugador().obtenerObjeto(0).obtenerNombre());
         assertEquals("historial existente", Files.readString(rutaRegistro));
@@ -258,16 +278,22 @@ class MenuConsolaTest {
         Path rutaPartida = carpeta.resolve("partidas").resolve("partida.save");
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                new ServicioPartida(partida),
+                crearServicio(partida, rutaPartida),
                 new Scanner("2\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(carpeta.resolve("combate.log")),
-                0,
-                rutaPartida);
+                0);
 
         menu.ejecutar();
 
         assertTrue(salidaCapturada.toString().contains("No hay una partida guardada"));
         assertFalse(Files.exists(rutaPartida));
+    }
+
+    private ServicioPartida crearServicio(Partida partida, Path rutaPartida) {
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(rutaPartida));
+        return servicio;
     }
 }

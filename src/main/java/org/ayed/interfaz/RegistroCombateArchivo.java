@@ -5,8 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.combate.evento.EventoCombate;
+import java.util.List;
+import org.ayed.aplicacion.EventoCombateAplicacion;
 
 /**
  * Guarda el historial completo de los combates en un archivo de texto.
@@ -46,13 +46,13 @@ final class RegistroCombateArchivo {
         agregarTexto("=== Combate " + numero + " ===" + System.lineSeparator());
     }
 
-    void registrarEventos(VectorDinamico<EventoCombate> eventos) throws IOException {
+    void registrarEventos(List<EventoCombateAplicacion> eventos) throws IOException {
         if (eventos == null) {
             throw new IllegalArgumentException();
         }
         StringBuilder contenido = new StringBuilder();
-        for (int i = 0; i < eventos.tamanio(); i++) {
-            contenido.append(FormateadorEventos.formatear(eventos.obtener(i)))
+        for (EventoCombateAplicacion evento : eventos) {
+            contenido.append(FormateadorEventos.formatear(evento))
                     .append(System.lineSeparator());
         }
         if (contenido.length() > 0) {
