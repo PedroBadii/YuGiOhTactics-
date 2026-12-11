@@ -6,6 +6,7 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Scanner;
+import org.ayed.aplicacion.ServicioPartida;
 import org.ayed.persistencia.PersistenciaPartida;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
@@ -32,7 +33,7 @@ class MenuConsolaTest {
                 100);
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                partida,
+                new ServicioPartida(partida),
                 new Scanner("1\n1\n2\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(carpeta.resolve("combate.log")),
@@ -97,13 +98,15 @@ class MenuConsolaTest {
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         PrintStream salida = new PrintStream(salidaCapturada);
         MenuConsola menu = new MenuConsola(
-                partida, new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n0\n"),
+                new ServicioPartida(partida),
+                new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n0\n"),
                 salida, new RegistroCombateArchivo(carpeta.resolve("combate.log")));
 
         menu.ejecutar();
 
         assertTrue(salidaCapturada.toString().contains("Agregaste Espadon."));
         assertTrue(salidaCapturada.toString().contains("Agregaste Cinto."));
+        assertTrue(salidaCapturada.toString().contains("Elegí el componente inicial 2:"));
         assertTrue(salidaCapturada.toString().contains("Campeón desplegado."));
         assertTrue(salidaCapturada.toString().contains("Campeones desplegados:"));
         assertTrue(salidaCapturada.toString().contains("Componentes combinados."),
@@ -135,7 +138,7 @@ class MenuConsolaTest {
                 100);
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                partida,
+                new ServicioPartida(partida),
                 new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n6\n1\n2\n7\n1\n4\n0\n8\n4\n0\n1\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(carpeta.resolve("combate.log")),
@@ -166,7 +169,7 @@ class MenuConsolaTest {
         Path rutaRegistro = carpeta.resolve("combate.log");
         Files.writeString(rutaRegistro, "registro anterior");
         MenuConsola menu = new MenuConsola(
-                partida,
+                new ServicioPartida(partida),
                 new Scanner("1\n1\n2\n11\n12\n0\n"),
                 salida,
                 new RegistroCombateArchivo(rutaRegistro),
@@ -193,7 +196,7 @@ class MenuConsolaTest {
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         Path rutaRegistro = carpeta.resolve("combate.log");
         MenuConsola menu = new MenuConsola(
-                partida,
+                new ServicioPartida(partida),
                 new Scanner("1\n1\n2\n1\n1\n4\n1\n4\n0\n9\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(rutaRegistro),
@@ -232,7 +235,7 @@ class MenuConsolaTest {
         Files.writeString(rutaRegistro, "historial existente");
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                partida, new Scanner("2\n0\n"),
+                new ServicioPartida(partida), new Scanner("2\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(rutaRegistro),
                 0,
@@ -255,7 +258,7 @@ class MenuConsolaTest {
         Path rutaPartida = carpeta.resolve("partidas").resolve("partida.save");
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         MenuConsola menu = new MenuConsola(
-                partida,
+                new ServicioPartida(partida),
                 new Scanner("2\n0\n"),
                 new PrintStream(salidaCapturada),
                 new RegistroCombateArchivo(carpeta.resolve("combate.log")),

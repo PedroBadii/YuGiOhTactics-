@@ -14,7 +14,7 @@ Este proyecto es un autobattler táctico por turnos en Java 21 inspirado en *Yu-
 
 - `src/main/java/org/ayed/tda/`: Estructuras de datos y algoritmos propios (`VectorEstatico`, `VectorDinamico`, `Lista`, `Cola`, `ColaPrioridad`, `Diccionario`, `DiccionarioOrdenado`, `Conjunto`, `ConjuntoOrdenado`, `Grafo`, `Matriz`, iteradores, tuplas y excepciones).
 - `src/main/java/org/ayed/tft/`: **Dominio / Motor del juego** (`campeon/`, `objeto/`, `tablero/`, `tienda/`, `ejercito/`, `combate/`, `configuracion/`, `rng/`).
-- `src/main/java/org/ayed/aplicacion/`: **Capa de aplicación** (`ServicioPartida`). Expone los casos de uso de una partida para que cualquier interfaz los consuma sin duplicar reglas.
+- `src/main/java/org/ayed/aplicacion/`: **Capa de aplicación** (`ServicioPartida`, `VistaPartida`, `VistaCombate`). Expone los casos de uso y proyecciones de lectura para que cualquier interfaz los consuma sin depender de agregados mutables del dominio.
 - `src/main/java/org/ayed/interfaz/`: **Capa de presentación en consola** (`MenuConsola`, `RenderizadorCombateConsola`, `RegistroCombateArchivo`, `GeneradorAbreviaturas`).
 - `src/main/java/org/ayed/persistencia/`: **Persistencia de partidas guardadas** (`PersistenciaPartida`, `PersistenciaEjercito` y sus excepciones). Es la única capa que conoce el formato de archivo.
 - `src/test/java/`: Tests unitarios y de integración en JUnit 5.

@@ -3,12 +3,10 @@ package org.ayed.interfaz;
 import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.Locale;
-import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.Estadistica;
-import org.ayed.tft.campeon.Campeon;
-import org.ayed.tft.combate.Combate;
-import org.ayed.tft.sinergia.SinergiaActiva;
-import org.ayed.tft.tablero.Tablero;
+import java.util.ArrayList;
+import java.util.List;
+import org.ayed.aplicacion.VistaCombate;
+import org.ayed.aplicacion.VistaPartida;
 
 /**
  * Dibuja el estado del combate en regiones fijas de la terminal.
@@ -27,7 +25,7 @@ public class RenderizadorCombateConsola {
 
     private final PrintStream salida;
     private final boolean usaAnsi;
-    private final VectorDinamico<UnidadIdentificada> unidades;
+    private final List<UnidadIdentificada> unidades;
     private final GeneradorAbreviaturas generadorAbreviaturas;
 
     public RenderizadorCombateConsola(PrintStream salida) {
@@ -44,7 +42,7 @@ public class RenderizadorCombateConsola {
         }
         this.salida = salida;
         this.usaAnsi = usaAnsi;
-        this.unidades = new VectorDinamico<>();
+        this.unidades = new ArrayList<>();
         this.generadorAbreviaturas = new GeneradorAbreviaturas();
     }
 
@@ -62,9 +60,7 @@ public class RenderizadorCombateConsola {
      * Descarta las referencias y abreviaturas del combate anterior.
      */
     public void iniciarCombate() {
-        while (this.unidades.tamanio() > 0) {
-            this.unidades.eliminar();
-        }
+        this.unidades.clear();
         this.generadorAbreviaturas.reiniciar();
     }
 
@@ -72,19 +68,17 @@ public class RenderizadorCombateConsola {
      * Redibuja el tablero, las fichas, las sinergias y los eventos recientes.
      */
     public void renderizar(
-            Tablero tablero,
-            Combate combate,
-            int nivel,
-            int ciclo,
-            VectorDinamico<String> eventos) {
-        if (tablero == null || combate == null || eventos == null || nivel < 1 || ciclo < 0) {
+            VistaCombate combate,
+            List<String> eventos) {
+        if (combate == null || eventos == null
+                || combate.obtenerNivel() < 1 || combate.obtenerCiclo() < 0) {
             throw new IllegalArgumentException();
         }
 
-        registrarUnidades(tablero);
+        registrarUnidades(combate);
         char[][] pantalla = crearPantalla();
-        dibujarEncabezados(pantalla, nivel, ciclo);
-        dibujarTablero(pantalla, tablero);
+        dibujarEncabezados(pantalla, combate.obtenerNivel(), combate.obtenerCiclo());
+        dibujarTablero(pantalla, combate);
         dibujarUnidades(pantalla, combate);
         dibujarSinergias(pantalla, combate);
         dibujarEventos(pantalla, eventos);
@@ -134,15 +128,15 @@ public class RenderizadorCombateConsola {
                 ANCHO_PANTALLA);
     }
 
-    private void dibujarTablero(char[][] pantalla, Tablero tablero) {
-        for (int fila = 0; fila < tablero.obtenerFilas(); fila++) {
+    private void dibujarTablero(char[][] pantalla, VistaCombate combate) {
+        for (int fila = 0; fila < combate.obtenerCantidadFilas(); fila++) {
             int filaPantalla = fila + 3;
             escribir(pantalla, filaPantalla, 0, String.format(Locale.ROOT, "%2d ", fila), 3);
-            for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
-                Campeon campeon = tablero.obtener(fila, columna);
-                String ficha = campeon == null
+            for (int columna = 0; columna < combate.obtenerCantidadColumnas(); columna++) {
+                int identificador = combate.obtenerIdentificadorEnCasilla(fila, columna);
+                String ficha = identificador < 0
                         ? "[    ]"
-                        : "[" + buscarUnidad(campeon).abreviatura + "]";
+                        : "[" + buscarUnidad(identificador).abreviatura + "]";
                 escribir(
                         pantalla,
                         filaPantalla,
@@ -153,35 +147,29 @@ public class RenderizadorCombateConsola {
         }
     }
 
-    private void dibujarUnidades(char[][] pantalla, Combate combate) {
-        for (int i = 0; i < this.unidades.tamanio() && i < 20; i++) {
-            UnidadIdentificada unidad = this.unidades.obtener(i);
-            Campeon campeon = unidad.campeon;
-            int vidaMaxima = combate.obtenerEstadisticaEfectiva(campeon, Estadistica.VIDA);
-            String nombreTipo = campeon.obtenerTipo() == null
-                    ? "-"
-                    : campeon.obtenerTipo().obtenerNombre();
-            String nombreEstrella = campeon.obtenerEstrellaGuardiana() == null
-                    ? "-"
-                    : campeon.obtenerEstrellaGuardiana().obtenerNombre();
-            String equipo = unidad.esAliada ? "A" : "E";
-            String estado = campeon.estaVivo() ? "" : " KO";
+    private void dibujarUnidades(char[][] pantalla, VistaCombate combate) {
+        List<VistaCombate.Unidad> unidadesVista = combate.obtenerUnidades();
+        for (int i = 0; i < unidadesVista.size() && i < 20; i++) {
+            VistaCombate.Unidad unidad = unidadesVista.get(i);
+            String abreviatura = buscarUnidad(unidad.identificador()).abreviatura;
+            String equipo = unidad.aliada() ? "A" : "E";
+            String estado = unidad.viva() ? "" : " KO";
             String descripcion = String.format(
                     Locale.ROOT,
                     "%s %-4s %s %d/%d %s/%s%s",
                     equipo,
-                    unidad.abreviatura,
-                    campeon.obtenerNombre(),
-                    campeon.obtenerVidaActual(),
-                    vidaMaxima,
-                    nombreTipo,
-                    nombreEstrella,
+                    abreviatura,
+                    unidad.nombre(),
+                    unidad.vidaActual(),
+                    unidad.vidaMaxima(),
+                    unidad.tipo(),
+                    unidad.estrellaGuardiana(),
                     estado);
             escribir(pantalla, i + 3, COLUMNA_UNIDADES, descripcion, ANCHO_UNIDADES);
         }
     }
 
-    private void dibujarSinergias(char[][] pantalla, Combate combate) {
+    private void dibujarSinergias(char[][] pantalla, VistaCombate combate) {
         escribirSinergias(
                 pantalla,
                 FILA_SINERGIAS_ALIADAS + 1,
@@ -195,17 +183,17 @@ public class RenderizadorCombateConsola {
     private void escribirSinergias(
             char[][] pantalla,
             int filaInicial,
-            VectorDinamico<SinergiaActiva> sinergias) {
+            List<VistaPartida.Sinergia> sinergias) {
         int fila = filaInicial;
         int columna = 0;
         int filaFinal = filaInicial + FILAS_SINERGIAS_POR_BANDO;
         boolean cabenTodas = true;
-        if (sinergias.tamanio() == 0) {
+        if (sinergias.isEmpty()) {
             escribir(pantalla, fila, 0, "Ninguna activa.", ANCHO_SINERGIAS);
             fila++;
         }
-        for (int i = 0; i < sinergias.tamanio() && cabenTodas; i++) {
-            SinergiaActiva activa = sinergias.obtener(i);
+        for (int i = 0; i < sinergias.size() && cabenTodas; i++) {
+            VistaPartida.Sinergia activa = sinergias.get(i);
             String descripcion = describirSinergiaCompacta(activa);
             int separador = columna == 0 ? 0 : 2;
             if (columna + separador + descripcion.length() > ANCHO_SINERGIAS) {
@@ -218,7 +206,7 @@ public class RenderizadorCombateConsola {
                         pantalla,
                         filaFinal - 1,
                         0,
-                        "+" + (sinergias.tamanio() - i) + " más",
+                        "+" + (sinergias.size() - i) + " más",
                         ANCHO_SINERGIAS);
                 cabenTodas = false;
             } else {
@@ -234,68 +222,62 @@ public class RenderizadorCombateConsola {
         }
     }
 
-    String describirSinergia(SinergiaActiva activa) {
-        int bonificacion = activa.obtenerBonificacion();
+    String describirSinergia(VistaPartida.Sinergia activa) {
+        int bonificacion = activa.bonificacion();
         String signo = bonificacion > 0 ? "+" : "";
-        String descripcion = activa.obtenerNombre()
-                + " (" + activa.obtenerCantidadCampeones() + "): "
+        String descripcion = activa.nombre()
+                + " (" + activa.cantidadCampeones() + "): "
                 + signo + bonificacion + " "
-                + activa.obtenerEstadisticaBonificada();
+                + activa.estadistica();
         return descripcion;
     }
 
-    private String describirSinergiaCompacta(SinergiaActiva activa) {
-        int bonificacion = activa.obtenerBonificacion();
+    private String describirSinergiaCompacta(VistaPartida.Sinergia activa) {
+        int bonificacion = activa.bonificacion();
         String signo = bonificacion > 0 ? "+" : "";
-        String estadistica = activa.obtenerEstadisticaBonificada().name();
-        if (activa.obtenerEstadisticaBonificada() == Estadistica.MANA_MAXIMO) {
+        String estadistica = activa.estadistica();
+        if ("MANA_MAXIMO".equals(activa.estadistica())) {
             estadistica = "MANA_MAX";
-        } else if (activa.obtenerEstadisticaBonificada() == Estadistica.MANA_POR_ATAQUE) {
+        } else if ("MANA_POR_ATAQUE".equals(activa.estadistica())) {
             estadistica = "MANA_ATQ";
         }
-        String descripcion = activa.obtenerNombre()
-                + "(" + activa.obtenerCantidadCampeones() + "):"
+        String descripcion = activa.nombre()
+                + "(" + activa.cantidadCampeones() + "):"
                 + signo + bonificacion + " " + estadistica;
         return descripcion;
     }
 
-    private void dibujarEventos(char[][] pantalla, VectorDinamico<String> eventos) {
-        int cantidad = Math.min(eventos.tamanio(), CANTIDAD_EVENTOS_VISIBLES);
-        int primerEvento = eventos.tamanio() - cantidad;
+    private void dibujarEventos(char[][] pantalla, List<String> eventos) {
+        int cantidad = Math.min(eventos.size(), CANTIDAD_EVENTOS_VISIBLES);
+        int primerEvento = eventos.size() - cantidad;
         for (int i = 0; i < cantidad; i++) {
-            escribir(pantalla, 23 + i, 0, eventos.obtener(primerEvento + i), ANCHO_PANTALLA);
+            escribir(pantalla, 23 + i, 0, eventos.get(primerEvento + i), ANCHO_PANTALLA);
         }
     }
 
-    private void registrarUnidades(Tablero tablero) {
-        int primeraFilaAliada = tablero.obtenerPrimeraFilaAliada();
-        for (int fila = 0; fila < tablero.obtenerFilas(); fila++) {
-            for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
-                Campeon campeon = tablero.obtener(fila, columna);
-                if (campeon != null && buscarUnidadExistente(campeon) == null) {
-                    String abreviatura = this.generadorAbreviaturas.generar(
-                            campeon.obtenerNombre(), campeon.obtenerAbreviatura());
-                    boolean esAliada = fila >= primeraFilaAliada;
-                    this.unidades.agregar(
-                            new UnidadIdentificada(campeon, abreviatura, esAliada));
-                }
+    private void registrarUnidades(VistaCombate combate) {
+        for (VistaCombate.Unidad unidad : combate.obtenerUnidades()) {
+            if (buscarUnidadExistente(unidad.identificador()) == null) {
+                String abreviatura = this.generadorAbreviaturas.generar(
+                        unidad.nombre(), unidad.abreviatura());
+                this.unidades.add(new UnidadIdentificada(
+                        unidad.identificador(), abreviatura));
             }
         }
     }
 
-    private UnidadIdentificada buscarUnidad(Campeon campeon) {
-        UnidadIdentificada encontrada = buscarUnidadExistente(campeon);
+    private UnidadIdentificada buscarUnidad(int identificador) {
+        UnidadIdentificada encontrada = buscarUnidadExistente(identificador);
         if (encontrada == null) {
             throw new IllegalStateException("No se encontró la ficha del campeón.");
         }
         return encontrada;
     }
 
-    private UnidadIdentificada buscarUnidadExistente(Campeon campeon) {
+    private UnidadIdentificada buscarUnidadExistente(int identificador) {
         UnidadIdentificada encontrada = null;
-        for (int i = 0; i < this.unidades.tamanio(); i++) {
-            UnidadIdentificada unidad = this.unidades.obtener(i);
-            if (unidad.campeon == campeon) {
+        for (UnidadIdentificada unidad : this.unidades) {
+            if (unidad.identificador == identificador) {
                 encontrada = unidad;
             }
         }
@@ -346,14 +328,12 @@ public class RenderizadorCombateConsola {
     }
 
     private static class UnidadIdentificada {
-        private final Campeon campeon;
+        private final int identificador;
         private final String abreviatura;
-        private final boolean esAliada;
 
-        private UnidadIdentificada(Campeon campeon, String abreviatura, boolean esAliada) {
-            this.campeon = campeon;
+        private UnidadIdentificada(int identificador, String abreviatura) {
+            this.identificador = identificador;
             this.abreviatura = abreviatura;
-            this.esAliada = esAliada;
         }
     }
 }

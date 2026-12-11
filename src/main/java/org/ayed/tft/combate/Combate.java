@@ -218,6 +218,22 @@ public class Combate {
     }
 
     /**
+     * Indica si el campeón pertenece al bando aliado de este combate.
+     *
+     * @param campeon Campeón participante. No puede ser nulo ni ajeno al combate.
+     * @return true si pertenece al bando aliado.
+     * @throws IllegalArgumentException si el campeón es nulo o ajeno al combate.
+     */
+    public boolean esAliado(Campeon campeon) {
+        if (campeon == null) {
+            throw new IllegalArgumentException();
+        }
+        TurnoCampeon turno = obtenerTurno(campeon);
+        boolean esAliado = turno.esAliado;
+        return esAliado;
+    }
+
+    /**
      * Obtiene las sinergias activas del bando aliado.
      *
      * @return una copia de las sinergias aliadas.

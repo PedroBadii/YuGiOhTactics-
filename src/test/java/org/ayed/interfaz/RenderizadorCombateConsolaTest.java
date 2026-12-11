@@ -3,15 +3,15 @@ package org.ayed.interfaz;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
-import org.ayed.tda.vector.VectorDinamico;
+import java.util.List;
+import org.ayed.aplicacion.ServicioPartida;
+import org.ayed.aplicacion.VistaPartida;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
 import org.ayed.tft.configuracion.ConfiguracionJuego;
 import org.ayed.tft.ejercito.Ejercito;
 import org.ayed.tft.partida.Partida;
 import org.ayed.tft.rng.RNGConSemilla;
-import org.ayed.tft.sinergia.Sinergia;
-import org.ayed.tft.sinergia.SinergiaActiva;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -23,22 +23,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RenderizadorCombateConsolaTest {
     @Test
     void DescribeUnaSinergiaConSuCantidadYBonificacionConcretas() throws IOException {
-        ConfiguracionJuego configuracion =
-                new CargadorConfiguracion("config-prueba").cargar();
-        Sinergia dios = null;
-        VectorDinamico<Sinergia> sinergias = configuracion.obtenerSinergias();
-        for (int i = 0; i < sinergias.tamanio(); i++) {
-            if (sinergias.obtener(i).obtenerNombre().equals("Dios")) {
-                dios = sinergias.obtener(i);
-            }
-        }
         RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
                 new PrintStream(new ByteArrayOutputStream()), false);
 
-        assertTrue(dios != null);
         assertEquals(
                 "Dios (2): +15 VIDA",
-                renderizador.describirSinergia(new SinergiaActiva(dios, 2, 2)));
+                renderizador.describirSinergia(
+                        new VistaPartida.Sinergia("Dios", 2, 2, 15, "VIDA")));
     }
 
     @Test
@@ -79,21 +70,19 @@ class RenderizadorCombateConsolaTest {
         ejercito.comprar(0);
         ejercito.desplegar(0, 4, 0);
         Campeon aliado = ejercito.obtenerDelTablero(4, 0);
-        partida.iniciarCombate();
+        ServicioPartida servicio = new ServicioPartida(partida);
+        servicio.iniciarCombate();
 
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
                 new PrintStream(salidaCapturada), false);
-        VectorDinamico<String> eventos = new VectorDinamico<>();
+        List<String> eventos = new java.util.ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            eventos.agregar("Evento " + i);
+            eventos.add("Evento " + i);
         }
 
         renderizador.renderizar(
-                partida.obtenerTableroCombateActual(),
-                partida.obtenerCombateActual(),
-                partida.obtenerNivelActual(),
-                0,
+                servicio.obtenerVistaCombate(),
                 eventos);
 
         String[] lineas = salidaCapturada.toString().split("\\R");
