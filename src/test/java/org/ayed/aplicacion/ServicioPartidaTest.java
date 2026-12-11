@@ -5,7 +5,9 @@ import java.nio.file.Path;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
 import org.ayed.tft.configuracion.ConfiguracionJuego;
+import org.ayed.tft.Estadistica;
 import org.ayed.tft.ejercito.Ejercito;
+import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.partida.Partida;
 import org.ayed.persistencia.RepositorioPartidasArchivo;
 import org.ayed.tft.rng.RNGConSemilla;
@@ -17,6 +19,7 @@ import org.junit.jupiter.api.function.Executable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,9 +44,35 @@ class ServicioPartidaTest {
         assertTrue(eventos.stream().anyMatch(evento ->
                 evento instanceof EventoCombateAplicacion.VictoriaForzada victoria
                         && victoria.campeon().equals(aliado.obtenerNombre())));
+        assertTrue(servicio.obtenerEventosCombateDesde(eventos.size()).isEmpty());
+        FalloAplicacion indiceInvalido = assertThrows(
+                FalloAplicacion.class,
+                () -> servicio.obtenerEventosCombateDesde(-1));
+        assertEquals(CodigoErrorAplicacion.ARGUMENTO_INVALIDO, indiceInvalido.obtenerCodigo());
         assertThrows(
                 UnsupportedOperationException.class,
                 () -> eventos.add(new EventoCombateAplicacion.Derrota(1, "Campeón")));
+    }
+
+    @Test
+    void Proyecta_eventos_de_movimiento_y_ataque_del_combate() throws IOException {
+        Partida partida = crearPartida();
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(Path.of("target", "partida-sin-uso.save")));
+        prepararCombate(servicio, partida);
+
+        for (int ciclo = 0;
+                ciclo < 8 && servicio.obtenerEstado() == EstadoPartidaAplicacion.COMBATE;
+                ciclo++) {
+            servicio.avanzarCiclo();
+        }
+
+        var eventos = servicio.obtenerEventosCombateDesde(0);
+        assertTrue(eventos.stream().anyMatch(
+                evento -> evento instanceof EventoCombateAplicacion.Movimiento));
+        assertTrue(eventos.stream().anyMatch(
+                evento -> evento instanceof EventoCombateAplicacion.Ataque));
     }
 
     @Test
@@ -120,6 +149,36 @@ class ServicioPartidaTest {
     }
 
     @Test
+    void Ejecuta_operaciones_de_ejercito_a_traves_del_servicio() throws IOException {
+        Partida partida = crearPartida();
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(Path.of("target", "partida-sin-uso.save")));
+        ejercito.agregarOro(100);
+
+        servicio.refrescarTienda();
+        servicio.comprar(0);
+        servicio.desplegar(0, 4, 0);
+        servicio.replegar(4, 0);
+        servicio.desplegar(0, 4, 0);
+
+        ejercito.agregarObjeto(new Componente("Espadon", Estadistica.DANIO, 2));
+        ejercito.agregarObjeto(new Componente("Espadon", Estadistica.DANIO, 2));
+        servicio.combinarObjetos(0, 1);
+        assertEquals("Colmillos", ejercito.obtenerObjeto(0).obtenerNombre());
+
+        servicio.equiparObjeto(0, 4, 0);
+        assertEquals(0, ejercito.obtenerCantidadObjetos());
+        servicio.desequiparObjeto(4, 0, 0);
+        assertEquals(1, ejercito.obtenerCantidadObjetos());
+
+        servicio.replegar(4, 0);
+        servicio.venderDelBanco(0);
+        assertNull(ejercito.obtenerDelBanco(0));
+    }
+
+    @Test
     void Las_vistas_son_inmutables_y_no_cambian_con_el_estado_del_dominio()
             throws IOException {
         Partida partida = crearPartida();
@@ -167,6 +226,7 @@ class ServicioPartidaTest {
         assertEquals(3, ejercito.obtenerCantidadObjetos());
 
         servicio.guardarPartida();
+        assertTrue(servicio.hayPartidaGuardada());
 
         ServicioPartida recuperado = new ServicioPartida(
                 crearPartida(),

@@ -75,7 +75,7 @@ public class ServicioPartida {
     }
 
     /**
-     * Obtiene una proyección independiente del estado visible de la partida.
+     * Obtiene una proyección independiente e inmutable del estado visible de la partida.
      *
      * @return los datos necesarios para presentar la partida.
      */
@@ -144,8 +144,11 @@ public class ServicioPartida {
 
     /**
      * Obtiene una proyección del combate actual sin exponer sus objetos internos.
+     * Está disponible desde que se inicia un combate, incluso si ya terminó.
      *
      * @return el estado visible del combate.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si todavía no
+     *                         se inició ningún combate.
      */
     public VistaCombate obtenerVistaCombate() {
         Combate combate = ejecutarConsulta(this.partida::obtenerCombateActual);
@@ -202,21 +205,44 @@ public class ServicioPartida {
         return vista;
     }
 
+    /**
+     * Obtiene la etapa actual de la partida.
+     *
+     * @return la etapa, independientemente de que haya un combate en curso.
+     */
     public EstadoPartidaAplicacion obtenerEstado() {
         EstadoPartidaAplicacion estado = convertirEstado(this.partida.obtenerEstado());
         return estado;
     }
 
+    /**
+     * Obtiene cuántos componentes iniciales faltan elegir.
+     *
+     * @return la cantidad pendiente de selección.
+     */
     public int obtenerComponentesInicialesRestantes() {
         int restantes = this.partida.obtenerComponentesInicialesRestantes();
         return restantes;
     }
 
+    /**
+     * Indica si hay una recompensa de victoria pendiente de reclamar.
+     *
+     * @return {@code true} si hay una recompensa pendiente.
+     */
     public boolean hayRecompensaPendiente() {
         boolean pendiente = this.partida.hayRecompensaPendiente();
         return pendiente;
     }
 
+    /**
+     * Elige un componente inicial de la configuración.
+     *
+     * @param indice índice del componente en la configuración.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está
+     *                         en preparación o ya se eligieron todos los componentes;
+     *                         con {@code ARGUMENTO_INVALIDO} si el índice no es válido.
+     */
     public void elegirComponenteInicial(int indice) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -226,6 +252,14 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Reclama una recompensa de victoria de la configuración.
+     *
+     * @param indice índice del componente elegido como recompensa.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está
+     *                         en preparación o no hay recompensa pendiente;
+     *                         con {@code ARGUMENTO_INVALIDO} si el índice no es válido.
+     */
     public void reclamarRecompensaDeVictoria(int indice) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -235,6 +269,14 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Compra una unidad de una oferta de la tienda.
+     *
+     * @param oferta índice de la oferta.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación; también puede informar oferta inválida o vacía,
+     *                         oro insuficiente o banco lleno.
+     */
     public void comprar(int oferta) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -242,6 +284,12 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Paga el costo vigente para generar nuevas ofertas.
+     *
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación, o {@code ORO_INSUFICIENTE} si falta oro.
+     */
     public void refrescarTienda() {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -249,6 +297,14 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Vende una unidad ubicada en el banco.
+     *
+     * @param indice índice de la posición ocupada del banco.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación, o {@code POSICION_INVALIDA} si el índice
+     *                         no identifica una unidad del banco.
+     */
     public void venderDelBanco(int indice) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -256,6 +312,16 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Despliega una unidad del banco en una casilla aliada.
+     *
+     * @param indiceBanco índice de la unidad en el banco.
+     * @param fila fila aliada de destino.
+     * @param columna columna de destino.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación; también puede informar posición inválida,
+     *                         zona no permitida, casilla ocupada o límite de unidades.
+     */
     public void desplegar(int indiceBanco, int fila, int columna) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -263,6 +329,15 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Devuelve al banco una unidad desplegada.
+     *
+     * @param fila fila aliada de la unidad.
+     * @param columna columna de la unidad.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación; también puede informar posición inválida,
+     *                         zona no permitida o banco lleno.
+     */
     public void replegar(int fila, int columna) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -270,6 +345,15 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Combina dos objetos del inventario según las recetas configuradas.
+     *
+     * @param primero índice del primer objeto.
+     * @param segundo índice del segundo objeto; debe ser distinto de {@code primero}.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación; también puede informar argumento inválido,
+     *                         posición inválida o combinación inexistente.
+     */
     public void combinarObjetos(int primero, int segundo) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -280,6 +364,16 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Equipa a una unidad aliada un objeto del inventario.
+     *
+     * @param indiceObjeto índice del objeto en el inventario.
+     * @param fila fila aliada de la unidad.
+     * @param columna columna de la unidad.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación; también puede informar posición inválida,
+     *                         zona no permitida o máximo de objetos alcanzado.
+     */
     public void equiparObjeto(int indiceObjeto, int fila, int columna) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -288,6 +382,16 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Devuelve al inventario un objeto equipado en una unidad aliada.
+     *
+     * @param fila fila aliada de la unidad.
+     * @param columna columna de la unidad.
+     * @param indiceObjeto índice del objeto equipado.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación; también puede informar posición inválida
+     *                         o zona no permitida.
+     */
     public void desequiparObjeto(int fila, int columna, int indiceObjeto) {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -296,11 +400,23 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Indica si existe una partida guardada en el repositorio configurado.
+     *
+     * @return {@code true} si existe una partida guardada.
+     */
     public boolean hayPartidaGuardada() {
         boolean hayPartidaGuardada = this.repositorioPartidas.existePartidaGuardada();
         return hayPartidaGuardada;
     }
 
+    /**
+     * Guarda el estado actual de la partida.
+     *
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación, o {@code ARCHIVO_NO_GUARDADO} si falla
+     *                         la escritura.
+     */
     public void guardarPartida() {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -308,6 +424,14 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Restaura la partida desde el repositorio y descarta las identidades del combate
+     * mantenidas por este servicio.
+     *
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación, {@code ARCHIVO_NO_EXISTE} si no hay guardado,
+     *                         o {@code ARCHIVO_NO_GUARDADO} si no puede leerse.
+     */
     public void cargarPartida() {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -316,6 +440,12 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Inicia el combate correspondiente al nivel actual.
+     *
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está en
+     *                         preparación o no puede construirse el combate.
+     */
     public void iniciarCombate() {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
@@ -324,6 +454,12 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Avanza un ciclo del combate en curso.
+     *
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no hay un
+     *                         combate en curso.
+     */
     public void avanzarCiclo() {
         ejecutarCasoDeUso(() -> {
             exigirCombateEnCurso();
@@ -331,6 +467,15 @@ public class ServicioPartida {
         });
     }
 
+    /**
+     * Obtiene una copia inmutable de los eventos del combate desde un índice.
+     *
+     * @param indice índice inicial inclusivo; puede ser igual al total de eventos.
+     * @return eventos posteriores o iguales al índice, convertidos a datos de aplicación.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si todavía no se inició
+     *                         un combate, o {@code ARGUMENTO_INVALIDO} si el índice
+     *                         no está entre cero y la cantidad de eventos.
+     */
     public List<EventoCombateAplicacion> obtenerEventosCombateDesde(int indice) {
         VectorDinamico<EventoCombate> eventosDominio = ejecutarConsulta(
                 () -> this.partida.obtenerCombateActual().obtenerEventosDesde(indice));
@@ -341,6 +486,13 @@ public class ServicioPartida {
         return List.copyOf(eventos);
     }
 
+    /**
+     * Obtiene el resultado del combate finalizado más reciente.
+     *
+     * @return el resultado del último combate.
+     * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si todavía no terminó
+     *                         ningún combate.
+     */
     public ResultadoCombateAplicacion obtenerResultadoUltimoCombate() {
         Resultado resultadoDominio = ejecutarConsulta(this.partida::obtenerResultadoUltimoCombate);
         ResultadoCombateAplicacion resultado = convertirResultado(resultadoDominio);
