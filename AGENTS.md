@@ -12,7 +12,7 @@ Este proyecto es un autobattler táctico por turnos en Java 21 inspirado en *Yu-
 
 ## Arquitectura y separación de responsabilidades
 
-- `src/main/java/org/ayed/tda/`: Estrgit add AGENTS.md .gitignoreucturas de datos y algoritmos propios (`VectorEstatico`, `VectorDinamico`, `Lista`, `Cola`, `ColaPrioridad`, `Diccionario`, `DiccionarioOrdenado`, `Conjunto`, `ConjuntoOrdenado`, `Grafo`, `Matriz`, iteradores, tuplas y excepciones).
+- `src/main/java/org/ayed/tda/`: Estructuras de datos y algoritmos propios (`VectorEstatico`, `VectorDinamico`, `Lista`, `Cola`, `ColaPrioridad`, `Diccionario`, `DiccionarioOrdenado`, `Conjunto`, `ConjuntoOrdenado`, `Grafo`, `Matriz`, iteradores, tuplas y excepciones).
 - `src/main/java/org/ayed/tft/`: **Dominio / Motor del juego** (`campeon/`, `objeto/`, `tablero/`, `tienda/`, `ejercito/`, `combate/`, `configuracion/`, `rng/`).
 - `src/main/java/org/ayed/interfaz/`: **Capa de presentación en consola** (`MenuConsola`, `RenderizadorCombateConsola`, `RegistroCombateArchivo`, `GeneradorAbreviaturas`).
 - `src/test/java/`: Tests unitarios y de integración en JUnit 5.
