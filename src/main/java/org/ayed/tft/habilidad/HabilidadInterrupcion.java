@@ -7,6 +7,11 @@ import org.ayed.tft.combate.Combate;
  * Habilidad que vacía el maná actual del objetivo.
  */
 public class HabilidadInterrupcion implements Habilidad {
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.INTERRUPCION;
+    }
+
     /**
      * Vacía el maná del objetivo actual.
      *

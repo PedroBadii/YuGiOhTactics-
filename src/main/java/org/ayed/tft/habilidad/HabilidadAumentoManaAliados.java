@@ -26,6 +26,11 @@ public class HabilidadAumentoManaAliados implements Habilidad {
         this.aumentoMana = aumentoMana;
     }
 
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.AUMENTO_MANA_ALIADOS;
+    }
+
     /**
      * El aumento de maná no necesita un objetivo enemigo.
      *

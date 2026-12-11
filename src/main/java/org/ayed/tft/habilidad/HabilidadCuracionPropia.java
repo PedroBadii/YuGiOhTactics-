@@ -23,6 +23,11 @@ public class HabilidadCuracionPropia implements Habilidad {
         this.curacion = curacion;
     }
 
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.CURACION_PROPIA;
+    }
+
     /**
      * La curación propia no necesita un objetivo.
      *

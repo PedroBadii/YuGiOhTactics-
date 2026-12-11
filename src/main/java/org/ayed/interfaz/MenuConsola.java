@@ -11,6 +11,7 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
 import org.ayed.tft.combate.Resultado;
+import org.ayed.tft.combate.evento.EventoCombate;
 import org.ayed.tft.configuracion.ConfiguracionJuego;
 import org.ayed.tft.ejercito.BancoLlenoException;
 import org.ayed.tft.ejercito.ArchivoNoGuardadoException;
@@ -750,10 +751,10 @@ public class MenuConsola {
     }
 
     private boolean agregarEventosDeCombate() {
-        VectorDinamico<String> nuevosEventos =
+        VectorDinamico<EventoCombate> nuevosEventos =
                 partida.obtenerCombateActual().obtenerEventosDesde(this.cantidadEventosProcesados);
         for (int i = 0; i < nuevosEventos.tamanio(); i++) {
-            agregarEventoReciente(nuevosEventos.obtener(i));
+            agregarEventoReciente(FormateadorEventos.formatear(nuevosEventos.obtener(i)));
         }
         if (this.registroCombateDisponible) {
             try {

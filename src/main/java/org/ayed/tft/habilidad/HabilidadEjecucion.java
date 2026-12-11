@@ -29,6 +29,11 @@ public class HabilidadEjecucion implements Habilidad {
         this.porcentajeEjecucion = porcentajeEjecucion;
     }
 
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.EJECUCION;
+    }
+
     /**
      * Ejecuta al objetivo actual cuando está por debajo del umbral de vida.
      *

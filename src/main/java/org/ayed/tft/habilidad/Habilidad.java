@@ -8,6 +8,13 @@ import org.ayed.tft.combate.Combate;
  */
 public interface Habilidad {
     /**
+     * Obtiene el tipo de la habilidad, sin texto de presentación.
+     *
+     * @return el tipo de habilidad.
+     */
+    TipoHabilidad obtenerTipo();
+
+    /**
      * Indica si el efecto necesita un objetivo vivo.
      *
      * @return true si necesita un objetivo.

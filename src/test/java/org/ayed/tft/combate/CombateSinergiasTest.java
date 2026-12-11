@@ -7,11 +7,15 @@ import org.ayed.tft.campeon.Estadisticas;
 import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.habilidad.HabilidadDanioDirecto;
+import org.ayed.tft.combate.evento.EventoCombate;
+import org.ayed.tft.combate.evento.MotivoContribucion;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.tablero.Tablero;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -49,7 +53,12 @@ class CombateSinergiasTest {
         assertEquals(115, aliado.obtenerVidaActual());
         assertEquals(100, enemigo.obtenerVidaActual());
         assertEquals(115, combate.obtenerEstadisticaEfectiva(aliado, Estadistica.VIDA));
-        assertTrue(contieneEvento(combate, "Sinergia Dios aporta +15 VIDA a Dios A"));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.ContribucionSinergia contribucion
+                        && contribucion.sinergia().obtenerNombre().equals("Dios")
+                        && contribucion.estadistica() == Estadistica.VIDA
+                        && contribucion.bonificacion() == 15
+                        && contribucion.campeon() == diosA));
 
         diosA.recibirDanio(diosA.obtenerVidaActual());
         assertEquals(115, combate.obtenerEstadisticaEfectiva(aliado, Estadistica.VIDA));
@@ -86,7 +95,11 @@ class CombateSinergiasTest {
 
         Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
         avanzar(combate, 2);
-        assertTrue(contieneEvento(combate, "Sinergia Luz aporta +1 MANA_POR_ATAQUE"));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.ContribucionSinergia contribucion
+                        && contribucion.sinergia().obtenerNombre().equals("Luz")
+                        && contribucion.estadistica() == Estadistica.MANA_POR_ATAQUE
+                        && contribucion.bonificacion() == 1));
 
         assertEquals(1, atacante.obtenerMana());
         assertEquals(1, combate.obtenerEstadisticaEfectiva(atacante, Estadistica.MANA_POR_ATAQUE));
@@ -154,11 +167,28 @@ class CombateSinergiasTest {
         Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
 
         avanzar(combate, 2);
-        assertTrue(contieneEvento(combate, "Sinergia Guerrero aporta +2 DANIO"));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.ContribucionSinergia contribucion
+                        && contribucion.sinergia().obtenerNombre().equals("Guerrero")
+                        && contribucion.estadistica() == Estadistica.DANIO
+                        && contribucion.bonificacion() == 2
+                        && contribucion.motivo() == MotivoContribucion.DANIO_ATAQUE_CONTRA));
         if (estrellaObjetivo == EstrellaGuardiana.LUNA) {
-            assertTrue(contieneEvento(combate, "Sinergia Sol aporta +2 DANIO"));
+            assertTrue(contieneEvento(combate,
+                    evento -> evento instanceof EventoCombate.ContribucionSinergia contribucion
+                            && contribucion.sinergia().obtenerNombre().equals("Sol")
+                            && contribucion.estadistica() == Estadistica.DANIO
+                            && contribucion.bonificacion() == 2
+                            && contribucion.motivo()
+                                    == MotivoContribucion.DANIO_CONTRA_OBJETIVO));
         } else {
-            assertFalse(contieneEvento(combate, "Sinergia Sol aporta +2 DANIO"));
+            assertFalse(contieneEvento(combate,
+                    evento -> evento instanceof EventoCombate.ContribucionSinergia contribucion
+                            && contribucion.sinergia().obtenerNombre().equals("Sol")
+                            && contribucion.estadistica() == Estadistica.DANIO
+                            && contribucion.bonificacion() == 2
+                            && contribucion.motivo()
+                                    == MotivoContribucion.DANIO_CONTRA_OBJETIVO));
         }
 
         return enemigo.obtenerVidaActual();
@@ -191,11 +221,11 @@ class CombateSinergiasTest {
         }
     }
 
-    private boolean contieneEvento(Combate combate, String fragmento) {
-        VectorDinamico<String> eventos = combate.obtenerEventosDesde(0);
+    private boolean contieneEvento(Combate combate, Predicate<EventoCombate> condicion) {
+        VectorDinamico<EventoCombate> eventos = combate.obtenerEventosDesde(0);
         boolean encontrado = false;
         for (int i = 0; i < eventos.tamanio(); i++) {
-            if (eventos.obtener(i).contains(fragmento)) {
+            if (condicion.test(eventos.obtener(i))) {
                 encontrado = true;
             }
         }

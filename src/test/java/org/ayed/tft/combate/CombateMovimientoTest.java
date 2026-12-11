@@ -6,12 +6,15 @@ import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
 import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.habilidad.HabilidadDanioDirecto;
+import org.ayed.tft.combate.evento.EventoCombate;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.tablero.Posicion;
 import org.ayed.tft.tablero.Tablero;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,7 +45,11 @@ class CombateMovimientoTest {
         avanzar(combate, 2);
 
         assertEquals(new Posicion(6, 1), tablero.obtenerPosicion(atacante));
-        assertTrue(contieneEvento(combate, "Atacante se mueve de (6, 0) a (6, 1)"));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.Movimiento movimiento
+                        && movimiento.campeon() == atacante
+                        && movimiento.origen().equals(new Posicion(6, 0))
+                        && movimiento.destino().equals(new Posicion(6, 1))));
     }
 
     @Test
@@ -118,11 +125,11 @@ class CombateMovimientoTest {
         }
     }
 
-    private boolean contieneEvento(Combate combate, String fragmento) {
-        VectorDinamico<String> eventos = combate.obtenerEventosDesde(0);
+    private boolean contieneEvento(Combate combate, Predicate<EventoCombate> condicion) {
+        VectorDinamico<EventoCombate> eventos = combate.obtenerEventosDesde(0);
         boolean encontrado = false;
         for (int i = 0; i < eventos.tamanio(); i++) {
-            if (eventos.obtener(i).contains(fragmento)) {
+            if (condicion.test(eventos.obtener(i))) {
                 encontrado = true;
             }
         }

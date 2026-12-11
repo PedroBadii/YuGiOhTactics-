@@ -22,6 +22,11 @@ public class HabilidadDanioDirecto implements Habilidad {
         this.danio = danio;
     }
 
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.DANIO_DIRECTO;
+    }
+
     /**
      * Inflige el daño fijo al objetivo actual, sin aplicar bonus de ataques normales.
      *

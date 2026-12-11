@@ -14,11 +14,16 @@ import org.ayed.tft.habilidad.HabilidadEjecucion;
 import org.ayed.tft.habilidad.HabilidadInterrupcion;
 import org.ayed.tft.habilidad.HabilidadManifestacionExodia;
 import org.ayed.tft.habilidad.HabilidadOndaExpansiva;
+import org.ayed.tft.habilidad.TipoHabilidad;
+import org.ayed.tft.combate.evento.EventoCombate;
+import org.ayed.tft.combate.evento.MotivoMana;
 import org.ayed.tft.sinergia.EstrellaGuardiana;
 import org.ayed.tft.sinergia.Tipo;
 import org.ayed.tft.tablero.Tablero;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -48,9 +53,12 @@ class CombateHabilidadTest {
 
         avanzar(combate, 2);
 
-        assertTrue(contieneEvento(combate, "Enemigo fue derrotado."));
-        assertTrue(contieneEvento(
-                combate, "¡Victoria! Ganaste la recompensa de oro y un componente."));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.Derrota derrota
+                        && derrota.campeon() == enemigo));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.ResultadoCombate resultado
+                        && resultado.resultado() == Resultado.GANAN_ALIADOS));
     }
 
     @Test
@@ -74,11 +82,32 @@ class CombateHabilidadTest {
 
         assertEquals(461, enemigo.obtenerVidaActual());
         assertEquals(0, atacante.obtenerMana());
-        assertTrue(contieneEvento(combate, "Atacante ataca a Enemigo e inflige"));
-        assertTrue(contieneEvento(combate, "Atacante gana 1 de maná por atacar"));
-        assertTrue(contieneEvento(combate, "Atacante lanza Daño directo contra Enemigo"));
-        assertTrue(contieneEvento(combate, "Daño directo de Atacante inflige 25 de daño"));
-        assertTrue(contieneEvento(combate, "Atacante pierde 1 de maná al lanzar Daño directo"));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.Ataque ataque
+                        && ataque.atacante() == atacante
+                        && ataque.objetivo() == enemigo));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.CambioMana cambio
+                        && cambio.campeon() == atacante
+                        && cambio.motivo() == MotivoMana.POR_ATACAR
+                        && cambio.diferencia() == 1));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.HabilidadLanzada lanzada
+                        && lanzada.lanzador() == atacante
+                        && lanzada.habilidad() == TipoHabilidad.DANIO_DIRECTO
+                        && lanzada.objetivo() == enemigo));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.DanioPorHabilidad danio
+                        && danio.habilidad() == TipoHabilidad.DANIO_DIRECTO
+                        && danio.lanzador() == atacante
+                        && danio.afectado() == enemigo
+                        && danio.danio() == 25));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.CambioMana cambio
+                        && cambio.campeon() == atacante
+                        && cambio.motivo() == MotivoMana.AL_LANZAR_HABILIDAD
+                        && cambio.habilidad() == TipoHabilidad.DANIO_DIRECTO
+                        && cambio.diferencia() == -1));
     }
 
     @Test
@@ -103,7 +132,11 @@ class CombateHabilidadTest {
 
         assertEquals(115, sanador.obtenerVidaActual());
         assertEquals(0, sanador.obtenerMana());
-        assertTrue(contieneEvento(combate, "Curación propia de Sanador cura 100 PV"));
+        assertTrue(contieneEvento(combate,
+                evento -> evento instanceof EventoCombate.CuracionPorHabilidad curacion
+                        && curacion.habilidad() == TipoHabilidad.CURACION_PROPIA
+                        && curacion.lanzador() == sanador
+                        && curacion.curacion() == 100));
     }
 
     @Test
@@ -346,11 +379,11 @@ class CombateHabilidadTest {
         }
     }
 
-    private boolean contieneEvento(Combate combate, String fragmento) {
-        VectorDinamico<String> eventos = combate.obtenerEventosDesde(0);
+    private boolean contieneEvento(Combate combate, Predicate<EventoCombate> condicion) {
+        VectorDinamico<EventoCombate> eventos = combate.obtenerEventosDesde(0);
         boolean encontrado = false;
         for (int i = 0; i < eventos.tamanio(); i++) {
-            if (eventos.obtener(i).contains(fragmento)) {
+            if (condicion.test(eventos.obtener(i))) {
                 encontrado = true;
             }
         }

@@ -7,6 +7,11 @@ import org.ayed.tft.combate.Combate;
  * Habilidad que fuerza la victoria del bando del campeón que la lanza.
  */
 public class HabilidadManifestacionExodia implements Habilidad {
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.MANIFESTACION_EXODIA;
+    }
+
     /**
      * La habilidad no necesita un objetivo enemigo.
      *

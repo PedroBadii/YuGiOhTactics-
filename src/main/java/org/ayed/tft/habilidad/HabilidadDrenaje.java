@@ -26,6 +26,11 @@ public class HabilidadDrenaje implements Habilidad {
         this.curacion = curacion;
     }
 
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.DRENAJE;
+    }
+
     /**
      * Inflige daño al objetivo y cura al lanzador hasta su vida máxima efectiva.
      *

@@ -22,6 +22,11 @@ public class HabilidadOndaExpansiva implements Habilidad {
         this.danio = danio;
     }
 
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.ONDA_EXPANSIVA;
+    }
+
     /**
      * El daño de área no necesita un objetivo particular.
      *

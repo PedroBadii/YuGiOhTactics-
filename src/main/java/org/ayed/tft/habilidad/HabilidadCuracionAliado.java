@@ -23,6 +23,11 @@ public class HabilidadCuracionAliado implements Habilidad {
         this.curacion = curacion;
     }
 
+    @Override
+    public TipoHabilidad obtenerTipo() {
+        return TipoHabilidad.CURACION_ALIADO;
+    }
+
     /**
      * La curación de un aliado no necesita un objetivo enemigo.
      *
