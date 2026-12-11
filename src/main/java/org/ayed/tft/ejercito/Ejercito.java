@@ -1,7 +1,6 @@
 package org.ayed.tft.ejercito;
 
 import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.objeto.Combinador;
@@ -9,24 +8,12 @@ import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
 import org.ayed.tft.objeto.Objeto;
-import org.ayed.tft.objeto.ObjetoFusionado;
 import org.ayed.tft.tablero.EspacioOcupadoException;
 import org.ayed.tft.tablero.Tablero;
 import org.ayed.tft.tienda.CampeonNoEncontradoException;
 import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.OfertaVaciaException;
 import org.ayed.tft.tienda.Tienda;
-
-//estos son para el guardado
-import java.io.FileWriter;
-import java.io.PrintWriter;
-import java.io.IOException;
-
-//esto es para recuperar el guardado
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 
 /**
  * Ejército del jugador.
@@ -51,6 +38,9 @@ public class Ejercito {
     private int oro;
 
     private static final int ORO_PARA_REFRESCAR = 2;
+    private static final int CAPACIDAD_BANCO = 9;
+    private static final int FILAS_TABLERO = 8;
+    private static final int COLUMNAS_TABLERO = 8;
 
     /**
      * Constructor de Ejercito.
@@ -616,200 +606,150 @@ public class Ejercito {
         return tienda.obtenerCopiasDisponibles(nombre);
     }
 
-    private static String serializarComponente(Componente componente) {
-        return componente.obtenerNombre() + "," + componente.obtenerEstadistica().name()
-                + "," + componente.obtenerBonificacionBase();
-    }
-
-    private static String serializarObjeto(Objeto objeto) {
-        String serializacion;
-        if (objeto instanceof Componente) {
-            serializacion = "C," + serializarComponente((Componente) objeto);
-        } else if (objeto instanceof ObjetoFusionado) {
-            ObjetoFusionado fusionado = (ObjetoFusionado) objeto;
-            serializacion = "F," + fusionado.obtenerNombre() + ","
-                    + serializarComponente(fusionado.obtenerComponente1()) + ","
-                    + serializarComponente(fusionado.obtenerComponente2());
-        } else {
-            throw new IllegalArgumentException("Tipo de objeto no soportado para guardar.");
-        }
-        return serializacion;
-    }
-
-    private static Objeto deserializarObjeto(String serializacion) {
-        String[] datos = serializacion.split(",", -1);
-        Objeto objeto;
-
-        if (datos.length == 4 && "C".equals(datos[0])) {
-            objeto = new Componente(datos[1], Estadistica.valueOf(datos[2]), Integer.parseInt(datos[3]));
-        } else if (datos.length == 8 && "F".equals(datos[0])) {
-            Componente componente1 = new Componente(
-                    datos[2], Estadistica.valueOf(datos[3]), Integer.parseInt(datos[4]));
-            Componente componente2 = new Componente(
-                    datos[5], Estadistica.valueOf(datos[6]), Integer.parseInt(datos[7]));
-            objeto = new ObjetoFusionado(datos[1], componente1, componente2);
-        } else if (datos.length == 3) {
-            objeto = new Componente(datos[0], Estadistica.valueOf(datos[1]), Integer.parseInt(datos[2]));
-        } else {
-            throw new IllegalArgumentException("Formato de objeto guardado no válido.");
-        }
-
-        return objeto;
-    }
-
     /**
-     * Guarda el estado completo del ejército en un archivo.
-     * <p>
-     * Se guarda el oro, el nivel, los campeones del banco y del tablero con sus
-     * posiciones, estrellas y objetos equipados, los objetos del inventario y las
-     * copias que quedan en la reserva de la tienda.
+     * Crea una instantánea del estado completo del ejército.
      *
-     * @param ruta Ruta del archivo a escribir.
-     *             No puede ser nula ni vacía.
-     * @throws IllegalArgumentException si la ruta es nula o vacía.
+     * @return la instantánea del estado actual.
      */
-    public void guardar(String ruta) {
-        if (ruta == null || ruta.isEmpty()) {
-            throw new IllegalArgumentException();
+    public InstantaneaEjercito crearInstantanea() {
+        VectorDinamico<InstantaneaEjercito.CampeonEnBanco> campeonesEnBanco =
+                new VectorDinamico<>();
+        for (int i = 0; i < banco.obtenerCapacidad(); i++) {
+            Campeon campeon = banco.obtener(i);
+            if (campeon != null) {
+                campeonesEnBanco.agregar(new InstantaneaEjercito.CampeonEnBanco(
+                        i,
+                        campeon.obtenerNombre(),
+                        campeon.obtenerEstrellas(),
+                        copiarObjetos(campeon)));
+            }
         }
-
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
-            escritor.println("ORO;" + oro);
-            escritor.println("NIVEL;" + nivel);
-
-            for (int i = 0; i < banco.obtenerCapacidad(); i++) {
-                Campeon enBanco = banco.obtener(i);
-                if (enBanco != null) {
-                    String linea = "BANCO;" + i + ";" + enBanco.obtenerNombre() + ";" + enBanco.obtenerEstrellas();
-                    for (int j = 0; j < enBanco.obtenerCantidadObjetos(); j++) {
-                        linea += ";" + serializarObjeto(enBanco.obtenerObjeto(j));
-                    }
-                    escritor.println(linea);
+        VectorDinamico<InstantaneaEjercito.CampeonEnTablero> campeonesEnTablero =
+                new VectorDinamico<>();
+        for (int fila = 0; fila < tablero.obtenerFilas(); fila++) {
+            for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
+                Campeon campeon = tablero.obtener(fila, columna);
+                if (campeon != null) {
+                    campeonesEnTablero.agregar(new InstantaneaEjercito.CampeonEnTablero(
+                            fila,
+                            columna,
+                            campeon.obtenerNombre(),
+                            campeon.obtenerEstrellas(),
+                            copiarObjetos(campeon)));
                 }
             }
-
-            for (int f = 0; f < tablero.obtenerFilas(); f++) {
-                for (int c = 0; c < tablero.obtenerColumnas(); c++) {
-                    Campeon enTablero = tablero.obtener(f, c);
-                    if (enTablero != null) {
-                        String linea = "TABLERO;" + f + ";" + c + ";" + enTablero.obtenerNombre() + ";" + enTablero.obtenerEstrellas();
-                        for (int j = 0; j < enTablero.obtenerCantidadObjetos(); j++) {
-                            linea += ";" + serializarObjeto(enTablero.obtenerObjeto(j));
-                        }
-                        escritor.println(linea);
-                    }
-                }
-            }
-
-            for (int i = 0; i < inventario.tamanio(); i++) {
-                escritor.println("INVENTARIO;" + serializarObjeto(inventario.obtener(i)));
-            }
-
-            for (int i = 0; i < tienda.obtenerCatalogo().obtenerCantidad(); i++) {
-                String nombre = tienda.obtenerCatalogo().obtenerPorIndice(i).obtenerNombre();
-                escritor.println("RESERVA;" + nombre + ";" + tienda.obtenerCopiasDisponibles(nombre));
-            }
-
-        } catch (IOException e) {
-            throw new ArchivoNoGuardadoException(
-                    "Error al guardar el archivo: " + e.getMessage(), e);
         }
+        VectorDinamico<Objeto> inventarioCopiado = new VectorDinamico<>();
+        for (int i = 0; i < inventario.tamanio(); i++) {
+            inventarioCopiado.agregar(inventario.obtener(i));
+        }
+        VectorDinamico<InstantaneaEjercito.Reserva> reservas = new VectorDinamico<>();
+        Catalogo catalogo = tienda.obtenerCatalogo();
+        for (int i = 0; i < catalogo.obtenerCantidad(); i++) {
+            String nombre = catalogo.obtenerPorIndice(i).obtenerNombre();
+            reservas.agregar(new InstantaneaEjercito.Reserva(
+                    nombre, tienda.obtenerCopiasDisponibles(nombre)));
+        }
+        return new InstantaneaEjercito(
+                oro, nivel, campeonesEnBanco, campeonesEnTablero, inventarioCopiado, reservas);
     }
 
     /**
-     * Reconstruye un ejército a partir de un archivo guardado.
+     * Reconstruye un ejército a partir de una instantánea.
      *
-     * @param ruta      Ruta del archivo a leer.
-     *                  No puede ser nula ni vacía y debe existir.
-     * @param catalogo  Catálogo con el que se resuelven los campeones guardados.
-     *                  No puede ser nulo.
-     * @param rng Fuente de aleatoriedad para la tienda reconstruida.
-     *                  No puede ser nula.
+     * @param instantanea Estado que se va a restaurar. No puede ser nulo.
+     * @param catalogo    Catálogo con el que se resuelven los campeones.
+     *                    No puede ser nulo.
+     * @param rng         Fuente de aleatoriedad para la tienda reconstruida.
+     *                    No puede ser nula.
      * @return el ejército reconstruido.
-     * @throws IllegalArgumentException     si algún parámetro es nulo, o la ruta es vacía.
-     * @throws ArchivoNoExistenteException  si el archivo no existe o no puede leerse.
-     * @throws CampeonNoEncontradoException si el archivo menciona un campeón que no está
-     *                                      en el catálogo.
+     * @throws IllegalArgumentException     si algún parámetro es nulo.
+     * @throws CampeonNoEncontradoException si la instantánea menciona un campeón que no
+     *                                      está en el catálogo.
      */
-    public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
-        if (ruta == null || ruta.isEmpty() || catalogo == null || rng == null) {
+    public static Ejercito desdeInstantanea(
+            InstantaneaEjercito instantanea,
+            Catalogo catalogo,
+            RNG rng) {
+        if (instantanea == null || catalogo == null || rng == null) {
             throw new IllegalArgumentException();
         }
-
-        // Instanciamos el ejército con sus dependencias reales
         Tienda tiendaReconstruida = new Tienda(catalogo, rng);
-        Banco bancoReconstruido = new Banco(9);
-        Tablero tableroReconstruido = new Tablero(8,8);
-        Ejercito ejercitoReconstruido = new Ejercito(tiendaReconstruida, bancoReconstruido, tableroReconstruido);
+        Banco bancoReconstruido = new Banco(CAPACIDAD_BANCO);
+        Tablero tableroReconstruido = new Tablero(FILAS_TABLERO, COLUMNAS_TABLERO);
+        Ejercito ejercito = new Ejercito(
+                tiendaReconstruida, bancoReconstruido, tableroReconstruido);
+        ejercito.restaurar(instantanea, catalogo);
+        return ejercito;
+    }
 
-        try (BufferedReader lector = new BufferedReader(new FileReader(ruta))) {
-            String linea;
-
-            while ((linea = lector.readLine()) != null) {
-                procesarLineaGuardado(linea, ejercitoReconstruido, catalogo);
-            }
-
-        } catch (FileNotFoundException e) {
-            throw new ArchivoNoExistenteException();
-        } catch (IOException e) {
-            throw new ArchivoNoExistenteException();
+    private void restaurar(InstantaneaEjercito instantanea, Catalogo catalogo) {
+        this.oro = instantanea.obtenerOro();
+        this.nivel = instantanea.obtenerNivel();
+        for (int i = 0; i < instantanea.obtenerCampeonesEnBanco().tamanio(); i++) {
+            InstantaneaEjercito.CampeonEnBanco guardado =
+                    instantanea.obtenerCampeonesEnBanco().obtener(i);
+            this.banco.colocar(
+                    reconstruirCampeon(guardado, catalogo), guardado.indice());
         }
-
-        ejercitoReconstruido.tienda.refrescar();
-        return ejercitoReconstruido;
-    }
-
-    private static void procesarLineaGuardado(
-            String linea,
-            Ejercito ejercito,
-            Catalogo catalogo) {
-        String[] partes = linea.split(";");
-        switch (partes[0]) {
-            case "ORO" -> ejercito.oro = Integer.parseInt(partes[1]);
-            case "NIVEL" -> ejercito.nivel = Integer.parseInt(partes[1]);
-            case "BANCO" -> cargarCampeonEnBanco(partes, ejercito, catalogo);
-            case "TABLERO" -> cargarCampeonEnTablero(partes, ejercito, catalogo);
-            case "INVENTARIO" ->
-                ejercito.inventario.agregar(deserializarObjeto(partes[1]));
-            case "RESERVA" -> ejercito.tienda.setearReserva(
-                    partes[1], Integer.parseInt(partes[2]));
+        for (int i = 0; i < instantanea.obtenerCampeonesEnTablero().tamanio(); i++) {
+            InstantaneaEjercito.CampeonEnTablero guardado =
+                    instantanea.obtenerCampeonesEnTablero().obtener(i);
+            this.tablero.colocar(
+                    guardado.fila(),
+                    guardado.columna(),
+                    reconstruirCampeon(guardado, catalogo));
         }
+        for (int i = 0; i < instantanea.obtenerInventario().tamanio(); i++) {
+            this.inventario.agregar(instantanea.obtenerInventario().obtener(i));
+        }
+        for (int i = 0; i < instantanea.obtenerReservas().tamanio(); i++) {
+            InstantaneaEjercito.Reserva reserva = instantanea.obtenerReservas().obtener(i);
+            this.tienda.setearReserva(reserva.nombre(), reserva.cantidad());
+        }
+        this.tienda.refrescar();
     }
 
-    private static void cargarCampeonEnBanco(
-            String[] partes,
-            Ejercito ejercito,
+    private static Campeon reconstruirCampeon(
+            InstantaneaEjercito.CampeonEnBanco guardado,
             Catalogo catalogo) {
-        int indice = Integer.parseInt(partes[1]);
-        Campeon campeon = reconstruirCampeon(
-                partes[2], Integer.parseInt(partes[3]), partes, 4, catalogo);
-        ejercito.banco.colocar(campeon, indice);
+        return reconstruirCampeon(
+                guardado.nombre(),
+                guardado.estrellas(),
+                guardado.objetos(),
+                catalogo);
     }
 
-    private static void cargarCampeonEnTablero(
-            String[] partes,
-            Ejercito ejercito,
+    private static Campeon reconstruirCampeon(
+            InstantaneaEjercito.CampeonEnTablero guardado,
             Catalogo catalogo) {
-        int fila = Integer.parseInt(partes[1]);
-        int columna = Integer.parseInt(partes[2]);
-        Campeon campeon = reconstruirCampeon(
-                partes[3], Integer.parseInt(partes[4]), partes, 5, catalogo);
-        ejercito.tablero.colocar(fila, columna, campeon);
+        return reconstruirCampeon(
+                guardado.nombre(),
+                guardado.estrellas(),
+                guardado.objetos(),
+                catalogo);
     }
 
     private static Campeon reconstruirCampeon(
             String nombre,
             int estrellas,
-            String[] partes,
-            int indicePrimerObjeto,
+            VectorDinamico<Objeto> objetos,
             Catalogo catalogo) {
         Campeon campeon = new Campeon(catalogo.obtener(nombre));
         while (campeon.obtenerEstrellas() < estrellas) {
             campeon.subirEstrella();
         }
-        for (int i = indicePrimerObjeto; i < partes.length; i++) {
-            campeon.equipar(deserializarObjeto(partes[i]));
+        for (int i = 0; i < objetos.tamanio(); i++) {
+            campeon.equipar(objetos.obtener(i));
         }
         return campeon;
+    }
+
+    private static VectorDinamico<Objeto> copiarObjetos(Campeon campeon) {
+        VectorDinamico<Objeto> objetos = new VectorDinamico<>();
+        for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
+            objetos.agregar(campeon.obtenerObjeto(i));
+        }
+        return objetos;
     }
 }

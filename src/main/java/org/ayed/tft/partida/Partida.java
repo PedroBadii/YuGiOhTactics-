@@ -10,7 +10,6 @@ import org.ayed.tft.configuracion.ConfiguracionJuego;
 import org.ayed.tft.configuracion.DespliegueEnemigo;
 import org.ayed.tft.ejercito.Banco;
 import org.ayed.tft.ejercito.Ejercito;
-import org.ayed.tft.ejercito.ArchivoNoGuardadoException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.sinergia.CalculadoraSinergias;
 import org.ayed.tft.sinergia.SinergiaActiva;
@@ -78,43 +77,40 @@ public class Partida {
     }
 
     /**
-     * Guarda el ejército de la partida durante la fase de preparación.
+     * Restaura el ejército y el nivel de una partida guardada.
+     * <p>
+     * Solamente se puede restaurar durante la fase de preparación. Al hacerlo se
+     * descartan el combate y el resultado anteriores.
      *
-     * @param ruta Ruta del archivo a escribir.
-     * @throws IllegalStateException si la partida está en combate o ya terminó.
-     * @throws IllegalArgumentException si la ruta es nula o vacía.
-     * @throws ArchivoNoGuardadoException si no se puede escribir el archivo.
+     * @param ejercito Ejército recuperado. No puede ser nulo.
+     * @throws IllegalArgumentException si el ejército es nulo o su nivel no es válido.
+     * @throws IllegalStateException    si la partida no está en preparación.
      */
-    public void guardar(String ruta) {
-        if (this.estado != EstadoPartida.PREPARACION) {
-            throw new IllegalStateException("Solo se puede guardar durante la preparación.");
+    public void restaurarEjercito(Ejercito ejercito) {
+        if (ejercito == null) {
+            throw new IllegalArgumentException();
         }
-        this.ejercitoJugador.guardar(ruta);
-    }
-
-    /**
-     * Restaura el ejército guardado durante la fase de preparación.
-     *
-     * @param ruta Ruta del archivo a leer.
-     * @throws IllegalStateException si la partida está en combate o ya terminó.
-     * @throws IllegalArgumentException si el archivo contiene un nivel inválido.
-     * @throws org.ayed.tft.ejercito.ArchivoNoExistenteException si no se encuentra el archivo.
-     */
-    public void cargar(String ruta) {
         if (this.estado != EstadoPartida.PREPARACION) {
             throw new IllegalStateException("Solo se puede cargar durante la preparación.");
         }
-        Ejercito ejercitoCargado = Ejercito.cargar(
-                ruta, this.configuracion.obtenerCatalogo(), this.rng);
-        int nivelCargado = ejercitoCargado.obtenerNivel();
+        int nivelCargado = ejercito.obtenerNivel();
         if (nivelCargado < 1 || nivelCargado > MAXIMO_COMBATES) {
             throw new IllegalArgumentException("El nivel guardado no es válido.");
         }
-        this.ejercitoJugador = ejercitoCargado;
+        this.ejercitoJugador = ejercito;
         this.nivelActual = nivelCargado;
         this.combateActual = null;
         this.tableroCombateActual = null;
         this.resultadoUltimoCombate = null;
+    }
+
+    /**
+     * Obtiene la fuente de aleatoriedad de la partida.
+     *
+     * @return el RNG de la partida.
+     */
+    public RNG obtenerRng() {
+        return this.rng;
     }
 
     /**

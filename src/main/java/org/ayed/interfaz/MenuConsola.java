@@ -6,6 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Scanner;
+import org.ayed.persistencia.ArchivoNoExistenteException;
+import org.ayed.persistencia.ArchivoNoGuardadoException;
+import org.ayed.persistencia.PersistenciaPartida;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
@@ -14,8 +17,6 @@ import org.ayed.tft.combate.Resultado;
 import org.ayed.tft.combate.evento.EventoCombate;
 import org.ayed.tft.configuracion.ConfiguracionJuego;
 import org.ayed.tft.ejercito.BancoLlenoException;
-import org.ayed.tft.ejercito.ArchivoNoGuardadoException;
-import org.ayed.tft.ejercito.ArchivoNoExistenteException;
 import org.ayed.tft.ejercito.Ejercito;
 import org.ayed.tft.ejercito.LimiteDeUnidadesException;
 import org.ayed.tft.ejercito.OroInsuficienteException;
@@ -666,7 +667,7 @@ public class MenuConsola {
             if (directorio != null) {
                 Files.createDirectories(directorio);
             }
-            partida.guardar(this.rutaPartida.toString());
+            PersistenciaPartida.guardar(partida, this.rutaPartida.toString());
             salida.println("Partida guardada en " + this.rutaPartida + ".");
         } catch (IOException | IllegalArgumentException | IllegalStateException
                 | ArchivoNoGuardadoException excepcion) {
@@ -684,7 +685,7 @@ public class MenuConsola {
                             + ". Usá la opción 11 para guardar una.");
         } else {
             try {
-                partida.cargar(this.rutaPartida.toString());
+                PersistenciaPartida.cargar(partida, this.rutaPartida.toString());
                 salida.println("Partida cargada desde " + this.rutaPartida + ".");
                 cargada = true;
             } catch (ArchivoNoExistenteException | CampeonNoEncontradoException

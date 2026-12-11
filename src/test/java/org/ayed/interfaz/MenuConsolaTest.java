@@ -6,6 +6,7 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Scanner;
+import org.ayed.persistencia.PersistenciaPartida;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
 import org.ayed.tft.Estadistica;
@@ -226,7 +227,7 @@ class MenuConsolaTest {
                 new Componente("Capa", Estadistica.VIDA, 20));
         Path rutaPartida = carpeta.resolve("partidas").resolve("partida.save");
         Files.createDirectories(rutaPartida.getParent());
-        partida.guardar(rutaPartida.toString());
+        PersistenciaPartida.guardar(partida, rutaPartida.toString());
         Path rutaRegistro = carpeta.resolve("combate.log");
         Files.writeString(rutaRegistro, "historial existente");
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();

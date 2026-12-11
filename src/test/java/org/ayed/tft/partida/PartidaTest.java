@@ -2,6 +2,7 @@ package org.ayed.tft.partida;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import org.ayed.persistencia.PersistenciaPartida;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.combate.Combate;
@@ -147,9 +148,9 @@ class PartidaTest {
         int oroEsperado = ejercito.obtenerOro();
         String ruta = carpeta.resolve("partida.save").toString();
 
-        partida.guardar(ruta);
+        PersistenciaPartida.guardar(partida, ruta);
         Partida cargada = crearPartida(100);
-        cargada.cargar(ruta);
+        PersistenciaPartida.cargar(cargada, ruta);
 
         assertEquals(EstadoPartida.PREPARACION, cargada.obtenerEstado());
         assertEquals(2, cargada.obtenerNivelActual());

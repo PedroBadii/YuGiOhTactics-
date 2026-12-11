@@ -1,5 +1,7 @@
 package org.ayed.tft.ejercito;
 
+import org.ayed.persistencia.ArchivoNoExistenteException;
+import org.ayed.persistencia.PersistenciaEjercito;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.RNGFijo;
@@ -381,8 +383,8 @@ class EjercitoTest {
         int copias = ejercito.obtenerCopiasEnReserva(CAMPEON);
         String ruta = carpeta.resolve("partida.save").toString();
 
-        ejercito.guardar(ruta);
-        Ejercito cargado = Ejercito.cargar(ruta, catalogo, new RNGFijo());
+        PersistenciaEjercito.guardar(ejercito, ruta);
+        Ejercito cargado = PersistenciaEjercito.cargar(ruta, catalogo, new RNGFijo());
 
         assertEquals(oro, cargado.obtenerOro(), "El oro se conserva.");
         assertEquals(2, cargado.obtenerNivel(), "El nivel se conserva.");
@@ -407,9 +409,14 @@ class EjercitoTest {
 
     @Test
     void Guardar_o_cargar_con_argumentos_invalidos_debe_fallar(@TempDir Path carpeta) {
-        assertThrows(IllegalArgumentException.class, () -> ejercito.guardar(null));
-        assertThrows(IllegalArgumentException.class, () -> ejercito.guardar(""));
+        assertThrows(IllegalArgumentException.class,
+                () -> PersistenciaEjercito.guardar(ejercito, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> PersistenciaEjercito.guardar(ejercito, ""));
         assertThrows(ArchivoNoExistenteException.class,
-                () -> Ejercito.cargar(carpeta.resolve("no-existe.save").toString(), catalogo, new RNGFijo()));
+                () -> PersistenciaEjercito.cargar(
+                        carpeta.resolve("no-existe.save").toString(),
+                        catalogo,
+                        new RNGFijo()));
     }
 }
