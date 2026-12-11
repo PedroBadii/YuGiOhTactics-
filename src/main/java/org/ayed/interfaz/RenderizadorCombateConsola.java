@@ -7,9 +7,6 @@ import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.combate.Combate;
-import org.ayed.tft.configuracion.ConfiguracionJuego;
-import org.ayed.tft.sinergia.CalculadoraSinergias;
-import org.ayed.tft.sinergia.Sinergia;
 import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.tablero.Tablero;
 
@@ -29,28 +26,23 @@ public class RenderizadorCombateConsola {
     private static final int FILAS_SINERGIAS_POR_BANDO = 4;
 
     private final PrintStream salida;
-    private final CalculadoraSinergias calculadoraSinergias;
     private final boolean usaAnsi;
     private final VectorDinamico<UnidadIdentificada> unidades;
     private final GeneradorAbreviaturas generadorAbreviaturas;
 
-    public RenderizadorCombateConsola(PrintStream salida, ConfiguracionJuego configuracion) {
+    public RenderizadorCombateConsola(PrintStream salida) {
         this(
                 salida,
-                configuracion,
                 usaAnsiPorDefecto());
     }
 
     RenderizadorCombateConsola(
             PrintStream salida,
-            ConfiguracionJuego configuracion,
             boolean usaAnsi) {
-        if (salida == null || configuracion == null) {
+        if (salida == null) {
             throw new IllegalArgumentException();
         }
         this.salida = salida;
-        this.calculadoraSinergias =
-                new CalculadoraSinergias(configuracion.obtenerSinergias());
         this.usaAnsi = usaAnsi;
         this.unidades = new VectorDinamico<>();
         this.generadorAbreviaturas = new GeneradorAbreviaturas();
@@ -94,7 +86,7 @@ public class RenderizadorCombateConsola {
         dibujarEncabezados(pantalla, nivel, ciclo);
         dibujarTablero(pantalla, tablero);
         dibujarUnidades(pantalla, combate);
-        dibujarSinergias(pantalla);
+        dibujarSinergias(pantalla, combate);
         dibujarEventos(pantalla, eventos);
         mostrarPantalla(pantalla);
     }
@@ -189,21 +181,15 @@ public class RenderizadorCombateConsola {
         }
     }
 
-    private void dibujarSinergias(char[][] pantalla) {
-        VectorDinamico<Campeon> aliados = obtenerCampeones(true);
-        VectorDinamico<Campeon> enemigos = obtenerCampeones(false);
-        VectorDinamico<SinergiaActiva> sinergiasAliadas =
-                this.calculadoraSinergias.calcular(aliados);
-        VectorDinamico<SinergiaActiva> sinergiasEnemigas =
-                this.calculadoraSinergias.calcular(enemigos);
+    private void dibujarSinergias(char[][] pantalla, Combate combate) {
         escribirSinergias(
                 pantalla,
                 FILA_SINERGIAS_ALIADAS + 1,
-                sinergiasAliadas);
+                combate.obtenerSinergiasAliadas());
         escribirSinergias(
                 pantalla,
                 FILA_SINERGIAS_ENEMIGAS + 1,
-                sinergiasEnemigas);
+                combate.obtenerSinergiasEnemigas());
     }
 
     private void escribirSinergias(
@@ -271,17 +257,6 @@ public class RenderizadorCombateConsola {
                 + "(" + activa.obtenerCantidadCampeones() + "):"
                 + signo + bonificacion + " " + estadistica;
         return descripcion;
-    }
-
-    private VectorDinamico<Campeon> obtenerCampeones(boolean aliados) {
-        VectorDinamico<Campeon> campeones = new VectorDinamico<>();
-        for (int i = 0; i < this.unidades.tamanio(); i++) {
-            UnidadIdentificada unidad = this.unidades.obtener(i);
-            if (unidad.esAliada == aliados) {
-                campeones.agregar(unidad.campeon);
-            }
-        }
-        return campeones;
     }
 
     private void dibujarEventos(char[][] pantalla, VectorDinamico<String> eventos) {

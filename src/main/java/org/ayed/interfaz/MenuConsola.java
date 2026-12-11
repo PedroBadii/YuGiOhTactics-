@@ -104,8 +104,7 @@ public class MenuConsola {
         this.partida = partida;
         this.entrada = entrada;
         this.salida = salida;
-        this.renderizadorCombate = new RenderizadorCombateConsola(
-                salida, partida.obtenerConfiguracion());
+        this.renderizadorCombate = new RenderizadorCombateConsola(salida);
         this.registroCombate = registroCombate;
         this.duracionCicloMs = duracionCicloMs;
         this.rutaPartida = rutaPartida;

@@ -218,6 +218,33 @@ public class Combate {
     }
 
     /**
+     * Obtiene las sinergias activas del bando aliado.
+     *
+     * @return una copia de las sinergias aliadas.
+     */
+    public VectorDinamico<SinergiaActiva> obtenerSinergiasAliadas() {
+        return copiarSinergias(this.sinergiasAliadas);
+    }
+
+    /**
+     * Obtiene las sinergias activas del bando enemigo.
+     *
+     * @return una copia de las sinergias enemigas.
+     */
+    public VectorDinamico<SinergiaActiva> obtenerSinergiasEnemigas() {
+        return copiarSinergias(this.sinergiasEnemigas);
+    }
+
+    private VectorDinamico<SinergiaActiva> copiarSinergias(
+            VectorDinamico<SinergiaActiva> sinergias) {
+        VectorDinamico<SinergiaActiva> copia = new VectorDinamico<>();
+        for (int i = 0; i < sinergias.tamanio(); i++) {
+            copia.agregar(sinergias.obtener(i));
+        }
+        return copia;
+    }
+
+    /**
      * Fuerza la victoria del bando original del campeón.
      *
      * @param campeon Campeón cuyo bando gana. No puede ser nulo, ajeno al combate

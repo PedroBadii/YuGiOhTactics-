@@ -33,7 +33,7 @@ class RenderizadorCombateConsolaTest {
             }
         }
         RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
-                new PrintStream(new ByteArrayOutputStream()), configuracion, false);
+                new PrintStream(new ByteArrayOutputStream()), false);
 
         assertTrue(dios != null);
         assertEquals(
@@ -46,7 +46,7 @@ class RenderizadorCombateConsolaTest {
         ConfiguracionJuego configuracion =
                 new CargadorConfiguracion("config-prueba").cargar();
         RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
-                new PrintStream(new ByteArrayOutputStream()), configuracion, false);
+                new PrintStream(new ByteArrayOutputStream()), false);
 
         assertEquals("DRBE", renderizador.generarAbreviaturaBase("DragonBebe"));
         assertEquals("DRBD", renderizador.generarAbreviaturaBase("DragonBlancoDeOjosAzules"));
@@ -83,7 +83,7 @@ class RenderizadorCombateConsolaTest {
 
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
-                new PrintStream(salidaCapturada), configuracion, false);
+                new PrintStream(salidaCapturada), false);
         VectorDinamico<String> eventos = new VectorDinamico<>();
         for (int i = 0; i < 10; i++) {
             eventos.agregar("Evento " + i);
@@ -130,7 +130,7 @@ class RenderizadorCombateConsolaTest {
                 new CargadorConfiguracion("config-prueba").cargar();
         ByteArrayOutputStream salidaCapturada = new ByteArrayOutputStream();
         RenderizadorCombateConsola renderizador = new RenderizadorCombateConsola(
-                new PrintStream(salidaCapturada), configuracion, false);
+                new PrintStream(salidaCapturada), false);
 
         renderizador.separarCiclos();
 
