@@ -29,6 +29,10 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 Los cambios de esta fase siguen locales y sin commit.
 
-## Próximo paso sugerido
+## Decisión sobre el registro de combate
 
-Evaluar si el registro de combate en archivo (`RegistroCombateArchivo`) también debe moverse detrás de un puerto de aplicación/persistencia; hoy sigue siendo una salida de presentación y es el único componente de interfaz que maneja rutas y archivos.
+`RegistroCombateArchivo` queda en `org.ayed.interfaz`: es un registro de texto propio de la consola, no forma parte del estado persistente de la partida ni es un requisito para otras interfaces. Una futura GUI puede no crear estos logs. No se moverá detrás de un puerto común salvo que aparezca la necesidad de compartirlos entre presentaciones.
+
+## Próximo paso
+
+Revisar los casos de uso expuestos por `ServicioPartida`: comprobar que cubran las acciones necesarias, que respeten las etapas de la partida y que sus contratos de éxito/error sean claros para cualquier interfaz. Añadir o ajustar pruebas focalizadas según los hallazgos. No iniciar todavía el trabajo de GUI.

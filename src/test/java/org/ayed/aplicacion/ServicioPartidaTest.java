@@ -12,7 +12,9 @@ import org.ayed.tft.rng.RNGConSemilla;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.function.Executable;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -60,6 +62,61 @@ class ServicioPartidaTest {
 
         assertEquals(CodigoErrorAplicacion.POSICION_INVALIDA, errorVenta.obtenerCodigo());
         assertEquals(CodigoErrorAplicacion.ARCHIVO_NO_EXISTE, errorCarga.obtenerCodigo());
+    }
+
+    @Test
+    void Solo_permite_operaciones_de_preparacion_durante_preparacion_y_no_combate(
+            @TempDir Path carpeta) throws IOException {
+        Partida partida = crearPartida();
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(carpeta.resolve("partida.save")));
+
+        assertEstadoInvalido(servicio::avanzarCiclo);
+        assertEstadoInvalido(servicio::obtenerVistaCombate);
+        assertEstadoInvalido(() -> servicio.obtenerEventosCombateDesde(0));
+        assertEstadoInvalido(servicio::obtenerResultadoUltimoCombate);
+
+        prepararCombate(servicio, partida);
+
+        assertAll(
+                () -> assertEstadoInvalido(() -> servicio.elegirComponenteInicial(0)),
+                () -> assertEstadoInvalido(() -> servicio.reclamarRecompensaDeVictoria(0)),
+                () -> assertEstadoInvalido(() -> servicio.comprar(0)),
+                () -> assertEstadoInvalido(servicio::refrescarTienda),
+                () -> assertEstadoInvalido(() -> servicio.venderDelBanco(0)),
+                () -> assertEstadoInvalido(() -> servicio.desplegar(0, 4, 0)),
+                () -> assertEstadoInvalido(() -> servicio.replegar(4, 0)),
+                () -> assertEstadoInvalido(() -> servicio.combinarObjetos(0, 1)),
+                () -> assertEstadoInvalido(() -> servicio.equiparObjeto(0, 4, 0)),
+                () -> assertEstadoInvalido(() -> servicio.desequiparObjeto(4, 0, 0)),
+                () -> assertEstadoInvalido(servicio::guardarPartida),
+                () -> assertEstadoInvalido(servicio::cargarPartida),
+                () -> assertEstadoInvalido(servicio::iniciarCombate),
+                () -> assertEstadoInvalido(servicio::obtenerResultadoUltimoCombate));
+    }
+
+    @Test
+    void Permite_avanzar_solo_durante_combate_y_conserva_consultas_tras_finalizar(
+            @TempDir Path carpeta) throws IOException {
+        Partida partida = crearPartida();
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(carpeta.resolve("partida.save")));
+        prepararCombate(servicio, partida);
+
+        Campeon aliado = partida.obtenerEjercitoJugador().obtenerDelTablero(4, 0);
+        partida.obtenerCombateActual().forzarVictoria(aliado);
+        servicio.avanzarCiclo();
+
+        assertEquals(EstadoPartidaAplicacion.PREPARACION, servicio.obtenerEstado());
+        assertEstadoInvalido(servicio::avanzarCiclo);
+        assertTrue(servicio.obtenerVistaCombate() != null);
+        assertEquals(
+                ResultadoCombateAplicacion.GANAN_ALIADOS,
+                servicio.obtenerResultadoUltimoCombate());
+        assertTrue(servicio.obtenerEventosCombateDesde(0).stream().anyMatch(evento ->
+                evento instanceof EventoCombateAplicacion.VictoriaForzada));
     }
 
     @Test
@@ -120,6 +177,21 @@ class ServicioPartidaTest {
         VistaPartida vistaRecuperada = recuperado.obtenerVistaPartida();
         assertEquals(3, vistaRecuperada.obtenerInventario().size());
         assertEquals(0, vistaRecuperada.obtenerComponentesInicialesRestantes());
+    }
+
+    private void prepararCombate(ServicioPartida servicio, Partida partida) {
+        servicio.elegirComponenteInicial(0);
+        servicio.elegirComponenteInicial(1);
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        ejercito.agregarOro(100);
+        servicio.comprar(0);
+        servicio.desplegar(0, 4, 0);
+        servicio.iniciarCombate();
+    }
+
+    private void assertEstadoInvalido(Executable operacion) {
+        FalloAplicacion error = assertThrows(FalloAplicacion.class, operacion);
+        assertEquals(CodigoErrorAplicacion.ESTADO_INVALIDO, error.obtenerCodigo());
     }
 
     private Partida crearPartida() throws IOException {

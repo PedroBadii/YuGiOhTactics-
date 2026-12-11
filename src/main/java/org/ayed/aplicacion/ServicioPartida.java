@@ -37,6 +37,12 @@ import org.ayed.tft.tienda.OfertaVaciaException;
  * <p>
  * Esta capa coordina el dominio y el repositorio para que cualquier interfaz
  * ejecute los mismos casos de uso sin duplicar reglas.
+ * <p>
+ * La selección de componentes, las operaciones del ejército, el guardado,
+ * la carga y el inicio de combate solo se permiten en preparación. Avanzar
+ * ciclos solo se permite durante un combate. Las consultas de la partida y
+ * del repositorio están disponibles en cualquier etapa; las consultas de
+ * combate requieren que se haya iniciado uno.
  */
 public class ServicioPartida {
     private final Partida partida;
@@ -49,11 +55,18 @@ public class ServicioPartida {
      *
      * @param partida Partida sobre la que se van a ejecutar los casos de uso.
      *                No puede ser nula.
-     * @throws IllegalArgumentException si la partida es nula.
+     * @param repositorioPartidas Repositorio para cargar y guardar la partida.
+     *                            No puede ser nulo.
+     * @throws IllegalArgumentException si la partida o el repositorio son nulos,
+     *                                  o si la partida no está en preparación.
      */
     public ServicioPartida(Partida partida, RepositorioPartidas repositorioPartidas) {
         if (partida == null || repositorioPartidas == null) {
             throw new IllegalArgumentException();
+        }
+        if (partida.obtenerEstado() != EstadoPartida.PREPARACION) {
+            throw new IllegalArgumentException(
+                    "El servicio debe crearse durante la preparación.");
         }
         this.partida = partida;
         this.repositorioPartidas = repositorioPartidas;
@@ -135,7 +148,7 @@ public class ServicioPartida {
      * @return el estado visible del combate.
      */
     public VistaCombate obtenerVistaCombate() {
-        Combate combate = this.partida.obtenerCombateActual();
+        Combate combate = ejecutarConsulta(this.partida::obtenerCombateActual);
         Tablero tablero = combate.obtenerTablero();
         List<List<Integer>> casillas = crearCasillasVacias(
                 tablero.obtenerFilas(), tablero.obtenerColumnas());
@@ -206,6 +219,7 @@ public class ServicioPartida {
 
     public void elegirComponenteInicial(int indice) {
         ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
             Componente componente =
                     this.partida.obtenerConfiguracion().obtenerComponentes().obtener(indice);
             this.partida.elegirComponenteInicial(componente);
@@ -214,6 +228,7 @@ public class ServicioPartida {
 
     public void reclamarRecompensaDeVictoria(int indice) {
         ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
             Componente componente =
                     this.partida.obtenerConfiguracion().obtenerComponentes().obtener(indice);
             this.partida.reclamarRecompensaDeVictoria(componente);
@@ -221,41 +236,64 @@ public class ServicioPartida {
     }
 
     public void comprar(int oferta) {
-        ejecutarCasoDeUso(() -> this.partida.obtenerEjercitoJugador().comprar(oferta));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().comprar(oferta);
+        });
     }
 
     public void refrescarTienda() {
-        ejecutarCasoDeUso(() -> this.partida.obtenerEjercitoJugador().refrescarTienda());
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().refrescarTienda();
+        });
     }
 
     public void venderDelBanco(int indice) {
-        ejecutarCasoDeUso(() -> this.partida.obtenerEjercitoJugador().venderDelBanco(indice));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().venderDelBanco(indice);
+        });
     }
 
     public void desplegar(int indiceBanco, int fila, int columna) {
-        ejecutarCasoDeUso(
-                () -> this.partida.obtenerEjercitoJugador().desplegar(indiceBanco, fila, columna));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().desplegar(indiceBanco, fila, columna);
+        });
     }
 
     public void replegar(int fila, int columna) {
-        ejecutarCasoDeUso(() -> this.partida.obtenerEjercitoJugador().replegar(fila, columna));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().replegar(fila, columna);
+        });
     }
 
     public void combinarObjetos(int primero, int segundo) {
-        ejecutarCasoDeUso(() -> this.partida.obtenerEjercitoJugador().combinarObjetosInventario(
-                primero,
-                segundo,
-                this.partida.obtenerConfiguracion().obtenerCombinador()));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().combinarObjetosInventario(
+                    primero,
+                    segundo,
+                    this.partida.obtenerConfiguracion().obtenerCombinador());
+        });
     }
 
     public void equiparObjeto(int indiceObjeto, int fila, int columna) {
-        ejecutarCasoDeUso(() -> this.partida.obtenerEjercitoJugador().equiparDesdeInventario(
-                indiceObjeto, fila, columna));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().equiparDesdeInventario(
+                    indiceObjeto, fila, columna);
+        });
     }
 
     public void desequiparObjeto(int fila, int columna, int indiceObjeto) {
-        ejecutarCasoDeUso(() -> this.partida.obtenerEjercitoJugador().desequiparAlInventario(
-                fila, columna, indiceObjeto));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().desequiparAlInventario(
+                    fila, columna, indiceObjeto);
+        });
     }
 
     public boolean hayPartidaGuardada() {
@@ -264,11 +302,15 @@ public class ServicioPartida {
     }
 
     public void guardarPartida() {
-        ejecutarCasoDeUso(() -> this.repositorioPartidas.guardar(this.partida));
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.repositorioPartidas.guardar(this.partida);
+        });
     }
 
     public void cargarPartida() {
         ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
             this.repositorioPartidas.cargar(this.partida);
             limpiarIdentidadesCombate();
         });
@@ -276,13 +318,17 @@ public class ServicioPartida {
 
     public void iniciarCombate() {
         ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
             this.partida.iniciarCombate();
             capturarIdentidadesCombate();
         });
     }
 
     public void avanzarCiclo() {
-        ejecutarCasoDeUso(this.partida::avanzar);
+        ejecutarCasoDeUso(() -> {
+            exigirCombateEnCurso();
+            this.partida.avanzar();
+        });
     }
 
     public List<EventoCombateAplicacion> obtenerEventosCombateDesde(int indice) {
@@ -319,6 +365,24 @@ public class ServicioPartida {
             case EMPATE -> ResultadoCombateAplicacion.EMPATE;
         };
         return convertido;
+    }
+
+    private void exigirPreparacion() {
+        exigirEtapa(EstadoPartidaAplicacion.PREPARACION);
+    }
+
+    private void exigirCombateEnCurso() {
+        exigirEtapa(EstadoPartidaAplicacion.COMBATE);
+    }
+
+    private void exigirEtapa(EstadoPartidaAplicacion esperada) {
+        EstadoPartidaAplicacion actual = obtenerEstado();
+        if (actual != esperada) {
+            throw new FalloAplicacion(
+                    CodigoErrorAplicacion.ESTADO_INVALIDO,
+                    new IllegalStateException(
+                            "La operación requiere la etapa " + esperada + "."));
+        }
     }
 
     private EventoCombateAplicacion convertirEvento(EventoCombate evento) {
