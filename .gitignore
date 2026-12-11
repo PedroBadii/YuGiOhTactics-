@@ -45,7 +45,5 @@ build/
 !src/main/resources/config/*.csv
 !src/test/resources/**/*.csv
 
-.github/copilot-instructions.md
-enunciado
 logs/
 partidas/
