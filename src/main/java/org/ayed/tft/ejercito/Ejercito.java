@@ -50,8 +50,7 @@ public class Ejercito {
     private VectorDinamico<Objeto> inventario;
     private int oro;
 
-    private final int ORO_PARA_REFRESCAR = 2;
-    private final int MAXIMA_FILA_JUGADOR = 4;
+    private static final int ORO_PARA_REFRESCAR = 2;
 
     /**
      * Constructor de Ejercito.
@@ -309,7 +308,7 @@ public class Ejercito {
         if (!tablero.esPosicionValida(fila, columna) || tablero.obtener(fila, columna) == null) {
             throw new PosicionInvalidaException();
         }
-        if (fila < (tablero.obtenerFilas() / 2)) {
+        if (fila < tablero.obtenerPrimeraFilaAliada()) {
             throw new ZonaNoPermitidaException();
         }
 
@@ -335,6 +334,15 @@ public class Ejercito {
     }
 
     /**
+     * Obtiene el costo en oro de refrescar la tienda.
+     *
+     * @return el costo de refresco.
+     */
+    public int obtenerCostoRefresco() {
+        return ORO_PARA_REFRESCAR;
+    }
+
+    /**
      * Mueve un campeón del banco a una celda del tablero.
      *
      * @param indiceBanco Posición del banco.
@@ -352,7 +360,7 @@ public class Ejercito {
                 || indiceBanco >= banco.obtenerCapacidad() || banco.obtener(indiceBanco) == null) {
             throw new PosicionInvalidaException();
         }
-        if (fila < (tablero.obtenerFilas() / 2)) {
+        if (fila < tablero.obtenerPrimeraFilaAliada()) {
             throw new ZonaNoPermitidaException();
         }
         if (tablero.obtener(fila, columna) != null) {
@@ -380,7 +388,7 @@ public class Ejercito {
         if (!tablero.esPosicionValida(fila, columna)) {
             throw new PosicionInvalidaException();
         }
-        if (fila < (tablero.obtenerFilas() / 2)) {
+        if (fila < tablero.obtenerPrimeraFilaAliada()) {
             throw new ZonaNoPermitidaException();
         }
         if (banco.obtenerCapacidad() == banco.obtenerCantidad()) {
@@ -462,7 +470,7 @@ public class Ejercito {
             throw new PosicionInvalidaException();
         }
 
-        if (fila < (tablero.obtenerFilas() / 2)) {
+        if (fila < tablero.obtenerPrimeraFilaAliada()) {
             throw new ZonaNoPermitidaException();
         }
 
@@ -491,7 +499,7 @@ public class Ejercito {
         if (!tablero.esPosicionValida(fila, columna)) {
             throw new PosicionInvalidaException();
         }
-        if (fila < (tablero.obtenerFilas() / 2)) {
+        if (fila < tablero.obtenerPrimeraFilaAliada()) {
             throw new ZonaNoPermitidaException();
         }
         Campeon campeon = tablero.obtener(fila, columna);
@@ -566,6 +574,15 @@ public class Ejercito {
      */
     public int obtenerColumnasDelTablero() {
         return tablero.obtenerColumnas();
+    }
+
+    /**
+     * Obtiene la primera fila de la zona aliada del tablero.
+     *
+     * @return la primera fila aliada.
+     */
+    public int obtenerPrimeraFilaAliada() {
+        return tablero.obtenerPrimeraFilaAliada();
     }
 
     /**

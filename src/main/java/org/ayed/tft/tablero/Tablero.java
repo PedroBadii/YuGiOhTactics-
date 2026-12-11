@@ -149,6 +149,15 @@ public class Tablero {
     }
 
     /**
+     * Obtiene la primera fila de la zona aliada (la mitad inferior del tablero).
+     *
+     * @return la primera fila aliada.
+     */
+    public int obtenerPrimeraFilaAliada() {
+        return this.filas / 2;
+    }
+
+    /**
      * Obtiene la cantidad de columnas del tablero.
      *
      * @return la cantidad de columnas.

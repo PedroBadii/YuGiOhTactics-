@@ -293,7 +293,7 @@ public class RenderizadorCombateConsola {
     }
 
     private void registrarUnidades(Tablero tablero) {
-        int primeraFilaAliada = tablero.obtenerFilas() / 2;
+        int primeraFilaAliada = tablero.obtenerPrimeraFilaAliada();
         for (int fila = 0; fila < tablero.obtenerFilas(); fila++) {
             for (int columna = 0; columna < tablero.obtenerColumnas(); columna++) {
                 Campeon campeon = tablero.obtener(fila, columna);

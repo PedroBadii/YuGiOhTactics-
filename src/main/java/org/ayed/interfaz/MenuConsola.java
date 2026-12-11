@@ -23,7 +23,6 @@ import org.ayed.tft.objeto.CombinacionNoEncontradaException;
 import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.partida.EstadoPartida;
 import org.ayed.tft.partida.Partida;
-import org.ayed.tft.sinergia.CalculadoraSinergias;
 import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.tablero.EspacioOcupadoException;
 import org.ayed.tft.tablero.Tablero;
@@ -34,12 +33,10 @@ import org.ayed.tft.tienda.CampeonNoEncontradoException;
  * Interfaz de texto para preparar ejércitos y jugar la partida.
  */
 public class MenuConsola {
-    private static final int CANTIDAD_COMPONENTES_INICIALES = 2;
     private static final long DURACION_CICLO_MS_PREDETERMINADA = 1000;
     private static final long DURACION_RESULTADO_MS = 1000;
     private static final int ANCHO_PANEL_TABLERO = 59;
     private static final Path RUTA_PARTIDA = Path.of("partidas", "partida.save");
-    private static final int ORO_PARA_REFRESCAR = 2;
 
     private final Partida partida;
     private final Scanner entrada;
@@ -168,7 +165,7 @@ public class MenuConsola {
 
     private boolean seleccionarComponentesIniciales() {
         boolean continuar = true;
-        for (int i = 0; i < CANTIDAD_COMPONENTES_INICIALES && continuar; i++) {
+        for (int i = 0; i < partida.obtenerComponentesIniciales() && continuar; i++) {
             mostrarComponentes();
             int indice = leerIndice(
                     1,
@@ -214,7 +211,7 @@ public class MenuConsola {
         mostrarTableroYBanco(ejercito, abreviaturas);
         mostrarPanelesInferiores(ejercito, abreviaturas);
         salida.println();
-        salida.println("1 Comprar  2 Refrescar (" + ORO_PARA_REFRESCAR + " oro)"
+        salida.println("1 Comprar  2 Refrescar (" + ejercito.obtenerCostoRefresco() + " oro)"
                 + "  3 Vender  4 Desplegar  5 Replegar");
         salida.println("6 Combinar componentes  7 Equipar objeto  8 Desequipar objeto");
         salida.println("9 Combatir  10 Ver sinergias  11 Guardar partida"
@@ -305,7 +302,7 @@ public class MenuConsola {
         lineas.agregar("Campeones desplegados:");
         String campeonPendiente = null;
         int cantidadCampeones = 0;
-        for (int fila = ejercito.obtenerFilasDelTablero() / 2;
+        for (int fila = ejercito.obtenerPrimeraFilaAliada();
                 fila < ejercito.obtenerFilasDelTablero();
                 fila++) {
             for (int columna = 0;
@@ -522,7 +519,7 @@ public class MenuConsola {
         int indice = leerIndice(1, ejercito.obtenerCapacidadDelBanco(), "Campeón del banco: ");
         if (indice >= 0) {
             int fila = leerCoordenada(
-                    ejercito.obtenerFilasDelTablero() / 2,
+                    ejercito.obtenerPrimeraFilaAliada(),
                     ejercito.obtenerFilasDelTablero() - 1,
                     "Fila aliada: ");
             int columna = leerCoordenada(
@@ -542,7 +539,7 @@ public class MenuConsola {
     private void replegarCampeon() {
         Ejercito ejercito = partida.obtenerEjercitoJugador();
         int fila = leerCoordenada(
-                ejercito.obtenerFilasDelTablero() / 2,
+                ejercito.obtenerPrimeraFilaAliada(),
                 ejercito.obtenerFilasDelTablero() - 1,
                 "Fila del campeón: ");
         int columna = leerCoordenada(
@@ -592,7 +589,7 @@ public class MenuConsola {
             int indiceObjeto = leerIndice(
                     1, ejercito.obtenerCantidadObjetos(), "Objeto a equipar: ");
             int fila = leerCoordenada(
-                    ejercito.obtenerFilasDelTablero() / 2,
+                    ejercito.obtenerPrimeraFilaAliada(),
                     ejercito.obtenerFilasDelTablero() - 1,
                     "Fila del campeón: ");
             int columna = leerCoordenada(
@@ -612,7 +609,7 @@ public class MenuConsola {
     private void desequiparObjeto() {
         Ejercito ejercito = partida.obtenerEjercitoJugador();
         int fila = leerCoordenada(
-                ejercito.obtenerFilasDelTablero() / 2,
+                ejercito.obtenerPrimeraFilaAliada(),
                 ejercito.obtenerFilasDelTablero() - 1,
                 "Fila del campeón: ");
         int columna = leerCoordenada(
@@ -647,20 +644,7 @@ public class MenuConsola {
     }
 
     private void mostrarSinergiasAliadas() {
-        VectorDinamico<Campeon> campeones = new VectorDinamico<>();
-        Ejercito ejercito = partida.obtenerEjercitoJugador();
-        int primeraFilaAliada = ejercito.obtenerFilasDelTablero() / 2;
-        for (int fila = primeraFilaAliada; fila < ejercito.obtenerFilasDelTablero(); fila++) {
-            for (int columna = 0; columna < ejercito.obtenerColumnasDelTablero(); columna++) {
-                Campeon campeon = ejercito.obtenerDelTablero(fila, columna);
-                if (campeon != null) {
-                    campeones.agregar(campeon);
-                }
-            }
-        }
-        VectorDinamico<SinergiaActiva> activas =
-                new CalculadoraSinergias(
-                        partida.obtenerConfiguracion().obtenerSinergias()).calcular(campeones);
+        VectorDinamico<SinergiaActiva> activas = partida.obtenerSinergiasAliadas();
         salida.println("Sinergias aliadas:");
         if (activas.tamanio() == 0) {
             salida.println("  Ninguna activa.");
@@ -921,22 +905,9 @@ public class MenuConsola {
         return numero;
     }
 
-    private String leerTexto(String mensaje) {
-        String texto = "";
-        if (!finEntrada) {
-            salida.print(mensaje);
-            if (entrada.hasNextLine()) {
-                texto = entrada.nextLine().trim();
-            } else {
-                finEntrada = true;
-            }
-        }
-        return texto;
-    }
-
     private void mostrarFinPartida() {
         if (partida.obtenerEstado() == EstadoPartida.COMPLETADA) {
-            salida.println("¡Completaste los diez combates!");
+            salida.println("¡Completaste los " + partida.obtenerMaximoCombates() + " combates!");
         } else if (partida.obtenerEstado() == EstadoPartida.PERDIDA) {
             salida.println("Partida finalizada. Podés comenzar otra partida.");
         } else if (finEntrada) {

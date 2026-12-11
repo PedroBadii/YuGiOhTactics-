@@ -13,6 +13,7 @@ import org.ayed.tft.ejercito.Ejercito;
 import org.ayed.tft.ejercito.ArchivoNoGuardadoException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.sinergia.CalculadoraSinergias;
+import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.tablero.Tablero;
 import org.ayed.tft.tienda.Tienda;
 
@@ -24,6 +25,7 @@ public class Partida {
     private static final int COLUMNAS_TABLERO = 8;
     private static final int CAPACIDAD_BANCO = 9;
     private static final int MAXIMO_COMBATES = 10;
+    private static final int COMPONENTES_INICIALES = 2;
     private static final int ORO_INICIAL = 10;
     private static final int[] ORO_POR_VICTORIA =
             {20, 25, 30, 40, 50, 65, 80, 100, 120, 145};
@@ -130,10 +132,54 @@ public class Partida {
     }
 
     /**
+     * Calcula las sinergias activas de los campeones aliados desplegados.
+     *
+     * @return las sinergias activas del ejército aliado.
+     */
+    public VectorDinamico<SinergiaActiva> obtenerSinergiasAliadas() {
+        VectorDinamico<Campeon> aliados = new VectorDinamico<>();
+        int primeraFilaAliada = this.ejercitoJugador.obtenerPrimeraFilaAliada();
+        for (int fila = primeraFilaAliada;
+                fila < this.ejercitoJugador.obtenerFilasDelTablero();
+                fila++) {
+            for (int columna = 0;
+                    columna < this.ejercitoJugador.obtenerColumnasDelTablero();
+                    columna++) {
+                Campeon campeon = this.ejercitoJugador.obtenerDelTablero(fila, columna);
+                if (campeon != null) {
+                    aliados.agregar(campeon);
+                }
+            }
+        }
+        CalculadoraSinergias calculadora =
+                new CalculadoraSinergias(this.configuracion.obtenerSinergias());
+        VectorDinamico<SinergiaActiva> activas = calculadora.calcular(aliados);
+        return activas;
+    }
+
+    /**
      * Obtiene el nivel/combate que se está preparando.
      */
     public int obtenerNivelActual() {
         return this.nivelActual;
+    }
+
+    /**
+     * Obtiene la cantidad máxima de combates de una partida.
+     *
+     * @return la cantidad máxima de combates.
+     */
+    public int obtenerMaximoCombates() {
+        return MAXIMO_COMBATES;
+    }
+
+    /**
+     * Obtiene la cantidad de componentes iniciales que elige el jugador.
+     *
+     * @return la cantidad de componentes iniciales.
+     */
+    public int obtenerComponentesIniciales() {
+        return COMPONENTES_INICIALES;
     }
 
     /**
