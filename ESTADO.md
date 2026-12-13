@@ -6,9 +6,9 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 ## Rama
 
-- Rama actual: `main`.
-- Los recursos de `docs` ya están en el commit `726ae54`.
-- Los cambios de esta revisión siguen locales y sin commit.
+- Rama actual: `interfaz`.
+- La preparación de la capa de aplicación está en el commit `81e299c`.
+- La actualización del diseño y `docs/Sprites/Menu.jpeg` siguen pendientes de agregar/commitear.
 
 ## Trabajo completado
 
@@ -23,6 +23,9 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 - Los errores de archivos ahora se traducen en `RepositorioPartidasArchivo`; `org.ayed.aplicacion` ya no importa clases de `org.ayed.persistencia`.
 - Los eventos de aplicación que refieren a campeones incluyen identificadores que corresponden a `VistaCombate.Unidad`; se conservan los nombres para los registros.
 - Las vistas de preparación y combate proyectan vida, daño, rango, cadencia y estadísticas de maná efectivas, además de maná actual, habilidad y objetos equipados. En combate se consultan los valores efectivos del dominio, incluidas sus bonificaciones.
+- El flujo acordado es `Start` → menú (*Nueva Partida* / *Cargar*) → selección de componentes para partida nueva → preparación.
+- `Start.jpeg` y `Menu.jpeg` miden `1152x864` (4:3), proporción compatible con la resolución virtual `800x600`.
+- `Start.mp3` comienza en la pantalla Start y continúa sin reiniciarse en el menú principal. Las pantallas no deben detener ni recrear esa reproducción.
 
 ## Validación
 
@@ -32,7 +35,7 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 ## Estado
 
-Los cambios de preparación para la GUI siguen locales y sin commit.
+La rama `interfaz` está lista para iniciar la GUI. La imagen `Menu.jpeg` y la actualización de `DISENIO_GUI.md` aún están sin commit.
 
 ## Decisión sobre el registro de combate
 
@@ -40,4 +43,4 @@ Los cambios de preparación para la GUI siguen locales y sin commit.
 
 ## Próximo paso
 
-Comenzar la GUI por la pantalla de inicio y su música, y conectar el botón Start con la selección de componentes usando `ServicioPartida`. `Main` puede crear e inyectar el servicio antes de abrir la GUI; las pantallas y la música siguen siendo responsabilidad de presentación.
+Agregar LibGDX y el punto de entrada de escritorio; crear la ventana con `FitViewport` virtual `800x600`. Luego implementar Start y menú usando los fondos existentes, manteniendo una sola reproducción de `Start.mp3` durante la transición. Los botones serán elementos de interfaz, no parte de las imágenes. *Nueva Partida* y *Cargar* se conectarán a `ServicioPartida`; la música y las pantallas seguirán siendo responsabilidad de presentación.

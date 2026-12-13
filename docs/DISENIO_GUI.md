@@ -4,6 +4,7 @@
 
 * **Motor gráfico:** LibGDX en Java 21 (integrado en Maven, conectado exclusivamente a la capa `org.ayed.aplicacion` / `ServicioPartida`).
 * **Resolución virtual:** `800x600` (relación de aspecto 4:3 retro), con escalado de texturas `Nearest` para conservar píxeles nítidos sin suavizado.
+* **Fondos Start y menú:** `Start.jpeg` y `Menu.jpeg` son de `1152x864` (4:3), por lo que conservan la proporción de la resolución virtual; se escalan sin estirar ni recortar.
 * **Identidad visual (estilo *Yu-Gi-Oh! Forbidden Memories*):**
     * Paneles y ventanas con fondo azul oscuro y marcos tallados en piedra egipcia (implementados con `NinePatch` en LibGDX para no deformar esquinas).
     * Tipografía bitmap pixelada de alto contraste y efectos de sonido/sprites extraídos del juego original.
@@ -11,10 +12,14 @@
     * **Tienda y Banca:** Cartas rectangulares completas (retrato, nombre, costo, estrellas `1★/2★/3★`, Estrella Guardiana y estadísticas clave).
     * **Tablero 8x8:** Fichas cuadradas (retrato del monstruo, ícono de Estrella Guardiana, barra de vida y maná, y marco diferenciado por bando: azul/celeste para aliados, rojo/bordó para enemigos).
 * **Controles:** Selección por dos clics (clic en origen + clic en destino) para mover, desplegar, comprar y equipar objetos.
-* **Flujo de pantallas (3 pantallas):**
-    1. **Menú Inicial:** Título, *Nueva Partida* (elección de 2 componentes iniciales) y *Cargar Partida*.
-    2. **Arena Principal:** Pantalla única de preparación y combate automático.
-    3. **Fin de Partida:** Pantalla de *Victoria* (combate 10 completado) o *Derrota*, con regreso al menú.
+* **Flujo de pantallas:**
+    1. **Start:** Muestra `docs/Sprites/Start.jpeg` y reproduce `docs/Musica/Start.mp3`. Al presionar Enter o activar Start con clic/toque, avanza al menú sin reiniciar ni detener la música.
+    2. **Menú Principal:** Muestra `docs/Sprites/Menu.jpeg` con las opciones *Nueva Partida* y *Cargar Partida*. La misma reproducción de `Start.mp3` continúa desde la pantalla Start.
+    3. **Nueva Partida:** Permite elegir los dos componentes iniciales y luego pasa a la arena en preparación. *Cargar Partida* pasa directamente a la preparación guardada.
+    4. **Arena Principal:** Pantalla única de preparación y combate automático.
+    5. **Fin de Partida:** Pantalla de *Victoria* (combate 10 completado) o *Derrota*, con regreso al menú.
+
+* **Música:** `Start.mp3` se reproduce desde la pantalla Start y continúa sin interrupción durante el menú principal. La reproducción debe sobrevivir al cambio de pantalla; las pantallas no deben reiniciarla ni detenerla al cambiar. Al elegir una partida nueva, la interfaz cambia a la música de selección de componentes y luego a la de preparación. Al cargar una partida, cambia directamente a la música de preparación.
 
 ## 2. Distribución Espacial de la Arena Principal (`800x600`)
 
