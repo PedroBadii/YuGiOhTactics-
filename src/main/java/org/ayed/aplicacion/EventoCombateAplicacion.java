@@ -2,6 +2,9 @@ package org.ayed.aplicacion;
 
 /**
  * Evento de combate proyectado para su presentación, sin referencias al dominio.
+ * Los identificadores de campeón coinciden con los de {@link VistaCombate.Unidad}
+ * y son válidos durante el combate actual. Un identificador opcional es nulo
+ * cuando el evento no tiene objetivo.
  */
 public sealed interface EventoCombateAplicacion permits
         EventoCombateAplicacion.VictoriaForzada,
@@ -17,7 +20,7 @@ public sealed interface EventoCombateAplicacion permits
         EventoCombateAplicacion.ContribucionSinergia,
         EventoCombateAplicacion.ResultadoCombate {
 
-    record VictoriaForzada(String campeon, boolean aliado)
+    record VictoriaForzada(String campeon, boolean aliado, int identificadorCampeon)
             implements EventoCombateAplicacion {
     }
 
@@ -27,7 +30,9 @@ public sealed interface EventoCombateAplicacion permits
             String objetivo,
             int danio,
             int vidaActual,
-            int vidaMaxima) implements EventoCombateAplicacion {
+            int vidaMaxima,
+            int identificadorAtacante,
+            int identificadorObjetivo) implements EventoCombateAplicacion {
     }
 
     record Movimiento(
@@ -35,18 +40,26 @@ public sealed interface EventoCombateAplicacion permits
             String campeon,
             Posicion origen,
             Posicion destino,
-            String objetivo) implements EventoCombateAplicacion {
+            String objetivo,
+            int identificadorCampeon,
+            int identificadorObjetivo) implements EventoCombateAplicacion {
     }
 
-    record SinCamino(int ciclo, String campeon, String objetivo)
-            implements EventoCombateAplicacion {
+    record SinCamino(
+            int ciclo,
+            String campeon,
+            String objetivo,
+            int identificadorCampeon,
+            int identificadorObjetivo) implements EventoCombateAplicacion {
     }
 
     record HabilidadLanzada(
             int ciclo,
             String lanzador,
             String habilidad,
-            String objetivo) implements EventoCombateAplicacion {
+            String objetivo,
+            int identificadorLanzador,
+            Integer identificadorObjetivo) implements EventoCombateAplicacion {
     }
 
     record HabilidadSinEfecto(int ciclo, String habilidad)
@@ -60,7 +73,9 @@ public sealed interface EventoCombateAplicacion permits
             String afectado,
             int danio,
             int vidaActual,
-            int vidaMaxima) implements EventoCombateAplicacion {
+            int vidaMaxima,
+            int identificadorLanzador,
+            int identificadorAfectado) implements EventoCombateAplicacion {
     }
 
     record CuracionPorHabilidad(
@@ -70,7 +85,9 @@ public sealed interface EventoCombateAplicacion permits
             String afectado,
             int curacion,
             int vidaActual,
-            int vidaMaxima) implements EventoCombateAplicacion {
+            int vidaMaxima,
+            int identificadorLanzador,
+            int identificadorAfectado) implements EventoCombateAplicacion {
     }
 
     record CambioMana(
@@ -80,10 +97,12 @@ public sealed interface EventoCombateAplicacion permits
             String motivo,
             String habilidad,
             int manaActual,
-            int manaMaximo) implements EventoCombateAplicacion {
+            int manaMaximo,
+            int identificadorCampeon) implements EventoCombateAplicacion {
     }
 
-    record Derrota(int ciclo, String campeon) implements EventoCombateAplicacion {
+    record Derrota(int ciclo, String campeon, int identificadorCampeon)
+            implements EventoCombateAplicacion {
     }
 
     record ContribucionSinergia(
@@ -93,7 +112,9 @@ public sealed interface EventoCombateAplicacion permits
             int bonificacion,
             String motivo,
             String objetivo,
-            int valorContexto) implements EventoCombateAplicacion {
+            int valorContexto,
+            int identificadorCampeon,
+            Integer identificadorObjetivo) implements EventoCombateAplicacion {
     }
 
     record ResultadoCombate(ResultadoCombateAplicacion resultado)

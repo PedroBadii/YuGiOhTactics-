@@ -74,10 +74,23 @@ public final class VistaCombate {
             boolean aliada,
             String nombre,
             String abreviatura,
+            String rareza,
+            int estrellas,
             int vidaActual,
-            int vidaMaxima,
+            int manaActual,
             String tipo,
             String estrellaGuardiana,
+            String habilidad,
+            EstadisticasCampeon estadisticas,
+            List<String> objetos,
             boolean viva) {
+        public Unidad {
+            objetos = List.copyOf(objetos);
+        }
+
+        public int vidaMaxima() {
+            int vidaMaxima = this.estadisticas.vidaMaxima();
+            return vidaMaxima;
+        }
     }
 }

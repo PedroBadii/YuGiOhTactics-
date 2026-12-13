@@ -17,9 +17,12 @@ class FormateadorEventosTest {
                         "Atacante",
                         new EventoCombateAplicacion.Posicion(6, 0),
                         new EventoCombateAplicacion.Posicion(6, 1),
-                        "Enemigo"));
+                        "Enemigo",
+                        -1,
+                        -1));
         String sinCamino = FormateadorEventos.formatear(
-                new EventoCombateAplicacion.SinCamino(4, "Atacante", "Enemigo"));
+                new EventoCombateAplicacion.SinCamino(
+                        4, "Atacante", "Enemigo", -1, -1));
 
         assertEquals(
                 "Ciclo 3: Atacante se mueve de (6, 0) a (6, 1) para acercarse a Enemigo.",
@@ -38,7 +41,8 @@ class FormateadorEventosTest {
                 "AL_LANZAR_HABILIDAD",
                 "DANIO_DIRECTO",
                 0,
-                10));
+                10,
+                -1));
         String contribucion = FormateadorEventos.formatear(
                 new EventoCombateAplicacion.ContribucionSinergia(
                         "Atacante",
@@ -47,7 +51,9 @@ class FormateadorEventosTest {
                         2,
                         "DANIO_ATAQUE_CONTRA",
                         "Atacante",
-                        0));
+                        0,
+                        -1,
+                        -1));
 
         assertEquals(
                 "Ciclo 2: Atacante pierde 1 de maná al lanzar Daño directo (0/10).",
@@ -60,9 +66,9 @@ class FormateadorEventosTest {
     @Test
     void Describe_victoria_forzada_derrota_y_resultado() {
         String victoria = FormateadorEventos.formatear(
-                new EventoCombateAplicacion.VictoriaForzada("Exodia", true));
+                new EventoCombateAplicacion.VictoriaForzada("Exodia", true, -1));
         String derrota = FormateadorEventos.formatear(
-                new EventoCombateAplicacion.Derrota(5, "Exodia"));
+                new EventoCombateAplicacion.Derrota(5, "Exodia", -1));
         String resultado = FormateadorEventos.formatear(
                 new EventoCombateAplicacion.ResultadoCombate(
                         ResultadoCombateAplicacion.GANAN_ENEMIGOS));

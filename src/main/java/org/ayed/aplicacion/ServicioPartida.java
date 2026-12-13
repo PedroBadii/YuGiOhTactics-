@@ -4,8 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
-import org.ayed.persistencia.ArchivoNoExistenteException;
-import org.ayed.persistencia.ArchivoNoGuardadoException;
+import java.util.function.ToIntFunction;
 import org.ayed.tda.matriz.IndiceNoValidoException;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tda.vector.IndiceFueraDeRangoException;
@@ -185,10 +184,17 @@ public class ServicioPartida {
                     this.equiposDelCombate.obtener(indice),
                     campeon.obtenerNombre(),
                     campeon.obtenerAbreviatura(),
+                    campeon.obtenerRareza().toString(),
+                    campeon.obtenerEstrellas(),
                     campeon.obtenerVidaActual(),
-                    combate.obtenerEstadisticaEfectiva(campeon, Estadistica.VIDA),
+                    campeon.obtenerMana(),
                     obtenerNombreTipo(campeon),
                     obtenerNombreEstrellaGuardiana(campeon),
+                    obtenerNombreHabilidad(campeon),
+                    crearEstadisticasCampeon(
+                            estadistica ->
+                                    combate.obtenerEstadisticaEfectiva(campeon, estadistica)),
+                    obtenerNombresObjetos(campeon),
                     campeon.estaVivo()));
         }
         List<VistaPartida.Sinergia> sinergiasAliadas =
@@ -538,91 +544,106 @@ public class ServicioPartida {
     }
 
     private EventoCombateAplicacion convertirEvento(EventoCombate evento) {
-        EventoCombateAplicacion convertido;
-        if (evento instanceof EventoCombate.VictoriaForzada victoria) {
-            convertido = new EventoCombateAplicacion.VictoriaForzada(
-                    victoria.campeon().obtenerNombre(),
-                    victoria.aliado());
-        } else if (evento instanceof EventoCombate.Ataque ataque) {
-            convertido = new EventoCombateAplicacion.Ataque(
-                    ataque.ciclo(),
-                    ataque.atacante().obtenerNombre(),
-                    ataque.objetivo().obtenerNombre(),
-                    ataque.danio(),
-                    ataque.vidaActual(),
-                    ataque.vidaMaxima());
-        } else if (evento instanceof EventoCombate.Movimiento movimiento) {
-            convertido = new EventoCombateAplicacion.Movimiento(
-                    movimiento.ciclo(),
-                    movimiento.campeon().obtenerNombre(),
-                    convertirPosicion(movimiento.origen()),
-                    convertirPosicion(movimiento.destino()),
-                    movimiento.objetivo().obtenerNombre());
-        } else if (evento instanceof EventoCombate.SinCamino sinCamino) {
-            convertido = new EventoCombateAplicacion.SinCamino(
-                    sinCamino.ciclo(),
-                    sinCamino.campeon().obtenerNombre(),
-                    sinCamino.objetivo().obtenerNombre());
-        } else if (evento instanceof EventoCombate.HabilidadLanzada lanzada) {
-            convertido = new EventoCombateAplicacion.HabilidadLanzada(
-                    lanzada.ciclo(),
-                    lanzada.lanzador().obtenerNombre(),
-                    lanzada.habilidad().name(),
-                    lanzada.objetivo() == null
-                            ? null
-                            : lanzada.objetivo().obtenerNombre());
-        } else if (evento instanceof EventoCombate.HabilidadSinEfecto sinEfecto) {
-            convertido = new EventoCombateAplicacion.HabilidadSinEfecto(
-                    sinEfecto.ciclo(),
-                    sinEfecto.habilidad().name());
-        } else if (evento instanceof EventoCombate.DanioPorHabilidad danio) {
-            convertido = new EventoCombateAplicacion.DanioPorHabilidad(
-                    danio.ciclo(),
-                    danio.habilidad().name(),
-                    danio.lanzador().obtenerNombre(),
-                    danio.afectado().obtenerNombre(),
-                    danio.danio(),
-                    danio.vidaActual(),
-                    danio.vidaMaxima());
-        } else if (evento instanceof EventoCombate.CuracionPorHabilidad curacion) {
-            convertido = new EventoCombateAplicacion.CuracionPorHabilidad(
-                    curacion.ciclo(),
-                    curacion.habilidad().name(),
-                    curacion.lanzador().obtenerNombre(),
-                    curacion.afectado().obtenerNombre(),
-                    curacion.curacion(),
-                    curacion.vidaActual(),
-                    curacion.vidaMaxima());
-        } else if (evento instanceof EventoCombate.CambioMana cambio) {
-            convertido = new EventoCombateAplicacion.CambioMana(
-                    cambio.ciclo(),
-                    cambio.campeon().obtenerNombre(),
-                    cambio.diferencia(),
-                    cambio.motivo().name(),
-                    cambio.habilidad() == null ? null : cambio.habilidad().name(),
-                    cambio.manaActual(),
-                    cambio.manaMaximo());
-        } else if (evento instanceof EventoCombate.Derrota derrota) {
-            convertido = new EventoCombateAplicacion.Derrota(
-                    derrota.ciclo(),
-                    derrota.campeon().obtenerNombre());
-        } else if (evento instanceof EventoCombate.ContribucionSinergia contribucion) {
-            convertido = new EventoCombateAplicacion.ContribucionSinergia(
-                    contribucion.campeon().obtenerNombre(),
-                    contribucion.sinergia().obtenerNombre(),
-                    contribucion.estadistica().name(),
-                    contribucion.bonificacion(),
-                    contribucion.motivo().name(),
-                    contribucion.objetivo() == null
-                            ? null
-                            : contribucion.objetivo().obtenerNombre(),
-                    contribucion.valorContexto());
-        } else if (evento instanceof EventoCombate.ResultadoCombate resultado) {
-            convertido = new EventoCombateAplicacion.ResultadoCombate(
-                    convertirResultado(resultado.resultado()));
-        } else {
-            throw new IllegalStateException("Tipo de evento de combate no reconocido.");
-        }
+        EventoCombateAplicacion convertido = switch (evento) {
+            case EventoCombate.VictoriaForzada victoria ->
+                    new EventoCombateAplicacion.VictoriaForzada(
+                            victoria.campeon().obtenerNombre(),
+                            victoria.aliado(),
+                            obtenerIdentificadorCampeon(victoria.campeon()));
+            case EventoCombate.Ataque ataque ->
+                    new EventoCombateAplicacion.Ataque(
+                            ataque.ciclo(),
+                            ataque.atacante().obtenerNombre(),
+                            ataque.objetivo().obtenerNombre(),
+                            ataque.danio(),
+                            ataque.vidaActual(),
+                            ataque.vidaMaxima(),
+                            obtenerIdentificadorCampeon(ataque.atacante()),
+                            obtenerIdentificadorCampeon(ataque.objetivo()));
+            case EventoCombate.Movimiento movimiento ->
+                    new EventoCombateAplicacion.Movimiento(
+                            movimiento.ciclo(),
+                            movimiento.campeon().obtenerNombre(),
+                            convertirPosicion(movimiento.origen()),
+                            convertirPosicion(movimiento.destino()),
+                            movimiento.objetivo().obtenerNombre(),
+                            obtenerIdentificadorCampeon(movimiento.campeon()),
+                            obtenerIdentificadorCampeon(movimiento.objetivo()));
+            case EventoCombate.SinCamino sinCamino ->
+                    new EventoCombateAplicacion.SinCamino(
+                            sinCamino.ciclo(),
+                            sinCamino.campeon().obtenerNombre(),
+                            sinCamino.objetivo().obtenerNombre(),
+                            obtenerIdentificadorCampeon(sinCamino.campeon()),
+                            obtenerIdentificadorCampeon(sinCamino.objetivo()));
+            case EventoCombate.HabilidadLanzada lanzada ->
+                    new EventoCombateAplicacion.HabilidadLanzada(
+                            lanzada.ciclo(),
+                            lanzada.lanzador().obtenerNombre(),
+                            lanzada.habilidad().name(),
+                            lanzada.objetivo() == null
+                                    ? null
+                                    : lanzada.objetivo().obtenerNombre(),
+                            obtenerIdentificadorCampeon(lanzada.lanzador()),
+                            obtenerIdentificadorCampeonOpcional(lanzada.objetivo()));
+            case EventoCombate.HabilidadSinEfecto sinEfecto ->
+                    new EventoCombateAplicacion.HabilidadSinEfecto(
+                            sinEfecto.ciclo(),
+                            sinEfecto.habilidad().name());
+            case EventoCombate.DanioPorHabilidad danio ->
+                    new EventoCombateAplicacion.DanioPorHabilidad(
+                            danio.ciclo(),
+                            danio.habilidad().name(),
+                            danio.lanzador().obtenerNombre(),
+                            danio.afectado().obtenerNombre(),
+                            danio.danio(),
+                            danio.vidaActual(),
+                            danio.vidaMaxima(),
+                            obtenerIdentificadorCampeon(danio.lanzador()),
+                            obtenerIdentificadorCampeon(danio.afectado()));
+            case EventoCombate.CuracionPorHabilidad curacion ->
+                    new EventoCombateAplicacion.CuracionPorHabilidad(
+                            curacion.ciclo(),
+                            curacion.habilidad().name(),
+                            curacion.lanzador().obtenerNombre(),
+                            curacion.afectado().obtenerNombre(),
+                            curacion.curacion(),
+                            curacion.vidaActual(),
+                            curacion.vidaMaxima(),
+                            obtenerIdentificadorCampeon(curacion.lanzador()),
+                            obtenerIdentificadorCampeon(curacion.afectado()));
+            case EventoCombate.CambioMana cambio ->
+                    new EventoCombateAplicacion.CambioMana(
+                            cambio.ciclo(),
+                            cambio.campeon().obtenerNombre(),
+                            cambio.diferencia(),
+                            cambio.motivo().name(),
+                            cambio.habilidad() == null ? null : cambio.habilidad().name(),
+                            cambio.manaActual(),
+                            cambio.manaMaximo(),
+                            obtenerIdentificadorCampeon(cambio.campeon()));
+            case EventoCombate.Derrota derrota ->
+                    new EventoCombateAplicacion.Derrota(
+                            derrota.ciclo(),
+                            derrota.campeon().obtenerNombre(),
+                            obtenerIdentificadorCampeon(derrota.campeon()));
+            case EventoCombate.ContribucionSinergia contribucion ->
+                    new EventoCombateAplicacion.ContribucionSinergia(
+                            contribucion.campeon().obtenerNombre(),
+                            contribucion.sinergia().obtenerNombre(),
+                            contribucion.estadistica().name(),
+                            contribucion.bonificacion(),
+                            contribucion.motivo().name(),
+                            contribucion.objetivo() == null
+                                    ? null
+                                    : contribucion.objetivo().obtenerNombre(),
+                            contribucion.valorContexto(),
+                            obtenerIdentificadorCampeon(contribucion.campeon()),
+                            obtenerIdentificadorCampeonOpcional(contribucion.objetivo()));
+            case EventoCombate.ResultadoCombate resultado ->
+                    new EventoCombateAplicacion.ResultadoCombate(
+                            convertirResultado(resultado.resultado()));
+        };
         return convertido;
     }
 
@@ -648,8 +669,6 @@ public class ServicioPartida {
                 | CombinacionNoEncontradaException
                 | ObjetosLlenosException
                 | CampeonNoEncontradoException
-                | ArchivoNoExistenteException
-                | ArchivoNoGuardadoException
                 | IndiceFueraDeRangoException
                 | IndiceNoValidoException
                 | FalloAplicacion
@@ -673,8 +692,6 @@ public class ServicioPartida {
                 | CombinacionNoEncontradaException
                 | ObjetosLlenosException
                 | CampeonNoEncontradoException
-                | ArchivoNoExistenteException
-                | ArchivoNoGuardadoException
                 | IndiceFueraDeRangoException
                 | IndiceNoValidoException
                 | FalloAplicacion
@@ -686,43 +703,34 @@ public class ServicioPartida {
     }
 
     private FalloAplicacion traducirFallo(RuntimeException excepcion) {
-        FalloAplicacion fallo = null;
-        CodigoErrorAplicacion codigo = null;
+        FalloAplicacion fallo;
         if (excepcion instanceof FalloAplicacion falloAplicacion) {
             fallo = falloAplicacion;
-        } else if (excepcion instanceof PosicionInvalidaException) {
-            codigo = CodigoErrorAplicacion.POSICION_INVALIDA;
-        } else if (excepcion instanceof OfertaVaciaException) {
-            codigo = CodigoErrorAplicacion.OFERTA_VACIA;
-        } else if (excepcion instanceof OroInsuficienteException) {
-            codigo = CodigoErrorAplicacion.ORO_INSUFICIENTE;
-        } else if (excepcion instanceof BancoLlenoException) {
-            codigo = CodigoErrorAplicacion.BANCO_LLENO;
-        } else if (excepcion instanceof ZonaNoPermitidaException) {
-            codigo = CodigoErrorAplicacion.ZONA_NO_PERMITIDA;
-        } else if (excepcion instanceof EspacioOcupadoException) {
-            codigo = CodigoErrorAplicacion.ESPACIO_OCUPADO;
-        } else if (excepcion instanceof LimiteDeUnidadesException) {
-            codigo = CodigoErrorAplicacion.LIMITE_DE_UNIDADES;
-        } else if (excepcion instanceof CombinacionNoEncontradaException) {
-            codigo = CodigoErrorAplicacion.COMBINACION_NO_ENCONTRADA;
-        } else if (excepcion instanceof ObjetosLlenosException) {
-            codigo = CodigoErrorAplicacion.OBJETOS_LLENO;
-        } else if (excepcion instanceof CampeonNoEncontradoException) {
-            codigo = CodigoErrorAplicacion.CAMPEON_NO_ENCONTRADO;
-        } else if (excepcion instanceof ArchivoNoExistenteException) {
-            codigo = CodigoErrorAplicacion.ARCHIVO_NO_EXISTE;
-        } else if (excepcion instanceof ArchivoNoGuardadoException) {
-            codigo = CodigoErrorAplicacion.ARCHIVO_NO_GUARDADO;
-        } else if (excepcion instanceof IndiceFueraDeRangoException
-                || excepcion instanceof IndiceNoValidoException) {
-            codigo = CodigoErrorAplicacion.ARGUMENTO_INVALIDO;
-        } else if (excepcion instanceof IllegalArgumentException) {
-            codigo = CodigoErrorAplicacion.ARGUMENTO_INVALIDO;
-        } else if (excepcion instanceof IllegalStateException) {
-            codigo = CodigoErrorAplicacion.ESTADO_INVALIDO;
-        }
-        if (fallo == null && codigo != null) {
+        } else {
+            CodigoErrorAplicacion codigo = switch (excepcion) {
+                case PosicionInvalidaException ignorada ->
+                        CodigoErrorAplicacion.POSICION_INVALIDA;
+                case OfertaVaciaException ignorada -> CodigoErrorAplicacion.OFERTA_VACIA;
+                case OroInsuficienteException ignorada -> CodigoErrorAplicacion.ORO_INSUFICIENTE;
+                case BancoLlenoException ignorada -> CodigoErrorAplicacion.BANCO_LLENO;
+                case ZonaNoPermitidaException ignorada -> CodigoErrorAplicacion.ZONA_NO_PERMITIDA;
+                case EspacioOcupadoException ignorada -> CodigoErrorAplicacion.ESPACIO_OCUPADO;
+                case LimiteDeUnidadesException ignorada -> CodigoErrorAplicacion.LIMITE_DE_UNIDADES;
+                case CombinacionNoEncontradaException ignorada ->
+                        CodigoErrorAplicacion.COMBINACION_NO_ENCONTRADA;
+                case ObjetosLlenosException ignorada -> CodigoErrorAplicacion.OBJETOS_LLENO;
+                case CampeonNoEncontradoException ignorada ->
+                        CodigoErrorAplicacion.CAMPEON_NO_ENCONTRADO;
+                case IndiceFueraDeRangoException ignorada ->
+                        CodigoErrorAplicacion.ARGUMENTO_INVALIDO;
+                case IndiceNoValidoException ignorada ->
+                        CodigoErrorAplicacion.ARGUMENTO_INVALIDO;
+                case IllegalArgumentException ignorada ->
+                        CodigoErrorAplicacion.ARGUMENTO_INVALIDO;
+                case IllegalStateException ignorada -> CodigoErrorAplicacion.ESTADO_INVALIDO;
+                default -> throw new IllegalStateException(
+                        "Tipo de error de aplicación no reconocido.", excepcion);
+            };
             fallo = new FalloAplicacion(codigo, excepcion);
         }
         return fallo;
@@ -731,11 +739,6 @@ public class ServicioPartida {
     private VistaPartida.Campeon crearVistaCampeon(Campeon campeon) {
         VistaPartida.Campeon vista = null;
         if (campeon != null) {
-            List<String> objetos = new ArrayList<>();
-            for (int indice = 0; indice < campeon.obtenerCantidadObjetos(); indice++) {
-                Objeto objeto = campeon.obtenerObjeto(indice);
-                objetos.add(objeto.obtenerNombre());
-            }
             vista = new VistaPartida.Campeon(
                     campeon.obtenerNombre(),
                     campeon.obtenerAbreviatura(),
@@ -743,11 +746,43 @@ public class ServicioPartida {
                     campeon.obtenerRareza().obtenerCosto(),
                     campeon.obtenerEstrellas(),
                     campeon.obtenerVidaActual(),
+                    campeon.obtenerMana(),
                     obtenerNombreEstrellaGuardiana(campeon),
                     obtenerNombreTipo(campeon),
-                    objetos);
+                    obtenerNombreHabilidad(campeon),
+                    crearEstadisticasCampeon(campeon::obtenerEstadistica),
+                    obtenerNombresObjetos(campeon));
         }
         return vista;
+    }
+
+    private List<String> obtenerNombresObjetos(Campeon campeon) {
+        List<String> objetos = new ArrayList<>();
+        for (int indice = 0; indice < campeon.obtenerCantidadObjetos(); indice++) {
+            Objeto objeto = campeon.obtenerObjeto(indice);
+            objetos.add(objeto.obtenerNombre());
+        }
+        return objetos;
+    }
+
+    private EstadisticasCampeon crearEstadisticasCampeon(
+            ToIntFunction<Estadistica> obtenerValor) {
+        EstadisticasCampeon estadisticas = new EstadisticasCampeon(
+                obtenerValor.applyAsInt(Estadistica.VIDA),
+                obtenerValor.applyAsInt(Estadistica.DANIO),
+                obtenerValor.applyAsInt(Estadistica.RANGO),
+                obtenerValor.applyAsInt(Estadistica.CADENCIA),
+                obtenerValor.applyAsInt(Estadistica.MANA_MAXIMO),
+                obtenerValor.applyAsInt(Estadistica.MANA_POR_ATAQUE));
+        return estadisticas;
+    }
+
+    private String obtenerNombreHabilidad(Campeon campeon) {
+        String nombre = null;
+        if (campeon.tieneHabilidadAsignada()) {
+            nombre = campeon.obtenerHabilidad().obtenerTipo().name();
+        }
+        return nombre;
     }
 
     private VistaPartida.Sinergia crearVistaSinergia(SinergiaActiva sinergia) {
@@ -814,6 +849,14 @@ public class ServicioPartida {
         }
         if (identificador < 0) {
             throw new IllegalStateException("El tablero contiene una unidad ajena al combate.");
+        }
+        return identificador;
+    }
+
+    private Integer obtenerIdentificadorCampeonOpcional(Campeon campeon) {
+        Integer identificador = null;
+        if (campeon != null) {
+            identificador = obtenerIdentificadorCampeon(campeon);
         }
         return identificador;
     }

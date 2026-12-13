@@ -3,6 +3,8 @@ package org.ayed.persistencia;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.ayed.aplicacion.CodigoErrorAplicacion;
+import org.ayed.aplicacion.FalloAplicacion;
 import org.ayed.aplicacion.RepositorioPartidas;
 import org.ayed.tft.partida.Partida;
 
@@ -32,15 +34,23 @@ public final class RepositorioPartidasArchivo implements RepositorioPartidas {
             if (directorio != null) {
                 Files.createDirectories(directorio);
             }
+            PersistenciaPartida.guardar(partida, this.ruta.toString());
         } catch (IOException excepcion) {
-            throw new ArchivoNoGuardadoException(
-                    "No se pudo crear el directorio de guardado.", excepcion);
+            throw new FalloAplicacion(
+                    CodigoErrorAplicacion.ARCHIVO_NO_GUARDADO, excepcion);
+        } catch (ArchivoNoGuardadoException excepcion) {
+            throw new FalloAplicacion(
+                    CodigoErrorAplicacion.ARCHIVO_NO_GUARDADO, excepcion);
         }
-        PersistenciaPartida.guardar(partida, this.ruta.toString());
     }
 
     @Override
     public void cargar(Partida partida) {
-        PersistenciaPartida.cargar(partida, this.ruta.toString());
+        try {
+            PersistenciaPartida.cargar(partida, this.ruta.toString());
+        } catch (ArchivoNoExistenteException excepcion) {
+            throw new FalloAplicacion(
+                    CodigoErrorAplicacion.ARCHIVO_NO_EXISTE, excepcion);
+        }
     }
 }

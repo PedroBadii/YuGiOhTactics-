@@ -6,8 +6,9 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 ## Rama
 
-- Rama actual: `capa-aplicacion`.
-- No se creó ningún commit ni se hizo push durante esta continuación.
+- Rama actual: `main`.
+- Los recursos de `docs` ya están en el commit `726ae54`.
+- Los cambios de esta revisión siguen locales y sin commit.
 
 ## Trabajo completado
 
@@ -18,16 +19,20 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 - `Main` conecta el servicio con el adaptador de persistencia. El registro de combate en texto sigue siendo una responsabilidad de presentación.
 - Se ampliaron pruebas para la presentación durante movimiento/derrota, proyección de eventos, traducción de errores y carga/guardado.
 - `AGENTS.md` documenta la nueva frontera: la presentación depende de aplicación, no directamente de dominio ni persistencia.
+- Se revisaron las operaciones y etapas de `ServicioPartida`: las acciones de preparación y combate están delimitadas, y la aplicación expone estado, resultados y eventos.
+- Los errores de archivos ahora se traducen en `RepositorioPartidasArchivo`; `org.ayed.aplicacion` ya no importa clases de `org.ayed.persistencia`.
+- Los eventos de aplicación que refieren a campeones incluyen identificadores que corresponden a `VistaCombate.Unidad`; se conservan los nombres para los registros.
+- Las vistas de preparación y combate proyectan vida, daño, rango, cadencia y estadísticas de maná efectivas, además de maná actual, habilidad y objetos equipados. En combate se consultan los valores efectivos del dominio, incluidas sus bonificaciones.
 
 ## Validación
 
-- `mvn -q test`: pasó; 419 pruebas en 44 clases, sin fallos, errores ni omisiones.
+- `mvn -q test`: pasó.
 - `git diff --check`: pasó.
-- Búsqueda en `org.ayed.interfaz`: no aparecen imports de `org.ayed.tft` ni de `org.ayed.persistencia`.
+- Búsqueda en `org.ayed.aplicacion`: no aparecen imports de `org.ayed.persistencia`.
 
 ## Estado
 
-Los cambios de esta fase siguen locales y sin commit.
+Los cambios de preparación para la GUI siguen locales y sin commit.
 
 ## Decisión sobre el registro de combate
 
@@ -35,4 +40,4 @@ Los cambios de esta fase siguen locales y sin commit.
 
 ## Próximo paso
 
-Revisar los casos de uso expuestos por `ServicioPartida`: comprobar que cubran las acciones necesarias, que respeten las etapas de la partida y que sus contratos de éxito/error sean claros para cualquier interfaz. Añadir o ajustar pruebas focalizadas según los hallazgos. No iniciar todavía el trabajo de GUI.
+Comenzar la GUI por la pantalla de inicio y su música, y conectar el botón Start con la selección de componentes usando `ServicioPartida`. `Main` puede crear e inyectar el servicio antes de abrir la GUI; las pantallas y la música siguen siendo responsabilidad de presentación.

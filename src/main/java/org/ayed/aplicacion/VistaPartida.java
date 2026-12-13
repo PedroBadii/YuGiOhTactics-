@@ -139,8 +139,11 @@ public final class VistaPartida {
             int costo,
             int estrellas,
             int vidaActual,
+            int manaActual,
             String estrellaGuardiana,
             String tipo,
+            String habilidad,
+            EstadisticasCampeon estadisticas,
             List<String> objetos) {
         public Campeon {
             objetos = List.copyOf(objetos);

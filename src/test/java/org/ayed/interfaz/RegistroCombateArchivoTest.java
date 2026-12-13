@@ -21,7 +21,8 @@ class RegistroCombateArchivoTest {
         Path ruta = carpeta.resolve("logs").resolve("combate.log");
         RegistroCombateArchivo registro = new RegistroCombateArchivo(ruta);
         List<EventoCombateAplicacion> eventosPrimerCombate = List.of(
-                new EventoCombateAplicacion.Ataque(1, "Aliado", "Enemigo", 10, 90, 100),
+                new EventoCombateAplicacion.Ataque(
+                        1, "Aliado", "Enemigo", 10, 90, 100, -1, -1),
                 new EventoCombateAplicacion.ResultadoCombate(
                         ResultadoCombateAplicacion.GANAN_ALIADOS));
 
@@ -30,7 +31,7 @@ class RegistroCombateArchivoTest {
         registro.registrarEventos(eventosPrimerCombate);
         registro.iniciarCombate(2);
         registro.registrarEventos(List.of(new EventoCombateAplicacion.HabilidadLanzada(
-                1, "Enemigo", "DANIO_DIRECTO", "Aliado")));
+                1, "Enemigo", "DANIO_DIRECTO", "Aliado", -1, -1)));
 
         String contenido = Files.readString(ruta);
         assertTrue(contenido.contains("=== Combate 1 ==="));

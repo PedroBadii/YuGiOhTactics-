@@ -1,7 +1,9 @@
 package org.ayed.aplicacion;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.configuracion.CargadorConfiguracion;
 import org.ayed.tft.configuracion.ConfiguracionJuego;
@@ -51,7 +53,7 @@ class ServicioPartidaTest {
         assertEquals(CodigoErrorAplicacion.ARGUMENTO_INVALIDO, indiceInvalido.obtenerCodigo());
         assertThrows(
                 UnsupportedOperationException.class,
-                () -> eventos.add(new EventoCombateAplicacion.Derrota(1, "Campeón")));
+                () -> eventos.add(new EventoCombateAplicacion.Derrota(1, "Campeón", -1)));
     }
 
     @Test
@@ -73,10 +75,23 @@ class ServicioPartidaTest {
                 evento -> evento instanceof EventoCombateAplicacion.Movimiento));
         assertTrue(eventos.stream().anyMatch(
                 evento -> evento instanceof EventoCombateAplicacion.Ataque));
+        VistaCombate vista = servicio.obtenerVistaCombate();
+        EventoCombateAplicacion.Movimiento movimiento = eventos.stream()
+                .filter(EventoCombateAplicacion.Movimiento.class::isInstance)
+                .map(EventoCombateAplicacion.Movimiento.class::cast)
+                .findFirst()
+                .orElseThrow();
+        VistaCombate.Unidad campeon = vista.obtenerUnidades()
+                .get(movimiento.identificadorCampeon());
+        VistaCombate.Unidad objetivo = vista.obtenerUnidades()
+                .get(movimiento.identificadorObjetivo());
+
+        assertEquals(movimiento.campeon(), campeon.nombre());
+        assertEquals(movimiento.objetivo(), objetivo.nombre());
     }
 
     @Test
-    void Traduce_errores_del_dominio_a_codigos_de_aplicacion(
+    void Traduce_errores_del_dominio_y_repositorio_a_codigos_de_aplicacion(
             @TempDir Path carpeta) throws IOException {
         ServicioPartida servicio = new ServicioPartida(
                 crearPartida(),
@@ -91,6 +106,19 @@ class ServicioPartidaTest {
 
         assertEquals(CodigoErrorAplicacion.POSICION_INVALIDA, errorVenta.obtenerCodigo());
         assertEquals(CodigoErrorAplicacion.ARCHIVO_NO_EXISTE, errorCarga.obtenerCodigo());
+    }
+
+    @Test
+    void Traduce_error_de_guardado_del_repositorio(@TempDir Path carpeta) throws IOException {
+        Path archivo = Files.createFile(carpeta.resolve("no-es-directorio"));
+        ServicioPartida servicio = new ServicioPartida(
+                crearPartida(),
+                new RepositorioPartidasArchivo(archivo.resolve("partida.save")));
+
+        FalloAplicacion error = assertThrows(
+                FalloAplicacion.class, servicio::guardarPartida);
+
+        assertEquals(CodigoErrorAplicacion.ARCHIVO_NO_GUARDADO, error.obtenerCodigo());
     }
 
     @Test
@@ -195,6 +223,89 @@ class ServicioPartidaTest {
         assertThrows(
                 UnsupportedOperationException.class,
                 () -> vista.obtenerInventario().add("Objeto"));
+    }
+
+    @Test
+    void Proyecta_estadisticas_efectivas_en_las_cartas_de_preparacion() throws IOException {
+        Partida partida = crearPartida();
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(Path.of("target", "partida-sin-uso.save")));
+        Campeon campeon = partida.obtenerEjercitoJugador().obtenerOferta(0);
+        campeon.subirEstrella();
+        campeon.equipar(new Componente("Piedra de prueba", Estadistica.DANIO, 3));
+        VistaPartida.Campeon carta =
+                servicio.obtenerVistaPartida().obtenerOfertas().get(0).orElseThrow();
+        EstadisticasCampeon estadisticas = carta.estadisticas();
+
+        assertAll(
+                () -> assertEquals(campeon.obtenerRareza().toString(), carta.rareza()),
+                () -> assertEquals(campeon.obtenerEstrellas(), carta.estrellas()),
+                () -> assertEquals(campeon.obtenerVidaActual(), carta.vidaActual()),
+                () -> assertEquals(campeon.obtenerMana(), carta.manaActual()),
+                () -> assertEquals(
+                        List.of("Piedra de prueba"), carta.objetos()),
+                () -> assertEquals(
+                        campeon.obtenerEstadistica(Estadistica.VIDA), estadisticas.vidaMaxima()),
+                () -> assertEquals(
+                        campeon.obtenerEstadistica(Estadistica.DANIO), estadisticas.danio()),
+                () -> assertEquals(
+                        campeon.obtenerEstadistica(Estadistica.RANGO), estadisticas.rango()),
+                () -> assertEquals(
+                        campeon.obtenerEstadistica(Estadistica.CADENCIA), estadisticas.cadencia()),
+                () -> assertEquals(
+                        campeon.obtenerEstadistica(Estadistica.MANA_MAXIMO),
+                        estadisticas.manaMaximo()),
+                () -> assertEquals(
+                        campeon.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE),
+                        estadisticas.manaPorAtaque()),
+                () -> assertEquals(
+                        campeon.tieneHabilidadAsignada()
+                                ? campeon.obtenerHabilidad().obtenerTipo().name()
+                                : null,
+                        carta.habilidad()));
+    }
+
+    @Test
+    void Proyecta_estadisticas_efectivas_del_combate() throws IOException {
+        Partida partida = crearPartida();
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(Path.of("target", "partida-sin-uso.save")));
+        prepararCombate(servicio, partida);
+        Campeon campeon = partida.obtenerEjercitoJugador().obtenerDelTablero(4, 0);
+        var combate = partida.obtenerCombateActual();
+        VistaCombate vista = servicio.obtenerVistaCombate();
+        VistaCombate.Unidad unidad = vista.obtenerUnidades().get(
+                vista.obtenerIdentificadorEnCasilla(4, 0));
+        EstadisticasCampeon estadisticas = unidad.estadisticas();
+
+        assertAll(
+                () -> assertEquals(campeon.obtenerRareza().toString(), unidad.rareza()),
+                () -> assertEquals(campeon.obtenerEstrellas(), unidad.estrellas()),
+                () -> assertEquals(campeon.obtenerVidaActual(), unidad.vidaActual()),
+                () -> assertEquals(campeon.obtenerMana(), unidad.manaActual()),
+                () -> assertEquals(campeon.obtenerCantidadObjetos(), unidad.objetos().size()),
+                () -> assertEquals(
+                        combate.obtenerEstadisticaEfectiva(campeon, Estadistica.VIDA),
+                        estadisticas.vidaMaxima()),
+                () -> assertEquals(
+                        combate.obtenerEstadisticaEfectiva(campeon, Estadistica.DANIO),
+                        estadisticas.danio()),
+                () -> assertEquals(
+                        combate.obtenerEstadisticaEfectiva(campeon, Estadistica.RANGO),
+                        estadisticas.rango()),
+                () -> assertEquals(
+                        combate.obtenerEstadisticaEfectiva(campeon, Estadistica.CADENCIA),
+                        estadisticas.cadencia()),
+                () -> assertEquals(
+                        combate.obtenerEstadisticaEfectiva(campeon, Estadistica.MANA_MAXIMO),
+                        estadisticas.manaMaximo()),
+                () -> assertEquals(
+                        combate.obtenerEstadisticaEfectiva(campeon, Estadistica.MANA_POR_ATAQUE),
+                        estadisticas.manaPorAtaque()),
+                () -> assertEquals(
+                        campeon.obtenerHabilidad().obtenerTipo().name(), unidad.habilidad()));
     }
 
     @Test
