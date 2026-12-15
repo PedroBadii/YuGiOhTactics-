@@ -26,16 +26,19 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 - El flujo acordado es `Start` → menú (*Nueva Partida* / *Cargar*) → selección de componentes para partida nueva → preparación.
 - `Start.jpeg` y `Menu.jpeg` miden `1152x864` (4:3), proporción compatible con la resolución virtual `800x600`.
 - `Start.mp3` comienza en la pantalla Start y continúa sin reiniciarse en el menú principal. Las pantallas no deben detener ni recrear esa reproducción.
+- Se agregaron las dependencias de LibGDX 1.14.2 para escritorio: núcleo, backend LWJGL3 y nativos de escritorio.
+- `JuegoVentana` inicia la aplicación gráfica con un `FitViewport` virtual de `800x600`, y `LanzadorEscritorio` configura una ventana redimensionable. El `Main` de consola se conserva separado.
+- La ventana gráfica inicia con fondo negro; todavía no contiene pantallas ni elementos de interfaz.
 
 ## Validación
 
-- `mvn -q test`: pasó.
+- `mvn test`: pasó; 426 tests, sin fallos ni errores.
 - `git diff --check`: pasó.
 - Búsqueda en `org.ayed.aplicacion`: no aparecen imports de `org.ayed.persistencia`.
 
 ## Estado
 
-La rama `interfaz` está lista para iniciar la GUI. La imagen `Menu.jpeg` y la actualización de `DISENIO_GUI.md` aún están sin commit.
+La base para iniciar la GUI está implementada y compila. La imagen `Menu.jpeg` y la actualización de `DISENIO_GUI.md` aún están sin commit.
 
 ## Decisión sobre el registro de combate
 
@@ -43,4 +46,4 @@ La rama `interfaz` está lista para iniciar la GUI. La imagen `Menu.jpeg` y la a
 
 ## Próximo paso
 
-Agregar LibGDX y el punto de entrada de escritorio; crear la ventana con `FitViewport` virtual `800x600`. Luego implementar Start y menú usando los fondos existentes, manteniendo una sola reproducción de `Start.mp3` durante la transición. Los botones serán elementos de interfaz, no parte de las imágenes. *Nueva Partida* y *Cargar* se conectarán a `ServicioPartida`; la música y las pantallas seguirán siendo responsabilidad de presentación.
+Implementar las pantallas Start y menú usando los fondos existentes, manteniendo una sola reproducción de `Start.mp3` durante la transición. Los botones serán elementos de interfaz, no parte de las imágenes. *Nueva Partida* y *Cargar* se conectarán a `ServicioPartida`; la música y las pantallas seguirán siendo responsabilidad de presentación.
