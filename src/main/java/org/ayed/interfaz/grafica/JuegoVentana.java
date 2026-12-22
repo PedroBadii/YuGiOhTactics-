@@ -14,6 +14,7 @@ public class JuegoVentana extends Game {
     private Music musicaPrincipal;
     private ServicioPartida servicioPartida;
     private PantallaMenu pantallaMenu;
+    private PantallaArena pantallaArena;
 
     public JuegoVentana(Supplier<ServicioPartida> proveedorServicioPartida) {
         if (proveedorServicioPartida == null) {
@@ -45,13 +46,7 @@ public class JuegoVentana extends Game {
 
     public void elegirComponenteInicial(int indice) {
         servicioPartida.elegirComponenteInicial(indice);
-        if (servicioPartida.obtenerComponentesInicialesRestantes() == 0) {
-            mostrarResumenPartida(true);
-        }
-    }
-
-    public void mostrarResumenPartida(boolean partidaNueva) {
-        cambiarPantalla(new PantallaResumenPartida(this, servicioPartida, partidaNueva));
+        pantallaArena.actualizarVista();
     }
 
     public void mostrarMensajeMenu(String mensaje) {
@@ -60,7 +55,8 @@ public class JuegoVentana extends Game {
 
     private void iniciarNuevaPartida() {
         servicioPartida = proveedorServicioPartida.get();
-        cambiarPantalla(new PantallaSeleccionComponentes(this, servicioPartida));
+        pantallaArena = new PantallaArena(this, servicioPartida);
+        cambiarPantalla(pantallaArena);
     }
 
     private void cargarPartida() {
@@ -69,7 +65,8 @@ public class JuegoVentana extends Game {
             try {
                 servicioNuevo.cargarPartida();
                 servicioPartida = servicioNuevo;
-                mostrarResumenPartida(false);
+                pantallaArena = new PantallaArena(this, servicioPartida);
+                cambiarPantalla(pantallaArena);
             } catch (FalloAplicacion fallo) {
                 mostrarMensajeMenu(describirFalloCarga(fallo));
             }
