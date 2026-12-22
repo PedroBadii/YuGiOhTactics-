@@ -2,6 +2,7 @@ package org.ayed.interfaz.grafica.escritorio;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import org.ayed.FabricaAplicacion;
 import org.ayed.interfaz.grafica.JuegoVentana;
 
 public class LanzadorEscritorio {
@@ -12,6 +13,7 @@ public class LanzadorEscritorio {
         configuracion.setWindowedMode(800, 600);
         configuracion.setResizable(true);
 
-        new Lwjgl3Application(new JuegoVentana(), configuracion);
+        new Lwjgl3Application(
+                new JuegoVentana(FabricaAplicacion::crearServicioPartida), configuracion);
     }
 }
