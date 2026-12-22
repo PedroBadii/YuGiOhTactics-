@@ -9,7 +9,7 @@ public class PantallaInicio extends PantallaConFondo {
     private final InputAdapter manejadorEntrada;
 
     public PantallaInicio(JuegoVentana juego) {
-        super("docs/Sprites/Start.jpeg");
+        super("docs/Sprites/Start.jpeg", 0);
         this.juego = juego;
         manejadorEntrada = new InputAdapter() {
             @Override

@@ -1,4 +1,4 @@
-gh # Estado de trabajo
+gh gu# Estado de trabajo
 
 ## Objetivo
 
