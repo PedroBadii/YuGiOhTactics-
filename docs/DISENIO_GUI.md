@@ -2,24 +2,29 @@
 
 ## 1. Decisiones Técnicas y Estéticas
 
-* **Motor gráfico:** LibGDX en Java 21 (integrado en Maven, conectado exclusivamente a la capa `org.ayed.aplicacion` / `ServicioPartida`).
-* **Resolución virtual:** `800x600` (relación de aspecto 4:3 retro), con escalado de texturas `Nearest` para conservar píxeles nítidos sin suavizado.
-* **Fondos Start y menú:** `Start.jpeg` y `Menu.jpeg` son de `1152x864` (4:3), por lo que conservan la proporción de la resolución virtual; se escalan sin estirar ni recortar.
+* **Motor gráfico:** LibGDX `1.14.2` en Java 21 (integrado en Maven, conectado exclusivamente a la capa `org.ayed.aplicacion` / `ServicioPartida`).
+* **Resolución virtual:** `800x600` (relación de aspecto 4:3 retro), `FitViewport`, con escalado de texturas `Nearest` para conservar píxeles nítidos sin suavizado.
+* **Fondos de inicio:** `Start.jpeg` y `Menu.jpeg` tienen resolución `1152x864` (4:3), compatible con la resolución virtual sin estirar ni recortar.
 * **Identidad visual (estilo *Yu-Gi-Oh! Forbidden Memories*):**
-    * Paneles y ventanas con fondo azul oscuro y marcos tallados en piedra egipcia (implementados con `NinePatch` en LibGDX para no deformar esquinas).
-    * Tipografía bitmap pixelada de alto contraste y efectos de sonido/sprites extraídos del juego original.
-* **Representación de campeones:**
-    * **Tienda y Banca:** Cartas rectangulares completas (retrato, nombre, costo, estrellas `1★/2★/3★`, Estrella Guardiana y estadísticas clave).
-    * **Tablero 8x8:** Fichas cuadradas (retrato del monstruo, ícono de Estrella Guardiana, barra de vida y maná, y marco diferenciado por bando: azul/celeste para aliados, rojo/bordó para enemigos).
+  * Paneles y ventanas en azul pizarra con marcos tallados en piedra egipcia (`NinePatch` en LibGDX), manteniendo el mismo lenguaje visual en barras y paneles laterales para que no parezcan dos juegos pegados.
+  * Tipografía bitmap pixelada de alto contraste y efectos de sonido/sprites extraídos del juego original.
+* **Tablero y bandos:**
+  * Vista 2D cenital sobre una plataforma elevada con tablilla dorada y textura de piedra más lavada/mate (evitando amarillos metálicos saturados). Todas las casillas se ven del mismo tamaño: no se aplica reducción por perspectiva.
+  * El área visual total de la plataforma es de `384x384 px`; dentro de ella, la grilla jugable ocupa `336x336 px`, con casillas de `42x42 px`. Los `24 px` restantes en cada lado permiten representar los bordes elevados y el friso/escarabajo decorativo inferior, sin invadir las filas jugables.
+  * Líneas de grilla finas, oscuras y de bajo contraste para que las 64 casillas y los marcos de bando destaquen al instante.
+  * **Bando claro:** Bordes azules/celestes en unidades aliadas y bordes rojizos/bordó en unidades enemigas.
+* **Combate y animaciones:**
+  * Las fichas se deslizan entre casillas y los proyectiles, cortes o curaciones se disparan sobre el casillero objetivo.
+  * Mini barras de vida y maná sobre las fichas y números flotantes de daño, curación o escudo.
 * **Controles:** Selección por dos clics (clic en origen + clic en destino) para mover, desplegar, comprar y equipar objetos.
+* **Fusiones:** Automáticas en la lógica; cualquier indicador visual de *"con una compra sube"* queda diferido para más adelante.
 * **Flujo de pantallas:**
-    1. **Start:** Muestra `docs/Sprites/Start.jpeg` y reproduce `docs/Musica/Start.mp3`. Al presionar Enter o activar Start con clic/toque, avanza al menú sin reiniciar ni detener la música.
-    2. **Menú Principal:** Muestra `docs/Sprites/Menu.jpeg` con las opciones *Nueva Partida* y *Cargar Partida*. La misma reproducción de `Start.mp3` continúa desde la pantalla Start.
-    3. **Nueva Partida:** Permite elegir los dos componentes iniciales y luego pasa a la arena en preparación. *Cargar Partida* pasa directamente a la preparación guardada.
-    4. **Arena Principal:** Pantalla única de preparación y combate automático.
-    5. **Fin de Partida:** Pantalla de *Victoria* (combate 10 completado) o *Derrota*, con regreso al menú.
-
-* **Música:** `Start.mp3` se reproduce desde la pantalla Start y continúa sin interrupción durante el menú principal. La reproducción debe sobrevivir al cambio de pantalla; las pantallas no deben reiniciarla ni detenerla al cambiar. Al elegir una partida nueva, la interfaz cambia a la música de selección de componentes y luego a la de preparación. Al cargar una partida, cambia directamente a la música de preparación.
+  1. **Start:** Muestra `Start.jpeg`. Al presionar Enter o hacer clic/toque, avanza al menú.
+  2. **Menú Principal:** Muestra `Menu.jpeg` con *Nueva Partida* y *Cargar Partida*.
+  3. **Selección de componentes:** Una partida nueva permite elegir los dos componentes iniciales y luego pasa a la arena; cargar una partida va directamente a la arena.
+  4. **Arena Principal:** Pantalla única para las fases de preparación y combate automático.
+  5. **Fin de Partida:** Pantalla de *Victoria* (combate 10 completado) o *Derrota*, con regreso al menú.
+* **Música:** `Start.mp3` comienza en Start y continúa sin reiniciarse al pasar al menú. La reproducción sobrevive al cambio entre esas pantallas. Como objetivo futuro, al comenzar una partida nueva se cambia a la música de selección de componentes y luego a la de preparación; al cargar, se cambia directamente a la música de preparación.
 
 ## 2. Distribución Espacial de la Arena Principal (`800x600`)
 
@@ -27,12 +32,12 @@
 +-----------------------------------------------------------------------------+ 0 px
 |  BARRA SUPERIOR (40 px alto): Oro | Nivel / Combate X/10 | Velocidad/Pausa |
 +------------------+---------------------------------------+------------------+ 40 px
-|                  |                                       |                  |
-|  PANEL IZQ       |            TABLERO 8x8                |  PANEL DER       |
-|  (180 px ancho)  |          (384 x 384 px)               |  (180 px ancho)  |
-|                  |       [Casillas de 48x48 px]          |                  |
-|  Sinergias       |     - Tablilla dorada c/ grilla       |  Inspector       |
-|  activas         |       de bajo contraste y relieve     |  (carta ampliada |
+|                  |      PLATAFORMA ELEVADA               |                  |
+|  PANEL IZQ       |          (384 x 384 px)               |  PANEL DER       |
+|  (180 px ancho)  |      TABLERO 8x8 (336 x 336 px)       |  (180 px ancho)  |
+|                  |       [Casillas de 42x42 px]          |                  |
+|  Sinergias       |     - Vista cenital, 24 px de borde   |  Inspector       |
+|  activas         |       alrededor de la grilla          |  (carta ampliada |
 |  (ícono + nombre |     - 4 filas arriba: Enemigos        |   + stats)       |
 |   + contador)    |     - 4 filas abajo: Aliados          |  + Inventario    |
 |                  |       (ficha, bando, ★, PV/maná)      |  + Botones       |
@@ -45,11 +50,30 @@
 
 *(Quedan `28 px` de margen/aire a cada lado del tablero central para que los marcos de piedra no se encimen).*
 
-* **Tablero central (`384x384 px`):** Casillas de `48x48 px` exactos (tamaño ideal para el retrato cuadrado, borde de facción, ícono de Estrella Guardiana y barras de vida/maná). Durante el combate, las fichas se interpolan suavemente entre casillas al moverse y disparan sprites de efecto encima del objetivo al atacar o usar habilidad.
-* **Panel Izquierdo (`180x384 px`):** Lista de sinergias activas (`TIPO` y `ESTRELLA_GUARDIANA`) con ícono, nombre completo legible y progreso (`2/3`).
-* **Panel Derecho (`180x384 px`):**
-    * Mitad superior: **Inspector** con la carta ampliada y estadísticas completas (PV, daño, rango, cadencia, habilidad y objetos equipados) de la unidad o carta seleccionada.
-    * Mitad inferior: **Inventario** de componentes/objetos + botones con marco egipcio (`Refrescar`, `Iniciar Combate`, `Guardar`).
-* **Zona Inferior (`800x176 px`):**
-    * **En Preparación:** Izquierda para la **Banca** y derecha para la **Tienda**, con espacio suficiente (`176 px` de alto) para cartas rectangulares con marco egipcio, retrato, nombre, costo y stats básicos.
-    * **En Combate:** La mitad derecha (donde estaba la tienda) se convierte en el **cuadro de diálogo de piedra egipcia** mostrando los eventos del combate en tiempo real.
+* **Barra superior (`40 px` alto):** Oro, nivel/combate `X/10` y controles de velocidad/estado (`1x`/`2x`/pausa).
+* **Panel izquierdo (`180 px` ancho, `y: 40–424`):** Sinergias activas (`TIPO` y `ESTRELLA_GUARDIANA`) con ícono, nombre y contador.
+* **Plataforma central (`384x384 px`, `y: 40-424`):** Plataforma elevada vista desde arriba. El tablero `8x8` ocupa `336x336 px`, con casillas uniformes de `42x42 px` (4 filas superiores para enemigos, 4 inferiores para aliados); quedan `24 px` por lado para los bordes de la plataforma y el friso/escarabajo inferior. La decoración no invade las casillas jugables.
+* **Panel derecho (`180 px` ancho, `y: 40–424`):** Inspector de unidad/carta seleccionada (ficha ampliada + estadísticas completas), inventario de componentes/objetos y botones (`Refrescar`, `Iniciar Combate`, `Guardar`).
+* **Zona inferior (`176 px` alto, `y: 424–600`):**
+  * **En Preparación:** **Banca con 8 slots** a la izquierda y **Tienda con 5 slots** a la derecha (opción B: cartas compactas y legibles, sin forzar el ancho de `42 px` del tablero ni texto largo).
+  * **En Combate:** La mitad derecha (donde estaba la tienda) pasa a log/cuadro de diálogo de combate en tiempo real.
+
+## 3. Contenido por Formato de Carta y Niveles de Lectura
+
+| Formato / Zona | Presentación | Información visible |
+| :--- | :--- | :--- |
+| **Tablero (`42x42 px`)** | Ficha cuadrada | Retrato cuadrado, marco de bando (azul/celeste aliado, rojo/bordó enemigo), ícono de Estrella Guardiana, estrellas (`1★–3★`) y barras de PV/maná. |
+| **Banca (8) y Tienda (5)** | Cartas compactas | Arte/marco reconocible, costo en oro (solo tienda), nivel de estrellas (`★`) y 1–2 íconos clave (ej. `ESTRELLA_GUARDIANA` o `TIPO`); texto largo y desglose en el inspector. |
+| **Inspector (panel derecho)** | Carta/ficha ampliada | Arte ampliado, nombre, `TIPO`, `ESTRELLA_GUARDIANA`, PV, ATK, DEF/rango/cadencia, habilidad y objetos equipados. |
+
+### 3 niveles de lectura
+* **Siempre visible (en banca/tienda):** Costo en oro (solo tienda), estrellas (`★`), arte reconocible y 1–2 íconos clave.
+* **Al seleccionar / hover (inspector):** Estadísticas base (`PV`, `ATK`, velocidad/rango), sinergias que aporta (`TIPO` y `ESTRELLA_GUARDIANA`), descripción corta de la habilidad y objetos equipados.
+* **Solo en combate (sobre la ficha):** Barra de vida, barra de maná y números flotantes de daño, curación o escudo.
+
+## 4. Hoja de Ruta de Implementación (4 Hitos)
+
+1. **Hito 1 — Base gráfica y arena (`800x600`):** **Implementado parcialmente:** dependencias de LibGDX, ventana con `FitViewport` y pantallas Start y menú. **Pendiente:** dibujar las zonas de la arena, la plataforma de `384x384 px` y la grilla de casillas uniformes de `42x42 px`, leyendo `servicioPartida.obtenerEstado()`.
+2. **Hito 2 — Preparación jugable (con medidas finales):** Dibujar banca (8 slots), tienda (5 slots), sinergias e inspector con las proporciones del diagrama y conectar los clics (origen → destino) a `ServicioPartida`.
+3. **Hito 3 — Combate animado:** Consumir los eventos estructurados de combate para deslizar fichas entre casillas, lanzar proyectiles/cortes/curaciones sobre el objetivo, actualizar barras de vida/maná, mostrar números flotantes y alimentar el log inferior.
+4. **Hito 4 — Arte y sonido de *Forbidden Memories*:** Reemplazar contenedores por `NinePatch` de piedra egipcia, tablilla dorada mate con grilla de bajo contraste, tipografía pixelada, retratos PNG, íconos de Estrellas Guardianas y efectos de sonido.
