@@ -25,19 +25,20 @@
 
 ```text
 +-----------------------------------------------------------------------------+ 0 px
-|  BARRA SUPERIOR (40 px alto): Oro | Nivel / Combate X/10 | Velocidad 1x/2x  |
+|  BARRA SUPERIOR (40 px alto): Oro | Nivel / Combate X/10 | Velocidad/Pausa |
 +------------------+---------------------------------------+------------------+ 40 px
 |                  |                                       |                  |
 |  PANEL IZQ       |            TABLERO 8x8                |  PANEL DER       |
 |  (180 px ancho)  |          (384 x 384 px)               |  (180 px ancho)  |
 |                  |       [Casillas de 48x48 px]          |                  |
-|  Sinergias       |     - 4 filas arriba: Enemigos        |  Inspector de    |
-|  activas         |     - 4 filas abajo: Aliados          |  carta/unidad    |
-|  (ícono + nombre |                                       |  + Inventario    |
-|   + contador)    |                                       |  + Botones       |
+|  Sinergias       |     - Tablilla dorada c/ grilla       |  Inspector       |
+|  activas         |       de bajo contraste y relieve     |  (carta ampliada |
+|  (ícono + nombre |     - 4 filas arriba: Enemigos        |   + stats)       |
+|   + contador)    |     - 4 filas abajo: Aliados          |  + Inventario    |
+|                  |       (ficha, bando, ★, PV/maná)      |  + Botones       |
 +------------------+---------------------------------------+------------------+ 424 px
-|  ZONA INFERIOR (176 px alto):                                               |
-|  [ Banca (izquierda, ~390 px) ]      |   [ Tienda o Log combate (~390 px) ] |
+|  ZONA INFERIOR (176 px alto, y: 424-600, ~390 px por mitad c/ NinePatch):  |
+|  [ Banca: 8 slots compactos (izq) ]   |   [ Tienda: 5 slots (der) o Log ]   |
 +-----------------------------------------------------------------------------+ 600 px
 0 px             180 px                                  620 px             800 px
 ```

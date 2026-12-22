@@ -28,7 +28,9 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 - `Start.mp3` comienza en la pantalla Start y continúa sin reiniciarse en el menú principal. Las pantallas no deben detener ni recrear esa reproducción.
 - Se agregaron las dependencias de LibGDX 1.14.2 para escritorio: núcleo, backend LWJGL3 y nativos de escritorio.
 - `JuegoVentana` inicia la aplicación gráfica con un `FitViewport` virtual de `800x600`, y `LanzadorEscritorio` configura una ventana redimensionable. El `Main` de consola se conserva separado.
-- La ventana gráfica inicia con fondo negro; todavía no contiene pantallas ni elementos de interfaz.
+- La pantalla Start ya está implementada: muestra `Start.jpeg` y permite avanzar al menú con Enter o haciendo clic.
+- La pantalla de menú ya está implementada sobre `Menu.jpeg`, con botones de Nueva Partida y Cargar Partida, animación de entrada, selección con teclado/ratón y mensajes de carga.
+- La música iniciada en Start continúa durante la transición al menú. Desde el menú, Nueva Partida avanza a la selección de componentes y Cargar Partida intenta recuperar la partida guardada.
 
 ## Validación
 
@@ -38,7 +40,7 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 ## Estado
 
-La base para iniciar la GUI está implementada y compila. La imagen `Menu.jpeg` y la actualización de `DISENIO_GUI.md` aún están sin commit.
+La GUI ya cuenta con las pantallas Start y menú, conectadas al flujo de nueva partida y carga. La interfaz gráfica y su recorrido completo todavía requieren validación en ejecución.
 
 ## Decisión sobre el registro de combate
 
@@ -46,4 +48,4 @@ La base para iniciar la GUI está implementada y compila. La imagen `Menu.jpeg` 
 
 ## Próximo paso
 
-Implementar las pantallas Start y menú usando los fondos existentes, manteniendo una sola reproducción de `Start.mp3` durante la transición. Los botones serán elementos de interfaz, no parte de las imágenes. *Nueva Partida* y *Cargar* se conectarán a `ServicioPartida`; la música y las pantallas seguirán siendo responsabilidad de presentación.
+Validar en ejecución el recorrido gráfico desde Start y el menú, y continuar con las pantallas y acciones restantes del flujo de partida. Mantener la música y las pantallas como responsabilidades de presentación, usando `ServicioPartida` para las acciones del juego.
