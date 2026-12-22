@@ -14,11 +14,17 @@
 
 ## Ejecución
 
-Se puede compilar y ejecutar el programa con un solo código:
+Para iniciar la interfaz gráfica:
 
-``
+```bash
 ./YuGiOhTactics.bash
-``
+```
+
+Para iniciar la versión de consola:
+
+```bash
+./YuGiOhTactics.bash --consola
+```
 
 ---
 

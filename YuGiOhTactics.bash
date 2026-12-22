@@ -10,5 +10,10 @@ cd "$CARPETA_REPO"
 # Compila el proyecto con Maven
 mvn -q compile
 
-# Ejecuta la clase principal del juego y pasa cualquier argumento extra que escribas
-exec java -cp target/classes org.ayed.Main "$@"
+# Por defecto inicia la interfaz gráfica. Usa --consola para abrir la versión de consola.
+if [[ "${1:-}" == "--consola" ]]; then
+    shift
+    exec java -cp target/classes org.ayed.Main "$@"
+fi
+
+exec mvn -q exec:java
