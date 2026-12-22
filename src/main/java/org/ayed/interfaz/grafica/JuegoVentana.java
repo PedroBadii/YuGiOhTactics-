@@ -1,27 +1,36 @@
 package org.ayed.interfaz.grafica;
 
-import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.Screen;
 
-public class JuegoVentana extends ApplicationAdapter {
-    private FitViewport vista;
+public class JuegoVentana extends Game {
+    private Music musicaPrincipal;
 
     @Override
     public void create() {
-        vista = new FitViewport(800, 600);
+        musicaPrincipal = Gdx.audio.newMusic(Gdx.files.internal("docs/Musica/Start.mp3"));
+        musicaPrincipal.setLooping(true);
+        musicaPrincipal.play();
+        setScreen(new PantallaInicio(this));
+    }
+
+    public void mostrarMenu() {
+        cambiarPantalla(new PantallaMenu());
+    }
+
+    private void cambiarPantalla(Screen pantallaNueva) {
+        Screen pantallaAnterior = getScreen();
+        setScreen(pantallaNueva);
+        if (pantallaAnterior != null) {
+            pantallaAnterior.dispose();
+        }
     }
 
     @Override
-    public void render() {
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        vista.apply();
-    }
-
-    @Override
-    public void resize(int ancho, int alto) {
-        vista.update(ancho, alto, true);
+    public void dispose() {
+        super.dispose();
+        musicaPrincipal.dispose();
     }
 }
