@@ -8,7 +8,6 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 - Rama actual: `interfaz`.
 - La preparación de la capa de aplicación está en el commit `81e299c`.
-- La actualización del diseño y `docs/Sprites/Menu.jpeg` siguen pendientes de agregar/commitear.
 
 ## Trabajo completado
 
@@ -31,6 +30,10 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 - La pantalla Start ya está implementada: muestra `Start.jpeg` y permite avanzar al menú con Enter o haciendo clic.
 - La pantalla de menú ya está implementada sobre `Menu.jpeg`, con botones de Nueva Partida y Cargar Partida, animación de entrada, selección con teclado/ratón y mensajes de carga.
 - La música iniciada en Start continúa durante la transición al menú. Desde el menú, Nueva Partida avanza a la selección de componentes y Cargar Partida intenta recuperar la partida guardada.
+- La arena gráfica tiene distribución inicial de tablero, sinergias e inventario a la izquierda, inspector a la derecha y controles en la barra superior. Las cartas de banca y tienda se redujeron a 90 px de alto.
+- Se generó `docs/Sprites/CartasCoordenadas.png` como guía numerada del atlas original `docs/Sprites/Cartas.png`, sin modificar el original. La guía usa coordenadas desde cero: 25 columnas (`0–24`) y 29 filas (`0–28`).
+- El catálogo actual contiene 33 campeones en `src/main/resources/config/campeones.csv`.
+- Se separaron los cuatro íconos de Estrellas Guardianas en `docs/Sprites/EstrellasGuardianas/`. Su limpieza/normalización y la creación de íconos de tipos siguen pendientes.
 
 ## Validación
 
@@ -40,7 +43,9 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 ## Estado
 
-La GUI ya cuenta con las pantallas Start y menú, conectadas al flujo de nueva partida y carga. La interfaz gráfica y su recorrido completo todavía requieren validación en ejecución.
+La GUI incluye Start, menú y un prototipo de arena conectado a `ServicioPartida`. La arena aún usa contenido provisional en las cartas: la banca muestra abreviatura, estrellas y PV; la tienda muestra abreviatura y costo con el texto "ORO". El contenido final acordado para ambas es el mismo: arte, costo numérico amarillo y dos íconos de sinergia (`TIPO` y `ESTRELLA_GUARDIANA`), sin abreviatura, PV ni estrellas.
+
+La relación entre campeón y arte será exclusiva de presentación. Se preparará `src/main/resources/interfaz/campeones.csv`, separado de la configuración del juego, con el formato `nombre;columna;fila`. El nombre debe coincidir con `campeones.csv`; las coordenadas identifican la celda en `Cartas.png` siguiendo la guía numerada. `CartasMarcos.png` queda descartado.
 
 ## Decisión sobre el registro de combate
 
@@ -48,4 +53,4 @@ La GUI ya cuenta con las pantallas Start y menú, conectadas al flujo de nueva p
 
 ## Próximo paso
 
-Validar en ejecución el recorrido gráfico desde Start y el menú, y continuar con las pantallas y acciones restantes del flujo de partida. Mantener la música y las pantallas como responsabilidades de presentación, usando `ServicioPartida` para las acciones del juego.
+Completar el archivo de correspondencias visuales para los 33 campeones usando `docs/Sprites/CartasCoordenadas.png`. Cuando esté disponible, cargar ese mapa en la interfaz y dibujar el arte y los datos acordados en banca y tienda. Normalizar los íconos de Estrellas Guardianas y agregar los de tipos cuando estén listos; después, validar visualmente el recorrido gráfico completo.

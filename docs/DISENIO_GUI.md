@@ -65,11 +65,25 @@
 | Formato / Zona | Presentación | Información visible |
 | :--- | :--- | :--- |
 | **Tablero (`42x42 px`)** | Ficha cuadrada | Retrato cuadrado, marco de bando (azul/celeste aliado, rojo/bordó enemigo), ícono de Estrella Guardiana, estrellas (`1★–3★`) y barras de PV/maná. |
-| **Banca (9) y Tienda (5)** | Cartas compactas (`50x90 px` banca, `48x90 px` tienda) | Arte/marco reconocible, costo en oro (solo tienda), nivel de estrellas (`★`) y 1–2 íconos clave (ej. `ESTRELLA_GUARDIANA` o `TIPO`); texto largo y desglose en el inspector. |
+| **Banca (9) y Tienda (5)** | Cartas compactas (`50x90 px` banca, `48x90 px` tienda) | El mismo contenido en ambas zonas: arte, costo numérico en amarillo y dos íconos de sinergia (`TIPO` y `ESTRELLA_GUARDIANA`). Sin abreviatura, texto "ORO", PV ni estrellas; el costo también comunica la rareza al comparar campeones. |
 | **Inspector (panel derecho)** | Carta/ficha ampliada | Arte ampliado, nombre, `TIPO`, `ESTRELLA_GUARDIANA`, PV, ATK, DEF/rango/cadencia, habilidad y objetos equipados. |
 
+### Asociación de campeones con el arte
+
+* El atlas original `docs/Sprites/Cartas.png` se conserva sin modificar. `docs/Sprites/CartasCoordenadas.png` es solo una guía visual de sus coordenadas.
+* El atlas tiene 25 columnas (`0–24`) y 29 filas (`0–28`), numeradas desde cero, con el origen en la esquina superior izquierda. Las coordenadas se escriben como columna y luego fila.
+* La asociación se guarda en un archivo propio de presentación, separado de `src/main/resources/config/campeones.csv` y del modelo del juego: `src/main/resources/interfaz/campeones.csv`.
+* Formato propuesto, separado por punto y coma; el nombre debe coincidir exactamente con la primera columna de `config/campeones.csv`:
+
+```csv
+nombre;columna;fila
+DragonBebe;0;0
+```
+
+`0;0` es solo un ejemplo de formato, no una asignación confirmada para `DragonBebe`. `CartasMarcos.png` no se utilizará. Los íconos de Estrellas Guardianas están separados, pero su limpieza/normalización está pendiente; faltan los íconos de `TIPO`.
+
 ### 3 niveles de lectura
-* **Siempre visible (en banca/tienda):** Costo en oro (solo tienda), estrellas (`★`), arte reconocible y 1–2 íconos clave.
+* **Siempre visible (en banca/tienda):** Arte, costo numérico amarillo y los dos íconos de sinergia.
 * **Al seleccionar con clic (inspector):** Estadísticas base (`PV`, `ATK`, velocidad/rango), sinergias que aporta (`TIPO` y `ESTRELLA_GUARDIANA`), descripción corta de la habilidad y objetos equipados. Mover el cursor no cambia la selección.
 * **Solo en combate (sobre la ficha):** Barra de vida, barra de maná y números flotantes de daño, curación o escudo.
 
