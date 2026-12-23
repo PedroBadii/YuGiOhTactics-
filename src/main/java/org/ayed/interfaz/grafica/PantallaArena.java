@@ -41,6 +41,11 @@ public class PantallaArena extends ScreenAdapter {
     private static final int POSICION_X_TIENDA = ANCHO_ZONA_BANCO + 10;
     private static final int ANCHO_CARTA_TIENDA = 48;
     private static final int ESPACIADO_CARTAS_TIENDA = 50;
+    private static final int ALTO_CARTA_INFERIOR = 90;
+    private static final int POSICION_X_BOTONES_BARRA = 578;
+    private static final int ANCHO_BOTON_BARRA = 70;
+    private static final int ESPACIADO_BOTON_BARRA = 74;
+    private static final int POSICION_Y_BOTON_BARRA = 563;
     private static final int ANCHO_BOTON_SELECTOR = 420;
     private static final int ALTO_BOTON_SELECTOR = 42;
     private static final int ESPACIADO_BOTON_SELECTOR = 49;
@@ -171,7 +176,7 @@ public class PantallaArena extends ScreenAdapter {
         dibujarPaneles();
         dibujarPlataformaYTablero();
         dibujarTarjetasInferiores();
-        dibujarBotonesLaterales();
+        dibujarBotonesBarraSuperior();
         formas.end();
 
         formas.begin(ShapeRenderer.ShapeType.Line);
@@ -289,7 +294,7 @@ public class PantallaArena extends ScreenAdapter {
         for (int indice = 0; indice < banco.size(); indice++) {
             int x = POSICION_X_PRIMERA_CARTA_BANCO
                     + indice * ESPACIADO_CARTAS_BANCO;
-            dibujarMarcoTarjeta(x, 28, ANCHO_CARTA_BANCO, 112);
+            dibujarMarcoTarjeta(x, 28, ANCHO_CARTA_BANCO, ALTO_CARTA_INFERIOR);
         }
     }
 
@@ -297,7 +302,7 @@ public class PantallaArena extends ScreenAdapter {
         List<Optional<VistaPartida.Campeon>> ofertas = vistaPartida.obtenerOfertas();
         for (int indice = 0; indice < ofertas.size(); indice++) {
             int x = POSICION_X_TIENDA + indice * ESPACIADO_CARTAS_TIENDA;
-            dibujarMarcoTarjeta(x, 28, ANCHO_CARTA_TIENDA, 112);
+            dibujarMarcoTarjeta(x, 28, ANCHO_CARTA_TIENDA, ALTO_CARTA_INFERIOR);
         }
     }
 
@@ -307,13 +312,14 @@ public class PantallaArena extends ScreenAdapter {
         formas.setColor(0.42f, 0.34f, 0.19f, 1);
         formas.rect(x + 2, y + 2, ancho - 4, alto - 4);
         formas.setColor(0.12f, 0.12f, 0.12f, 1);
-        formas.rect(x + 5, y + 30, ancho - 10, 52);
+        formas.rect(x + 5, y + 24, ancho - 10, 42);
     }
 
-    private void dibujarBotonesLaterales() {
+    private void dibujarBotonesBarraSuperior() {
         for (int indice = 0; indice < 3; indice++) {
             formas.setColor(0.22f, 0.20f, 0.16f, 1);
-            formas.rect(628 + indice * 56, 185, 52, 32);
+            int x = POSICION_X_BOTONES_BARRA + indice * ESPACIADO_BOTON_BARRA;
+            formas.rect(x, POSICION_Y_BOTON_BARRA, ANCHO_BOTON_BARRA, 32);
         }
     }
 
@@ -354,11 +360,11 @@ public class PantallaArena extends ScreenAdapter {
         for (int indice = 0; indice < vistaPartida.obtenerBanco().size(); indice++) {
             int x = POSICION_X_PRIMERA_CARTA_BANCO
                     + indice * ESPACIADO_CARTAS_BANCO;
-            formas.rect(x, 28, ANCHO_CARTA_BANCO, 112);
+            formas.rect(x, 28, ANCHO_CARTA_BANCO, ALTO_CARTA_INFERIOR);
         }
         for (int indice = 0; indice < vistaPartida.obtenerOfertas().size(); indice++) {
             int x = POSICION_X_TIENDA + indice * ESPACIADO_CARTAS_TIENDA;
-            formas.rect(x, 28, ANCHO_CARTA_TIENDA, 112);
+            formas.rect(x, 28, ANCHO_CARTA_TIENDA, ALTO_CARTA_INFERIOR);
         }
     }
 
@@ -380,9 +386,10 @@ public class PantallaArena extends ScreenAdapter {
         dibujarTexto("ALIADOS", 246, 548);
         dibujarSinergias();
         dibujarInspector();
+        dibujarInventario();
         dibujarTarjetasBanco();
         dibujarTarjetasTienda();
-        dibujarBotonesLateralesTexto();
+        dibujarBotonesBarraSuperiorTexto();
         lote.end();
     }
 
@@ -441,12 +448,15 @@ public class PantallaArena extends ScreenAdapter {
             dibujarTexto("Selecciona una unidad", 634, posicionY);
             dibujarTexto("para ver sus estadisticas.", 634, posicionY - 20);
         }
+    }
+
+    private void dibujarInventario() {
         fuente.setColor(0.84f, 0.80f, 0.68f, 1);
-        dibujarTexto("INVENTARIO", 634, 310);
+        dibujarTexto("INVENTARIO", 18, 310);
         int inventarioY = 290;
         List<String> inventario = vistaPartida.obtenerInventario();
         for (int indice = 0; indice < inventario.size() && indice < 4; indice++) {
-            dibujarTexto(inventario.get(indice), 638, inventarioY);
+            dibujarTexto(inventario.get(indice), 22, inventarioY);
             inventarioY -= 19;
         }
     }
@@ -482,13 +492,20 @@ public class PantallaArena extends ScreenAdapter {
         }
     }
 
-    private void dibujarBotonesLateralesTexto() {
+    private void dibujarBotonesBarraSuperiorTexto() {
         fuente.setColor(0.88f, 0.84f, 0.75f, 1);
         fuente.getData().setScale(0.75f);
-        dibujarTexto("REFRESCAR", 629, 204);
-        dibujarTexto("COMBATIR", 685, 204);
-        dibujarTexto("GUARDAR", 741, 204);
+        dibujarTextoCentradoEnBoton("REFRESCAR", 0);
+        dibujarTextoCentradoEnBoton("COMBATIR", 1);
+        dibujarTextoCentradoEnBoton("GUARDAR", 2);
         fuente.getData().setScale(1);
+    }
+
+    private void dibujarTextoCentradoEnBoton(String texto, int indice) {
+        GlyphLayout distribucion = new GlyphLayout(fuente, texto);
+        int xBoton = POSICION_X_BOTONES_BARRA + indice * ESPACIADO_BOTON_BARRA;
+        float x = xBoton + (ANCHO_BOTON_BARRA - distribucion.width) / 2;
+        dibujarTexto(texto, x, 582);
     }
 
     private void dibujarSelectorComponentes() {

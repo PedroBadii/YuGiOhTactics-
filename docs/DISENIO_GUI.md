@@ -32,7 +32,7 @@
 
 ```text
 +-----------------------------------------------------------------------------+ 0 px
-|  BARRA SUPERIOR (40 px alto): Oro | Nivel / Combate X/10 | Velocidad/Pausa (futuro) |
+|  BARRA SUPERIOR (40 px alto): Oro | Nivel / Combate X/10 | Refrescar / Combatir / Guardar |
 +------------------+---------------------------------------+------------------+ 40 px
 |                  |      PLATAFORMA ELEVADA               |                  |
 |  PANEL IZQ       |          (384 x 384 px)               |  PANEL DER       |
@@ -41,8 +41,8 @@
 |  Sinergias       |     - Vista cenital, 24 px de borde   |  Inspector       |
 |  activas         |       alrededor de la grilla          |  (carta ampliada |
 |  (ícono + nombre |     - 4 filas arriba: Enemigos        |   + stats)       |
-|   + contador)    |     - 4 filas abajo: Aliados          |  + Inventario    |
-|                  |       (ficha, bando, ★, PV/maná)      |  + Botones       |
+|   + contador)    |     - 4 filas abajo: Aliados          |                  |
+|  Inventario      |       (ficha, bando, ★, PV/maná)      |                  |
 +------------------+---------------------------------------+------------------+ 424 px
 |  ZONA INFERIOR (176 px alto, y: 424-600; banca 530 px / tienda 270 px):   |
 |  [ Banca: 9 slots compactos (izq)        ] [ Tienda: 5 slots (der) o Log ] |
@@ -52,10 +52,10 @@
 
 *(Quedan `28 px` de margen/aire a cada lado del tablero central para que los marcos de piedra no se encimen).*
 
-* **Barra superior (`40 px` alto):** Oro y nivel/combate `X/10`. Los controles de velocidad (`1x`/`2x`) y pausa quedan diferidos; el combate avanza automáticamente a velocidad fija en la primera versión.
-* **Panel izquierdo (`180 px` ancho, `y: 40–424`):** Sinergias activas (`TIPO` y `ESTRELLA_GUARDIANA`) con ícono, nombre y contador.
+* **Barra superior (`40 px` alto):** Oro y nivel/combate `X/10`, más los controles `Refrescar`, `Combatir` y `Guardar` a la derecha. Los controles de velocidad (`1x`/`2x`) y pausa quedan diferidos; el combate avanza automáticamente a velocidad fija en la primera versión.
+* **Panel izquierdo (`180 px` ancho, `y: 40–424`):** Sinergias activas (`TIPO` y `ESTRELLA_GUARDIANA`) con ícono, nombre y contador, más el inventario.
 * **Plataforma central (`384x384 px`, `y: 40-424`):** Plataforma elevada vista desde arriba. El tablero `8x8` ocupa `336x336 px`, con casillas uniformes de `42x42 px` (4 filas superiores para enemigos, 4 inferiores para aliados); quedan `24 px` por lado para los bordes de la plataforma y el friso/escarabajo inferior. La decoración no invade las casillas jugables.
-* **Panel derecho (`180 px` ancho, `y: 40–424`):** Inspector de la unidad/carta seleccionada (ficha ampliada + estadísticas completas), inventario de componentes/objetos y una fila de botones separada (`Refrescar`, `Iniciar Combate`, `Guardar`). El inspector cambia al seleccionar con clic, no al mover el cursor; el inventario no debe invadir la zona de botones.
+* **Panel derecho (`180 px` ancho, `y: 40–424`):** Inspector de la unidad/carta seleccionada (ficha ampliada + estadísticas completas). El inspector cambia al seleccionar con clic, no al mover el cursor.
 * **Zona inferior (`176 px` alto, `y: 424–600`):**
   * **En Preparación:** **Banca con 9 slots** a la izquierda, en un panel de `530 px`, y **Tienda con 5 slots** a la derecha, en un panel de `270 px`. La banca recibe más ancho para que sus nueve cartas no invadan la tienda.
   * **En Combate:** La mitad derecha (donde estaba la tienda) pasa a log/cuadro de diálogo de combate en tiempo real.
@@ -65,7 +65,7 @@
 | Formato / Zona | Presentación | Información visible |
 | :--- | :--- | :--- |
 | **Tablero (`42x42 px`)** | Ficha cuadrada | Retrato cuadrado, marco de bando (azul/celeste aliado, rojo/bordó enemigo), ícono de Estrella Guardiana, estrellas (`1★–3★`) y barras de PV/maná. |
-| **Banca (9) y Tienda (5)** | Cartas compactas | Arte/marco reconocible, costo en oro (solo tienda), nivel de estrellas (`★`) y 1–2 íconos clave (ej. `ESTRELLA_GUARDIANA` o `TIPO`); texto largo y desglose en el inspector. |
+| **Banca (9) y Tienda (5)** | Cartas compactas (`50x90 px` banca, `48x90 px` tienda) | Arte/marco reconocible, costo en oro (solo tienda), nivel de estrellas (`★`) y 1–2 íconos clave (ej. `ESTRELLA_GUARDIANA` o `TIPO`); texto largo y desglose en el inspector. |
 | **Inspector (panel derecho)** | Carta/ficha ampliada | Arte ampliado, nombre, `TIPO`, `ESTRELLA_GUARDIANA`, PV, ATK, DEF/rango/cadencia, habilidad y objetos equipados. |
 
 ### 3 niveles de lectura
