@@ -19,4 +19,5 @@ logs/
 partidas/
 *.csv
 !src/main/resources/config/*.csv
+!src/main/resources/interfaz/*.csv
 !src/test/resources/**/*.csv
