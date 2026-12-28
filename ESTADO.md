@@ -45,7 +45,7 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 
 La GUI incluye Start, menú y un prototipo de arena conectado a `ServicioPartida`. La arena aún usa contenido provisional en las cartas: la banca muestra abreviatura, estrellas y PV; la tienda muestra abreviatura y costo con el texto "ORO". El contenido final acordado para ambas es el mismo: arte, costo numérico amarillo y dos íconos de sinergia (`TIPO` y `ESTRELLA_GUARDIANA`), sin abreviatura, PV ni estrellas.
 
-La relación entre campeón y arte será exclusiva de presentación. Se preparará `src/main/resources/interfaz/campeones.csv`, separado de la configuración del juego, con el formato `nombre;columna;fila`. El nombre debe coincidir con `campeones.csv`; las coordenadas identifican la celda en `Cartas.png` siguiendo la guía numerada. `CartasMarcos.png` queda descartado.
+La relación entre campeón y arte será exclusiva de presentación. Se preparará `src/main/resources/interfaz/campeones.csv`, separado de la configuración del juego, con el formato `nombre;fila;columna`. El nombre debe coincidir con `campeones.csv`; las coordenadas identifican la celda en `Cartas.png` siguiendo la guía numerada. `CartasMarcos.png` queda descartado.
 
 ## Decisión sobre el registro de combate
 

@@ -71,12 +71,12 @@
 ### Asociación de campeones con el arte
 
 * El atlas original `docs/Sprites/Cartas.png` se conserva sin modificar. `docs/Sprites/CartasCoordenadas.png` es solo una guía visual de sus coordenadas.
-* El atlas tiene 25 columnas (`0–24`) y 29 filas (`0–28`), numeradas desde cero, con el origen en la esquina superior izquierda. Las coordenadas se escriben como columna y luego fila.
+* El atlas tiene 25 columnas (`0–24`) y 29 filas (`0–28`), numeradas desde cero, con el origen en la esquina superior izquierda. Las coordenadas se escriben como fila y luego columna.
 * La asociación se guarda en un archivo propio de presentación, separado de `src/main/resources/config/campeones.csv` y del modelo del juego: `src/main/resources/interfaz/campeones.csv`.
 * Formato propuesto, separado por punto y coma; el nombre debe coincidir exactamente con la primera columna de `config/campeones.csv`:
 
 ```csv
-nombre;columna;fila
+nombre;fila;columna
 DragonBebe;0;0
 ```
 
