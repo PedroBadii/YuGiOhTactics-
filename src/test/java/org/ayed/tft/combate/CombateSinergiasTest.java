@@ -38,9 +38,9 @@ class CombateSinergiasTest {
         Campeon diosB = campeon("Dios B", 100, 10, 1, 100, 50, 0,
                 EstrellaGuardiana.LUNA, Tipo.DIOS);
         Campeon aliado = campeon("Aliado", 100, 10, 1, 100, 50, 0,
-                EstrellaGuardiana.VENUS, Tipo.OSCURO);
+                EstrellaGuardiana.VENUS, Tipo.MAGO);
         Campeon enemigo = campeon("Enemigo", 100, 10, 1, 100, 50, 0,
-                EstrellaGuardiana.MERCURIO, Tipo.LUZ);
+                EstrellaGuardiana.MERCURIO, Tipo.FIEND);
         tablero.colocar(FILA_ALIADA, 0, diosA);
         tablero.colocar(FILA_ALIADA, 1, diosB);
         tablero.colocar(FILA_ALIADA, 2, aliado);
@@ -78,56 +78,56 @@ class CombateSinergiasTest {
     }
 
     @Test
-    void Luz_bonifica_el_mana_por_ataque_de_todo_el_bando() {
+    void Fiend_bonifica_el_mana_por_ataque_de_todo_el_bando() {
         Tablero tablero = new Tablero(FILAS, COLUMNAS);
         Campeon atacante = campeon("Atacante", 100, 10, 1, 1, 50, 0,
                 EstrellaGuardiana.MERCURIO, Tipo.DIOS);
-        Campeon luzA = campeon("Luz A", 100, 10, 1, 100, 50, 0,
-                EstrellaGuardiana.SOL, Tipo.LUZ);
-        Campeon luzB = campeon("Luz B", 100, 10, 1, 100, 50, 0,
-                EstrellaGuardiana.VENUS, Tipo.LUZ);
+        Campeon fiendA = campeon("Fiend A", 100, 10, 1, 100, 50, 0,
+                EstrellaGuardiana.SOL, Tipo.FIEND);
+        Campeon fiendB = campeon("Fiend B", 100, 10, 1, 100, 50, 0,
+                EstrellaGuardiana.VENUS, Tipo.FIEND);
         Campeon enemigo = campeon("Enemigo", 1_000, 10, 1, 100, 50, 0,
-                EstrellaGuardiana.LUNA, Tipo.OSCURO);
+                EstrellaGuardiana.LUNA, Tipo.MAGO);
         tablero.colocar(FILA_ALIADA, 0, atacante);
-        tablero.colocar(FILA_ALIADA, 2, luzA);
-        tablero.colocar(FILA_ALIADA + 1, 2, luzB);
+        tablero.colocar(FILA_ALIADA, 2, fiendA);
+        tablero.colocar(FILA_ALIADA + 1, 2, fiendB);
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
 
         Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
         avanzar(combate, 2);
         assertTrue(contieneEvento(combate,
                 evento -> evento instanceof EventoCombate.ContribucionSinergia contribucion
-                        && contribucion.sinergia().obtenerNombre().equals("Luz")
+                        && contribucion.sinergia().obtenerNombre().equals("Fiend")
                         && contribucion.estadistica() == Estadistica.MANA_POR_ATAQUE
                         && contribucion.bonificacion() == 1));
 
         assertEquals(1, atacante.obtenerMana());
         assertEquals(1, combate.obtenerEstadisticaEfectiva(atacante, Estadistica.MANA_POR_ATAQUE));
-        assertEquals(1, combate.obtenerEstadisticaEfectiva(luzA, Estadistica.MANA_POR_ATAQUE));
+        assertEquals(1, combate.obtenerEstadisticaEfectiva(fiendA, Estadistica.MANA_POR_ATAQUE));
     }
 
     @Test
-    void Oscuro_y_Dragon_aplican_los_limites_inferiores_de_sus_estadisticas() {
+    void Mago_y_Dragon_aplican_los_limites_inferiores_de_sus_estadisticas() {
         Tablero tablero = new Tablero(FILAS, COLUMNAS);
-        Campeon oscuroA = campeon("Oscuro A", 100, 1, 1, 100, 1, 0,
-                EstrellaGuardiana.SOL, Tipo.OSCURO);
-        Campeon oscuroB = campeon("Oscuro B", 100, 1, 1, 100, 1, 0,
-                EstrellaGuardiana.LUNA, Tipo.OSCURO);
+        Campeon magoA = campeon("Mago A", 100, 1, 1, 100, 1, 0,
+                EstrellaGuardiana.SOL, Tipo.MAGO);
+        Campeon magoB = campeon("Mago B", 100, 1, 1, 100, 1, 0,
+                EstrellaGuardiana.LUNA, Tipo.MAGO);
         Campeon dragonA = campeon("Dragon A", 100, 1, 1, 3, 50, 1,
                 EstrellaGuardiana.VENUS, Tipo.DRAGON);
         Campeon dragonB = campeon("Dragon B", 100, 1, 1, 100, 50, 0,
                 EstrellaGuardiana.MERCURIO, Tipo.DRAGON);
         Campeon enemigo = campeon("Enemigo", 100, 1, 1, 100, 50, 0,
                 EstrellaGuardiana.SOL, Tipo.GUERRERO);
-        tablero.colocar(FILA_ALIADA, 0, oscuroA);
-        tablero.colocar(FILA_ALIADA, 1, oscuroB);
+        tablero.colocar(FILA_ALIADA, 0, magoA);
+        tablero.colocar(FILA_ALIADA, 1, magoB);
         tablero.colocar(FILA_ALIADA, 2, dragonA);
         tablero.colocar(FILA_ALIADA + 1, 2, dragonB);
         tablero.colocar(FILA_ENEMIGA, 2, enemigo);
 
         Combate combate = new Combate(tablero, new RNGFijo(2), CICLOS);
 
-        assertEquals(1, combate.obtenerEstadisticaEfectiva(oscuroA, Estadistica.MANA_MAXIMO));
+        assertEquals(1, combate.obtenerEstadisticaEfectiva(magoA, Estadistica.MANA_MAXIMO));
         assertEquals(48, combate.obtenerEstadisticaEfectiva(dragonA, Estadistica.MANA_MAXIMO));
         assertEquals(1, combate.obtenerEstadisticaEfectiva(dragonA, Estadistica.CADENCIA));
         avanzar(combate, 2);
@@ -140,7 +140,7 @@ class CombateSinergiasTest {
         Campeon aliado = campeon("Aliado", 100, 10, 1, 1, 50, 0,
                 EstrellaGuardiana.SOL, Tipo.DIOS);
         Campeon enemigo = campeon("Enemigo", 100, 10, 1, 1, 50, 0,
-                EstrellaGuardiana.LUNA, Tipo.OSCURO);
+                EstrellaGuardiana.LUNA, Tipo.MAGO);
         Campeon ajeno = campeon("Ajeno", 100, 10, 1, 1, 50, 0,
                 EstrellaGuardiana.VENUS, Tipo.GUERRERO);
         tablero.colocar(FILA_ALIADA, 0, aliado);

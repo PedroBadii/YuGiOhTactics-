@@ -8,8 +8,8 @@ import org.ayed.tft.Estadistica;
 public enum Tipo implements Sinergia {
     DIOS("Dios", Estadistica.VIDA, 15, 35, 60, 92, 132),
     GUERRERO("Guerrero", Estadistica.DANIO, 2, 5, 9, 15, 23),
-    OSCURO("Oscuro", Estadistica.MANA_MAXIMO, -2, -5, -9, -14, -20),
-    LUZ("Luz", Estadistica.MANA_POR_ATAQUE, 1, 3, 6, 10, 15),
+    MAGO("Mago", Estadistica.MANA_MAXIMO, -2, -5, -9, -14, -20),
+    FIEND("Fiend", Estadistica.MANA_POR_ATAQUE, 1, 3, 6, 10, 15),
     DRAGON("Dragon", Estadistica.CADENCIA, -5, -12, -20, -33, -48);
 
     private final String nombre;

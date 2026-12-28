@@ -13,8 +13,8 @@ class TipoTest {
     void Cada_tipo_debe_bonificar_la_estadistica_acordada() {
         assertEquals(Estadistica.VIDA, Tipo.DIOS.obtenerEstadisticaBonificada());
         assertEquals(Estadistica.DANIO, Tipo.GUERRERO.obtenerEstadisticaBonificada());
-        assertEquals(Estadistica.MANA_MAXIMO, Tipo.OSCURO.obtenerEstadisticaBonificada());
-        assertEquals(Estadistica.MANA_POR_ATAQUE, Tipo.LUZ.obtenerEstadisticaBonificada());
+        assertEquals(Estadistica.MANA_MAXIMO, Tipo.MAGO.obtenerEstadisticaBonificada());
+        assertEquals(Estadistica.MANA_POR_ATAQUE, Tipo.FIEND.obtenerEstadisticaBonificada());
         assertEquals(Estadistica.CADENCIA, Tipo.DRAGON.obtenerEstadisticaBonificada());
     }
 
@@ -22,8 +22,8 @@ class TipoTest {
     void Bonificaciones_deben_coincidir_con_los_niveles_definidos() {
         assertBonificaciones(Tipo.DIOS, 15, 35, 60, 92, 132);
         assertBonificaciones(Tipo.GUERRERO, 2, 5, 9, 15, 23);
-        assertBonificaciones(Tipo.OSCURO, -2, -5, -9, -14, -20);
-        assertBonificaciones(Tipo.LUZ, 1, 3, 6, 10, 15);
+        assertBonificaciones(Tipo.MAGO, -2, -5, -9, -14, -20);
+        assertBonificaciones(Tipo.FIEND, 1, 3, 6, 10, 15);
         assertBonificaciones(Tipo.DRAGON, -5, -12, -20, -33, -48);
     }
 

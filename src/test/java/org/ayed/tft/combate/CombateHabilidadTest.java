@@ -121,7 +121,7 @@ class CombateHabilidadTest {
                 EstrellaGuardiana.LUNA, Tipo.DIOS, new HabilidadDanioDirecto(1));
         Campeon enemigo = campeon(
                 "Enemigo", 1_000, 1, 1, 100, 50, 0,
-                EstrellaGuardiana.VENUS, Tipo.OSCURO, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.VENUS, Tipo.MAGO, new HabilidadDanioDirecto(1));
         tablero.colocar(FILA_ALIADA, 0, sanador);
         tablero.colocar(FILA_ALIADA + 1, 0, apoyo);
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
@@ -150,10 +150,10 @@ class CombateHabilidadTest {
                 EstrellaGuardiana.LUNA, Tipo.DIOS, new HabilidadDanioDirecto(1));
         Campeon aliadoEmpatadoHerido = campeon(
                 "Aliado herido", 100, 1, 8, 100, 50, 0,
-                EstrellaGuardiana.VENUS, Tipo.OSCURO, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.VENUS, Tipo.MAGO, new HabilidadDanioDirecto(1));
         Campeon aliadoLejano = campeon(
                 "Aliado lejano", 100, 1, 8, 100, 50, 0,
-                EstrellaGuardiana.MERCURIO, Tipo.LUZ, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.MERCURIO, Tipo.FIEND, new HabilidadDanioDirecto(1));
         Campeon enemigo = campeon(
                 "Enemigo", 1_000, 1, 1, 100, 50, 0,
                 EstrellaGuardiana.SOL, Tipo.DRAGON, new HabilidadDanioDirecto(1));
@@ -238,7 +238,7 @@ class CombateHabilidadTest {
                 EstrellaGuardiana.LUNA, Tipo.DIOS, new HabilidadDanioDirecto(1));
         Campeon enemigo = campeon(
                 "Enemigo", 100, 1, 1, 100, 50, 0,
-                EstrellaGuardiana.VENUS, Tipo.OSCURO, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.VENUS, Tipo.MAGO, new HabilidadDanioDirecto(1));
         tablero.colocar(FILA_ALIADA, 0, lanzador);
         tablero.colocar(FILA_ALIADA + 1, 0, aliado);
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
@@ -265,7 +265,7 @@ class CombateHabilidadTest {
                 EstrellaGuardiana.LUNA, Tipo.DIOS, new HabilidadDanioDirecto(1));
         Campeon enemigo = campeon(
                 "Enemigo", 100, 1, 1, 100, 50, 0,
-                EstrellaGuardiana.VENUS, Tipo.OSCURO, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.VENUS, Tipo.MAGO, new HabilidadDanioDirecto(1));
         tablero.colocar(FILA_ALIADA, 0, lanzador);
         tablero.colocar(FILA_ALIADA + 1, 0, apoyo);
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
@@ -289,7 +289,7 @@ class CombateHabilidadTest {
                 EstrellaGuardiana.VENUS, Tipo.DIOS, new HabilidadDanioDirecto(1));
         Campeon enemigo = campeon(
                 "Enemigo", 100, 1, 1, 100, 50, 7,
-                EstrellaGuardiana.LUNA, Tipo.OSCURO, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.LUNA, Tipo.MAGO, new HabilidadDanioDirecto(1));
         tablero.colocar(FILA_ALIADA, 0, lanzador);
         tablero.colocar(FILA_ALIADA + 1, 0, aliado);
         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
@@ -315,10 +315,10 @@ class CombateHabilidadTest {
                 EstrellaGuardiana.LUNA, Tipo.DIOS, new HabilidadDanioDirecto(1));
         Campeon enemigoCercano = campeon(
                 "Enemigo cercano", 100, 1, 1, 100, 50, 0,
-                EstrellaGuardiana.VENUS, Tipo.OSCURO, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.VENUS, Tipo.MAGO, new HabilidadDanioDirecto(1));
         Campeon enemigoLejano = campeon(
                 "Enemigo lejano", 100, 1, 1, 100, 50, 0,
-                EstrellaGuardiana.MERCURIO, Tipo.LUZ, new HabilidadDanioDirecto(1));
+                EstrellaGuardiana.MERCURIO, Tipo.FIEND, new HabilidadDanioDirecto(1));
         Campeon enemigoDerrotado = campeon(
                 "Enemigo derrotado", 100, 1, 1, 100, 50, 0,
                 EstrellaGuardiana.SOL, Tipo.DRAGON, new HabilidadDanioDirecto(1));
