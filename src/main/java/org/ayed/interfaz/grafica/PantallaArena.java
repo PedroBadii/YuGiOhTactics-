@@ -10,10 +10,13 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.ayed.aplicacion.ServicioPartida;
 import org.ayed.aplicacion.VistaPartida;
@@ -61,6 +64,8 @@ public class PantallaArena extends ScreenAdapter {
     private final BitmapFont fuente;
     private final Texture botonNormal;
     private final Texture botonSeleccionado;
+    private final Texture atlasCartas;
+    private final Map<String, TextureRegion> retratosCampeones;
     private final InputAdapter manejadorEntrada;
     private final List<VistaPartida.Componente> componentes;
     private VistaPartida vistaPartida;
@@ -76,6 +81,14 @@ public class PantallaArena extends ScreenAdapter {
         this.juego = juego;
         this.servicio = servicio;
         vista = new FitViewport(ANCHO_VIRTUAL, ALTO_VIRTUAL);
+        Map<String, MapaSpritesCampeones.Coordenada> mapaSprites =
+                MapaSpritesCampeones.parsear(
+                        Gdx.files.internal("interfaz/campeones.csv").readString("UTF-8"));
+        atlasCartas = new Texture(Gdx.files.internal("docs/Sprites/Cartas.png"));
+        atlasCartas.setFilter(
+                Texture.TextureFilter.Nearest,
+                Texture.TextureFilter.Nearest);
+        retratosCampeones = crearRetratos(mapaSprites);
         formas = new ShapeRenderer();
         lote = new SpriteBatch();
         fuente = FuenteInterfaz.crear(14);
@@ -163,6 +176,7 @@ public class PantallaArena extends ScreenAdapter {
         fuente.dispose();
         botonNormal.dispose();
         botonSeleccionado.dispose();
+        atlasCartas.dispose();
     }
 
     public void actualizarVista() {
@@ -465,14 +479,12 @@ public class PantallaArena extends ScreenAdapter {
         List<Optional<VistaPartida.Campeon>> banco = vistaPartida.obtenerBanco();
         for (int indice = 0; indice < banco.size(); indice++) {
             Optional<VistaPartida.Campeon> campeon = banco.get(indice);
-            int x = POSICION_X_PRIMERA_CARTA_BANCO + indice * ESPACIADO_CARTAS_BANCO + 3;
+            int x = POSICION_X_PRIMERA_CARTA_BANCO + indice * ESPACIADO_CARTAS_BANCO;
             if (campeon.isPresent()) {
                 VistaPartida.Campeon unidad = campeon.get();
-                fuente.setColor(Color.WHITE);
-                dibujarTexto(unidad.abreviatura(), x + 3, 92);
+                dibujarRetrato(unidad, x + 5, 52, ANCHO_CARTA_BANCO - 10, 42);
                 fuente.setColor(Color.GOLD);
-                dibujarTexto(unidad.estrellas() + "★", x + 3, 65);
-                dibujarTexto("PV " + unidad.vidaActual(), x + 3, 45);
+                dibujarTexto(Integer.toString(unidad.costo()), x + 5, 40);
             }
         }
     }
@@ -481,15 +493,50 @@ public class PantallaArena extends ScreenAdapter {
         List<Optional<VistaPartida.Campeon>> ofertas = vistaPartida.obtenerOfertas();
         for (int indice = 0; indice < ofertas.size(); indice++) {
             Optional<VistaPartida.Campeon> campeon = ofertas.get(indice);
-            int x = POSICION_X_TIENDA + indice * ESPACIADO_CARTAS_TIENDA + 3;
+            int x = POSICION_X_TIENDA + indice * ESPACIADO_CARTAS_TIENDA;
             if (campeon.isPresent()) {
                 VistaPartida.Campeon oferta = campeon.get();
-                fuente.setColor(Color.WHITE);
-                dibujarTexto(oferta.abreviatura(), x + 4, 92);
+                dibujarRetrato(oferta, x + 5, 52, ANCHO_CARTA_TIENDA - 10, 42);
                 fuente.setColor(Color.GOLD);
-                dibujarTexto(oferta.costo() + " ORO", x + 4, 42);
+                dibujarTexto(Integer.toString(oferta.costo()), x + 5, 40);
             }
         }
+    }
+
+    private void dibujarRetrato(
+            VistaPartida.Campeon campeon,
+            int x,
+            int y,
+            int ancho,
+            int alto) {
+        TextureRegion retrato = retratosCampeones.get(campeon.nombre());
+        if (retrato == null) {
+            throw new IllegalStateException(
+                    "No hay sprite configurado para el campeón " + campeon.nombre() + ".");
+        }
+        lote.draw(retrato, x, y, ancho, alto);
+    }
+
+    private Map<String, TextureRegion> crearRetratos(
+            Map<String, MapaSpritesCampeones.Coordenada> mapaSprites) {
+        Map<String, TextureRegion> retratos = new HashMap<>();
+        int anchoAtlas = atlasCartas.getWidth();
+        int altoAtlas = atlasCartas.getHeight();
+        for (Map.Entry<String, MapaSpritesCampeones.Coordenada> entrada : mapaSprites.entrySet()) {
+            MapaSpritesCampeones.RectanguloAtlas rectangulo =
+                    MapaSpritesCampeones.obtenerRectangulo(
+                            entrada.getValue(),
+                            anchoAtlas,
+                            altoAtlas);
+            TextureRegion retrato = new TextureRegion(
+                    atlasCartas,
+                    rectangulo.x(),
+                    rectangulo.y(),
+                    rectangulo.ancho(),
+                    rectangulo.alto());
+            retratos.put(entrada.getKey(), retrato);
+        }
+        return Map.copyOf(retratos);
     }
 
     private void dibujarBotonesBarraSuperiorTexto() {

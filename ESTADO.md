@@ -32,20 +32,22 @@ Preparar el proyecto para una futura interfaz gráfica, manteniendo una separaci
 - La música iniciada en Start continúa durante la transición al menú. Desde el menú, Nueva Partida avanza a la selección de componentes y Cargar Partida intenta recuperar la partida guardada.
 - La arena gráfica tiene distribución inicial de tablero, sinergias e inventario a la izquierda, inspector a la derecha y controles en la barra superior. Las cartas de banca y tienda se redujeron a 90 px de alto.
 - Se generó `docs/Sprites/CartasCoordenadas.png` como guía numerada del atlas original `docs/Sprites/Cartas.png`, sin modificar el original. La guía usa coordenadas desde cero: 25 columnas (`0–24`) y 29 filas (`0–28`).
+- Se completó `src/main/resources/interfaz/campeones.csv` con correspondencias para los 33 campeones, en el orden `nombre;fila;columna`. Los nombres coinciden con el catálogo y las coordenadas son únicas y están dentro del atlas.
+- `PantallaArena` carga el mapa de sprites y dibuja el retrato y el costo numérico de cada campeón en banca y tienda. El atlas se libera junto con los demás recursos de la pantalla.
 - El catálogo actual contiene 33 campeones en `src/main/resources/config/campeones.csv`.
 - Se separaron los cuatro íconos de Estrellas Guardianas en `docs/Sprites/EstrellasGuardianas/`. Su limpieza/normalización y la creación de íconos de tipos siguen pendientes.
 
 ## Validación
 
-- `mvn test`: pasó; 426 tests, sin fallos ni errores.
+- `mvn test`: pasó; 429 tests, sin fallos ni errores.
 - `git diff --check`: pasó.
 - Búsqueda en `org.ayed.aplicacion`: no aparecen imports de `org.ayed.persistencia`.
 
 ## Estado
 
-La GUI incluye Start, menú y un prototipo de arena conectado a `ServicioPartida`. La arena aún usa contenido provisional en las cartas: la banca muestra abreviatura, estrellas y PV; la tienda muestra abreviatura y costo con el texto "ORO". El contenido final acordado para ambas es el mismo: arte, costo numérico amarillo y dos íconos de sinergia (`TIPO` y `ESTRELLA_GUARDIANA`), sin abreviatura, PV ni estrellas.
+La GUI incluye Start, menú y un prototipo de arena conectado a `ServicioPartida`. Las cartas de banca y tienda ya muestran arte y costo numérico; faltan los dos íconos de sinergia (`TIPO` y `ESTRELLA_GUARDIANA`) acordados para ambas.
 
-La relación entre campeón y arte será exclusiva de presentación. Se preparará `src/main/resources/interfaz/campeones.csv`, separado de la configuración del juego, con el formato `nombre;fila;columna`. El nombre debe coincidir con `campeones.csv`; las coordenadas identifican la celda en `Cartas.png` siguiendo la guía numerada. `CartasMarcos.png` queda descartado.
+La relación entre campeón y arte es exclusiva de presentación y ya está definida en `src/main/resources/interfaz/campeones.csv`, separado de la configuración del juego. El archivo usa el formato `nombre;fila;columna`; `CartasMarcos.png` queda descartado.
 
 ## Decisión sobre el registro de combate
 
@@ -53,4 +55,4 @@ La relación entre campeón y arte será exclusiva de presentación. Se preparar
 
 ## Próximo paso
 
-Completar el archivo de correspondencias visuales para los 33 campeones usando `docs/Sprites/CartasCoordenadas.png`. Cuando esté disponible, cargar ese mapa en la interfaz y dibujar el arte y los datos acordados en banca y tienda. Normalizar los íconos de Estrellas Guardianas y agregar los de tipos cuando estén listos; después, validar visualmente el recorrido gráfico completo.
+Normalizar los íconos de Estrellas Guardianas, crear los de tipos e incorporarlos a las cartas de banca y tienda. Después, revisar visualmente las correspondencias de los 33 retratos y validar el recorrido gráfico completo.

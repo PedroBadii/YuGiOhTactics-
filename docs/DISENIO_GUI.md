@@ -73,14 +73,14 @@
 * El atlas original `docs/Sprites/Cartas.png` se conserva sin modificar. `docs/Sprites/CartasCoordenadas.png` es solo una guía visual de sus coordenadas.
 * El atlas tiene 25 columnas (`0–24`) y 29 filas (`0–28`), numeradas desde cero, con el origen en la esquina superior izquierda. Las coordenadas se escriben como fila y luego columna.
 * La asociación se guarda en un archivo propio de presentación, separado de `src/main/resources/config/campeones.csv` y del modelo del juego: `src/main/resources/interfaz/campeones.csv`.
-* Formato propuesto, separado por punto y coma; el nombre debe coincidir exactamente con la primera columna de `config/campeones.csv`:
+* El archivo ya contiene los 33 campeones. Los nombres coinciden con la primera columna de `config/campeones.csv`; las coordenadas están dentro del atlas y no se repiten.
 
 ```csv
 nombre;fila;columna
-DragonBebe;0;0
+DragonBebe;0;3
 ```
 
-`0;0` es solo un ejemplo de formato, no una asignación confirmada para `DragonBebe`. `CartasMarcos.png` no se utilizará. Los íconos de Estrellas Guardianas están separados, pero su limpieza/normalización está pendiente; faltan los íconos de `TIPO`.
+`CartasMarcos.png` no se utilizará. `PantallaArena` ya carga este mapa y usa las coordenadas para dibujar los retratos en banca y tienda. Los íconos de Estrellas Guardianas están separados, pero su limpieza/normalización está pendiente; faltan los íconos de `TIPO`.
 
 ### 3 niveles de lectura
 * **Siempre visible (en banca/tienda):** Arte, costo numérico amarillo y los dos íconos de sinergia.
