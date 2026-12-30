@@ -38,9 +38,10 @@ import org.ayed.tft.tienda.OfertaVaciaException;
  * ejecute los mismos casos de uso sin duplicar reglas.
  * <p>
  * La selección de componentes, las operaciones del ejército, el guardado,
- * la carga y el inicio de combate solo se permiten en preparación. Avanzar
- * ciclos solo se permite durante un combate. Las consultas de la partida y
- * del repositorio están disponibles en cualquier etapa; las consultas de
+ * la carga y el inicio de combate solo se permiten en preparación. Las
+ * recompensas se pueden reclamar durante preparación o al completar la partida.
+ * Avanzar ciclos solo se permite durante un combate. Las consultas de la partida
+ * y del repositorio están disponibles en cualquier etapa; las consultas de
  * combate requieren que se haya iniciado uno.
  */
 public class ServicioPartida {
@@ -263,12 +264,21 @@ public class ServicioPartida {
      *
      * @param indice índice del componente elegido como recompensa.
      * @throws FalloAplicacion con código {@code ESTADO_INVALIDO} si no se está
-     *                         en preparación o no hay recompensa pendiente;
+     *                         en preparación ni se completó la partida, o no
+     *                         hay recompensa pendiente;
      *                         con {@code ARGUMENTO_INVALIDO} si el índice no es válido.
      */
     public void reclamarRecompensaDeVictoria(int indice) {
         ejecutarCasoDeUso(() -> {
-            exigirPreparacion();
+            EstadoPartidaAplicacion estado = obtenerEstado();
+            if (estado != EstadoPartidaAplicacion.PREPARACION
+                    && estado != EstadoPartidaAplicacion.COMPLETADA) {
+                throw new FalloAplicacion(
+                        CodigoErrorAplicacion.ESTADO_INVALIDO,
+                        new IllegalStateException(
+                                "La recompensa solo se reclama en preparación "
+                                        + "o al completar la partida."));
+            }
             Componente componente =
                     this.partida.obtenerConfiguracion().obtenerComponentes().obtener(indice);
             this.partida.reclamarRecompensaDeVictoria(componente);
@@ -319,6 +329,21 @@ public class ServicioPartida {
     }
 
     /**
+     * Vende una unidad desplegada en el tablero.
+     *
+     * @param fila fila aliada de la unidad.
+     * @param columna columna de la unidad.
+     * @throws FalloAplicacion si no se está en preparación, la posición es inválida
+     *                         o la unidad no pertenece a la zona aliada.
+     */
+    public void venderDelTablero(int fila, int columna) {
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().venderDelTablero(fila, columna);
+        });
+    }
+
+    /**
      * Despliega una unidad del banco en una casilla aliada.
      *
      * @param indiceBanco índice de la unidad en el banco.
@@ -348,6 +373,45 @@ public class ServicioPartida {
         ejecutarCasoDeUso(() -> {
             exigirPreparacion();
             this.partida.obtenerEjercitoJugador().replegar(fila, columna);
+        });
+    }
+
+    /**
+     * Devuelve una unidad al espacio indicado del banco.
+     *
+     * @param fila fila aliada de la unidad.
+     * @param columna columna de la unidad.
+     * @param indiceBanco espacio libre de destino en el banco.
+     * @throws FalloAplicacion si no se está en preparación o alguna posición es inválida.
+     */
+    public void replegar(int fila, int columna, int indiceBanco) {
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().replegar(fila, columna, indiceBanco);
+        });
+    }
+
+    /**
+     * Mueve una unidad entre casillas de la zona aliada.
+     *
+     * @param filaOrigen fila de origen.
+     * @param columnaOrigen columna de origen.
+     * @param filaDestino fila de destino.
+     * @param columnaDestino columna de destino.
+     * @throws FalloAplicacion si no se está en preparación o el movimiento no es válido.
+     */
+    public void moverEnTablero(
+            int filaOrigen,
+            int columnaOrigen,
+            int filaDestino,
+            int columnaDestino) {
+        ejecutarCasoDeUso(() -> {
+            exigirPreparacion();
+            this.partida.obtenerEjercitoJugador().moverEnTablero(
+                    filaOrigen,
+                    columnaOrigen,
+                    filaDestino,
+                    columnaDestino);
         });
     }
 

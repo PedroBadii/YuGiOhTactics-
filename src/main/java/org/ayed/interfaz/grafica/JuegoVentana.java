@@ -53,6 +53,15 @@ public class JuegoVentana extends Game {
         pantallaMenu.mostrarMensaje(mensaje);
     }
 
+    public void mostrarArena() {
+        pantallaArena = new PantallaArena(this, servicioPartida);
+        cambiarPantalla(pantallaArena);
+    }
+
+    public void mostrarCombate() {
+        cambiarPantalla(new PantallaCombate(this, servicioPartida));
+    }
+
     private void iniciarNuevaPartida() {
         servicioPartida = proveedorServicioPartida.get();
         pantallaArena = new PantallaArena(this, servicioPartida);

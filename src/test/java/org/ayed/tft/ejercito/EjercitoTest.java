@@ -274,6 +274,61 @@ class EjercitoTest {
     }
 
     @Test
+    void Replegar_puede_usar_el_espacio_de_banco_elegido() {
+        ejercito.agregarOro(ORO_DE_SOBRA);
+        tienda.refrescar();
+        ejercito.comprar(0);
+        ejercito.desplegar(0, PRIMERA_FILA_PROPIA, 0);
+
+        ejercito.replegar(PRIMERA_FILA_PROPIA, 0, 4);
+
+        assertNull(ejercito.obtenerDelBanco(0));
+        assertEquals(CAMPEON, ejercito.obtenerDelBanco(4).obtenerNombre());
+        assertNull(ejercito.obtenerDelTablero(PRIMERA_FILA_PROPIA, 0));
+    }
+
+    @Test
+    void Replegar_a_un_espacio_ocupado_conserva_la_unidad_en_el_tablero() {
+        ejercito.agregarOro(ORO_DE_SOBRA);
+        tienda.refrescar();
+        ejercito.comprar(0);
+        ejercito.desplegar(0, PRIMERA_FILA_PROPIA, 0);
+        banco.colocar(garen(), 1);
+
+        assertThrows(
+                EspacioOcupadoException.class,
+                () -> ejercito.replegar(PRIMERA_FILA_PROPIA, 0, 1));
+        assertEquals(
+                CAMPEON,
+                ejercito.obtenerDelTablero(PRIMERA_FILA_PROPIA, 0).obtenerNombre());
+    }
+
+    @Test
+    void Mover_en_tablero_conserva_la_unidad_y_rechaza_la_zona_enemiga() {
+        ejercito.agregarOro(ORO_DE_SOBRA);
+        tienda.refrescar();
+        ejercito.comprar(0);
+        ejercito.desplegar(0, PRIMERA_FILA_PROPIA, 0);
+
+        ejercito.moverEnTablero(
+                PRIMERA_FILA_PROPIA,
+                0,
+                PRIMERA_FILA_PROPIA + 1,
+                1);
+
+        assertNull(ejercito.obtenerDelTablero(PRIMERA_FILA_PROPIA, 0));
+        assertEquals(
+                CAMPEON,
+                ejercito.obtenerDelTablero(PRIMERA_FILA_PROPIA + 1, 1).obtenerNombre());
+        assertThrows(
+                ZonaNoPermitidaException.class,
+                () -> ejercito.moverEnTablero(PRIMERA_FILA_PROPIA + 1, 1, 3, 1));
+        assertEquals(
+                CAMPEON,
+                ejercito.obtenerDelTablero(PRIMERA_FILA_PROPIA + 1, 1).obtenerNombre());
+    }
+
+    @Test
     void Replegar_desde_la_mitad_enemiga_debe_fallar() {
         assertThrows(ZonaNoPermitidaException.class, () -> ejercito.replegar(0, 0));
     }

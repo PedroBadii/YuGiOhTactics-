@@ -58,15 +58,21 @@
 * **Panel derecho (`180 px` ancho, `y: 40–424`):** Inspector de la unidad/carta seleccionada (ficha ampliada + estadísticas completas). El inspector cambia al seleccionar con clic, no al mover el cursor.
 * **Zona inferior (`176 px` alto, `y: 424–600`):**
   * **En Preparación:** **Banca con 9 slots** a la izquierda, en un panel de `530 px`, y **Tienda con 5 slots** a la derecha, en un panel de `270 px`. La banca recibe más ancho para que sus nueve cartas no invadan la tienda.
-  * **En Combate:** La mitad derecha (donde estaba la tienda) pasa a log/cuadro de diálogo de combate en tiempo real.
+  * **En Combate:** Se ocultan los paneles laterales y la zona inferior para ampliar el tablero; no se muestra log de batalla.
 
 ## 3. Contenido por Formato de Carta y Niveles de Lectura
 
 | Formato / Zona | Presentación | Información visible |
 | :--- | :--- | :--- |
 | **Tablero (`42x42 px`)** | Ficha cuadrada | Retrato cuadrado, marco de bando (azul/celeste aliado, rojo/bordó enemigo), ícono de Estrella Guardiana, estrellas (`1★–3★`) y barras de PV/maná. |
-| **Banca (9) y Tienda (5)** | Cartas compactas (`50x90 px` banca, `48x90 px` tienda) | El mismo contenido en ambas zonas: arte, costo numérico en amarillo y dos íconos de sinergia (`TIPO` y `ESTRELLA_GUARDIANA`). Sin abreviatura, texto "ORO", PV ni estrellas; el costo también comunica la rareza al comparar campeones. |
+| **Banca (9) y Tienda (5)** | Composición y medidas finales pendientes. El prototipo actual usa marcos de `54x124 px` en banca y `50x124 px` en tienda, demasiado altos para el arte que muestran. | Arte, ícono de `ESTRELLA_GUARDIANA`, ícono de `TIPO` y costo. No incluir nombre ni abreviatura, PV ni texto "ORO". El tratamiento de las estrellas propias del campeón en banca queda pendiente. |
 | **Inspector (panel derecho)** | Carta/ficha ampliada | Arte ampliado, nombre, `TIPO`, `ESTRELLA_GUARDIANA`, PV, ATK, DEF/rango/cadencia, habilidad y objetos equipados. |
+
+### Decisión pendiente: cartas de banca y tienda
+
+La prioridad visual es el arte; los datos van en una franja compacta, sin nombre del campeón. La estrella guardiana y el tipo se mostrarán con íconos, y el costo debe seguir siendo fácil de leer. No se deben aumentar más los marcos en altura: en el prototipo actual el retrato se dibuja con solo `42 px` de alto dentro de marcos de `124 px`, por lo que queda mucho espacio vacío y el arte no crece.
+
+Para aumentar el arte habrá que replantear el ancho o la cantidad/distribución de cartas visibles, no hacerlas más altas. La composición y las dimensiones definitivas se decidirán al contar con los íconos de tipos. La apariencia de la estrella propia de un campeón en banca (por ejemplo, un cambio de color del borde) queda expresamente diferida y no debe confundirse con el ícono de Estrella Guardiana.
 
 ### Asociación de campeones con el arte
 
@@ -80,16 +86,16 @@ nombre;fila;columna
 DragonBebe;0;3
 ```
 
-`CartasMarcos.png` no se utilizará. `PantallaArena` ya carga este mapa y usa las coordenadas para dibujar los retratos en banca y tienda. Los íconos de Estrellas Guardianas están separados, pero su limpieza/normalización está pendiente; faltan los íconos de `TIPO`.
+`CartasMarcos.png` no se utilizará. `PantallaArena` ya carga este mapa y usa las coordenadas para dibujar los retratos en banca y tienda. Los íconos de Estrellas Guardianas están separados, pero su limpieza/normalización está pendiente. Faltan los íconos de `TIPO`; se incorporarán cuando estén disponibles las imágenes de referencia.
 
 ### 3 niveles de lectura
-* **Siempre visible (en banca/tienda):** Arte, costo numérico amarillo y los dos íconos de sinergia.
+* **Siempre visible (en banca/tienda):** Arte, íconos de Estrella Guardiana y tipo, y costo. No mostrar el nombre ni la abreviatura del campeón.
 * **Al seleccionar con clic (inspector):** Estadísticas base (`PV`, `ATK`, velocidad/rango), sinergias que aporta (`TIPO` y `ESTRELLA_GUARDIANA`), descripción corta de la habilidad y objetos equipados. Mover el cursor no cambia la selección.
 * **Solo en combate (sobre la ficha):** Barra de vida, barra de maná y números flotantes de daño, curación o escudo.
 
 ## 4. Hoja de Ruta de Implementación (4 Hitos)
 
 1. **Hito 1 — Base gráfica y arena (`800x600`):** **Implementado parcialmente:** dependencias de LibGDX, ventana con `FitViewport`, pantallas Start y menú, primera vista de arena con sus zonas, plataforma de `384x384 px`, grilla uniforme de `42x42 px` y selector inicial superpuesto. La arena lee el estado proyectado por `ServicioPartida`; la interacción de preparación y los detalles visuales siguen pendientes.
-2. **Hito 2 — Preparación jugable (con medidas finales):** Dibujar banca (9 slots), tienda (5 slots), sinergias e inspector con las proporciones del diagrama y conectar las acciones con clics separados a `ServicioPartida`. Arrastrar y soltar queda para después.
-3. **Hito 3 — Combate animado y cierre de ronda:** Consumir los eventos estructurados de combate para deslizar fichas entre casillas, lanzar proyectiles/cortes/curaciones sobre el objetivo, actualizar barras de vida/maná, mostrar números flotantes y alimentar el log inferior. Implementar los flujos de victoria y derrota, incluyendo música y selección de recompensa. Los controles de velocidad/pausa y el empate quedan diferidos.
+2. **Hito 2 — Preparación jugable y presentación:** Las acciones de banca y tienda ya están conectadas a `ServicioPartida`. Queda rediseñar la composición de las cartas para priorizar el arte y mostrar ícono de Estrella Guardiana, tipo y costo; definir dimensiones después de contar con los íconos de tipos. No incluir el nombre del campeón. El tratamiento de las estrellas propias de campeones en banca queda diferido. Arrastrar y soltar también queda para después.
+3. **Hito 3 — Combate animado y cierre de ronda:** **Implementado parcialmente:** el combate avanza automáticamente por ciclos, presenta el tablero ampliado con barras de vida/maná y conecta los resultados de victoria/derrota y la selección de recompensa. No se incluye log de batalla. Quedan pendientes las animaciones de movimiento/ataque, proyectiles y curaciones, números flotantes, música y arte de victoria/derrota. Los controles de velocidad/pausa y el empate quedan diferidos.
 4. **Hito 4 — Arte y sonido de *Forbidden Memories*:** Reemplazar contenedores por `NinePatch` de piedra egipcia, tablilla dorada mate con grilla de bajo contraste, tipografía pixelada, retratos PNG, íconos de Estrellas Guardianas y efectos de sonido.

@@ -142,8 +142,11 @@ class ServicioPartidaTest {
                 () -> assertEstadoInvalido(() -> servicio.comprar(0)),
                 () -> assertEstadoInvalido(servicio::refrescarTienda),
                 () -> assertEstadoInvalido(() -> servicio.venderDelBanco(0)),
+                () -> assertEstadoInvalido(() -> servicio.venderDelTablero(4, 0)),
                 () -> assertEstadoInvalido(() -> servicio.desplegar(0, 4, 0)),
                 () -> assertEstadoInvalido(() -> servicio.replegar(4, 0)),
+                () -> assertEstadoInvalido(() -> servicio.replegar(4, 0, 0)),
+                () -> assertEstadoInvalido(() -> servicio.moverEnTablero(4, 0, 4, 1)),
                 () -> assertEstadoInvalido(() -> servicio.combinarObjetos(0, 1)),
                 () -> assertEstadoInvalido(() -> servicio.equiparObjeto(0, 4, 0)),
                 () -> assertEstadoInvalido(() -> servicio.desequiparObjeto(4, 0, 0)),
@@ -188,8 +191,9 @@ class ServicioPartidaTest {
         servicio.refrescarTienda();
         servicio.comprar(0);
         servicio.desplegar(0, 4, 0);
-        servicio.replegar(4, 0);
-        servicio.desplegar(0, 4, 0);
+        servicio.moverEnTablero(4, 0, 5, 0);
+        servicio.replegar(5, 0, 3);
+        servicio.desplegar(3, 4, 0);
 
         ejercito.agregarObjeto(new Componente("Espadon", Estadistica.DANIO, 2));
         ejercito.agregarObjeto(new Componente("Espadon", Estadistica.DANIO, 2));
@@ -204,6 +208,23 @@ class ServicioPartidaTest {
         servicio.replegar(4, 0);
         servicio.venderDelBanco(0);
         assertNull(ejercito.obtenerDelBanco(0));
+    }
+
+    @Test
+    void Vende_una_unidad_del_tablero_a_traves_del_servicio() throws IOException {
+        Partida partida = crearPartida();
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(Path.of("target", "partida-sin-uso.save")));
+        ejercito.agregarOro(100);
+        servicio.refrescarTienda();
+        servicio.comprar(0);
+        servicio.desplegar(0, 4, 0);
+
+        servicio.venderDelTablero(4, 0);
+
+        assertNull(ejercito.obtenerDelTablero(4, 0));
     }
 
     @Test
@@ -348,6 +369,36 @@ class ServicioPartidaTest {
         VistaPartida vistaRecuperada = recuperado.obtenerVistaPartida();
         assertEquals(3, vistaRecuperada.obtenerInventario().size());
         assertEquals(0, vistaRecuperada.obtenerComponentesInicialesRestantes());
+    }
+
+    @Test
+    void Permite_reclamar_la_recompensa_de_la_victoria_final() throws IOException {
+        ConfiguracionJuego configuracion = new CargadorConfiguracion().cargar();
+        Partida partida = new Partida(configuracion, new RNGConSemilla(2), 100);
+        ServicioPartida servicio = new ServicioPartida(
+                partida,
+                new RepositorioPartidasArchivo(Path.of("target", "partida-sin-uso.save")));
+        servicio.elegirComponenteInicial(0);
+        servicio.elegirComponenteInicial(1);
+        Ejercito ejercito = partida.obtenerEjercitoJugador();
+        ejercito.agregarOro(100);
+        servicio.comprar(0);
+        servicio.desplegar(0, 4, 0);
+
+        for (int nivel = 1; nivel <= 10; nivel++) {
+            servicio.iniciarCombate();
+            Campeon aliado = ejercito.obtenerDelTablero(4, 0);
+            partida.obtenerCombateActual().forzarVictoria(aliado);
+            servicio.avanzarCiclo();
+            if (nivel < 10) {
+                servicio.reclamarRecompensaDeVictoria(0);
+            }
+        }
+
+        assertEquals(EstadoPartidaAplicacion.COMPLETADA, servicio.obtenerEstado());
+        assertTrue(servicio.hayRecompensaPendiente());
+        servicio.reclamarRecompensaDeVictoria(0);
+        assertFalse(servicio.hayRecompensaPendiente());
     }
 
     private void prepararCombate(ServicioPartida servicio, Partida partida) {

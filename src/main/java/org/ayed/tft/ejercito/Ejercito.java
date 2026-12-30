@@ -388,6 +388,57 @@ public class Ejercito {
         banco.colocar(campeonReplegado);
     }
 
+    /**
+     * Devuelve al banco una unidad desplegada en la posición indicada.
+     *
+     * @param fila fila aliada del campeón en el tablero.
+     * @param columna columna del campeón en el tablero.
+     * @param indiceBanco posición de destino en el banco; debe estar libre.
+     * @throws PosicionInvalidaException si alguna posición está fuera de rango.
+     * @throws ZonaNoPermitidaException si la unidad no está en la zona aliada.
+     * @throws EspacioOcupadoException si la posición de destino del banco está ocupada.
+     */
+    public void replegar(int fila, int columna, int indiceBanco) {
+        if (!tablero.esPosicionValida(fila, columna)
+                || indiceBanco < 0
+                || indiceBanco >= banco.obtenerCapacidad()) {
+            throw new PosicionInvalidaException();
+        }
+        if (fila < tablero.obtenerPrimeraFilaAliada()) {
+            throw new ZonaNoPermitidaException();
+        }
+        if (banco.obtener(indiceBanco) != null) {
+            throw new EspacioOcupadoException();
+        }
+
+        Campeon campeonReplegado = tablero.quitar(fila, columna);
+        banco.colocar(campeonReplegado, indiceBanco);
+    }
+
+    /**
+     * Mueve una unidad desplegada entre dos casillas aliadas.
+     *
+     * @param filaOrigen fila de la unidad.
+     * @param columnaOrigen columna de la unidad.
+     * @param filaDestino fila de destino.
+     * @param columnaDestino columna de destino.
+     * @throws PosicionInvalidaException si alguna posición es inválida o el origen está vacío.
+     * @throws ZonaNoPermitidaException si el origen o destino no pertenece a la zona aliada.
+     * @throws EspacioOcupadoException si el destino está ocupado.
+     */
+    public void moverEnTablero(int filaOrigen, int columnaOrigen, int filaDestino, int columnaDestino) {
+        boolean origenValido = tablero.esPosicionValida(filaOrigen, columnaOrigen);
+        boolean destinoValido = tablero.esPosicionValida(filaDestino, columnaDestino);
+        if (!origenValido || !destinoValido) {
+            throw new PosicionInvalidaException();
+        }
+        if (filaOrigen < tablero.obtenerPrimeraFilaAliada()
+                || filaDestino < tablero.obtenerPrimeraFilaAliada()) {
+            throw new ZonaNoPermitidaException();
+        }
+        tablero.mover(filaOrigen, columnaOrigen, filaDestino, columnaDestino);
+    }
+
 
     /**
      * Agrega un objeto al inventario del jugador.

@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.ayed.aplicacion.FalloAplicacion;
 import org.ayed.aplicacion.ServicioPartida;
 import org.ayed.aplicacion.VistaPartida;
 
@@ -38,16 +39,31 @@ public class PantallaArena extends ScreenAdapter {
     private static final int POSICION_Y_BARRA_SUPERIOR =
             ALTO_ZONA_INFERIOR + ALTO_ZONA_CENTRAL;
     private static final int ANCHO_ZONA_BANCO = 530;
-    private static final int ANCHO_CARTA_BANCO = 50;
-    private static final int ESPACIADO_CARTAS_BANCO = 56;
+    private static final int ANCHO_CARTA_BANCO = 54;
+    private static final int ESPACIADO_CARTAS_BANCO = 58;
     private static final int POSICION_X_PRIMERA_CARTA_BANCO = 8;
+    private static final int POSICION_X_BOTON_VENDER = 442;
+    private static final int POSICION_Y_BOTON_VENDER = 134;
+    private static final int ANCHO_BOTON_VENDER = 80;
+    private static final int POSICION_X_BOTON_COMBINAR = 18;
+    private static final int POSICION_Y_BOTON_COMBINAR = 302;
+    private static final int ANCHO_BOTON_COMBINAR = 144;
+    private static final int ALTO_BOTON_COMBINAR = 24;
+    private static final int POSICION_Y_PRIMER_OBJETO_INVENTARIO = 282;
+    private static final int ESPACIADO_OBJETOS_INVENTARIO = 18;
+    private static final int CANTIDAD_OBJETOS_INVENTARIO_VISIBLE = 6;
     private static final int POSICION_X_TIENDA = ANCHO_ZONA_BANCO + 10;
-    private static final int ANCHO_CARTA_TIENDA = 48;
+    private static final int ANCHO_CARTA_TIENDA = 50;
     private static final int ESPACIADO_CARTAS_TIENDA = 50;
-    private static final int ALTO_CARTA_INFERIOR = 90;
+    private static final int POSICION_Y_CARTAS_INFERIORES = 18;
+    private static final int ALTO_CARTA_INFERIOR = 124;
+    private static final int POSICION_Y_ARTE_CARTA = 47;
+    private static final int ALTO_ARTE_CARTA = 68;
     private static final int POSICION_X_BOTONES_BARRA = 578;
     private static final int ANCHO_BOTON_BARRA = 70;
     private static final int ESPACIADO_BOTON_BARRA = 74;
+    private static final int INDICE_BOTON_COMBATIR = 1;
+    private static final int INDICE_BOTON_GUARDAR = 2;
     private static final int POSICION_Y_BOTON_BARRA = 563;
     private static final int ANCHO_BOTON_SELECTOR = 420;
     private static final int ALTO_BOTON_SELECTOR = 42;
@@ -71,8 +87,14 @@ public class PantallaArena extends ScreenAdapter {
     private VistaPartida vistaPartida;
     private VistaPartida.Campeon campeonSeleccionado;
     private String identificadorSeleccionado;
+    private String mensajeInterfaz;
+    private float tiempoMensaje;
+    private boolean mensajeEsError;
     private int opcionSeleccionada;
+    private int primerObjetoVisible;
+    private int indiceObjetoCombinacion;
     private boolean selectorComponentesVisible;
+    private boolean modoCombinacionObjetos;
 
     public PantallaArena(JuegoVentana juego, ServicioPartida servicio) {
         if (juego == null || servicio == null) {
@@ -98,13 +120,19 @@ public class PantallaArena extends ScreenAdapter {
         componentes = vistaPartida.obtenerComponentes();
         selectorComponentesVisible = vistaPartida.obtenerComponentesInicialesRestantes() > 0;
         opcionSeleccionada = 0;
+        primerObjetoVisible = 0;
+        indiceObjetoCombinacion = -1;
+        modoCombinacionObjetos = false;
         identificadorSeleccionado = "";
         manejadorEntrada = new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
-                boolean subir = keycode == Input.Keys.UP;
-                boolean bajar = keycode == Input.Keys.DOWN;
+                boolean subir = keycode == Input.Keys.UP || keycode == Input.Keys.LEFT;
+                boolean bajar = keycode == Input.Keys.DOWN || keycode == Input.Keys.RIGHT;
                 boolean confirmar = keycode == Input.Keys.ENTER;
+                boolean cancelar = keycode == Input.Keys.ESCAPE;
+                boolean refrescar = keycode == Input.Keys.D;
+                boolean vender = keycode == Input.Keys.E;
                 boolean manejada = false;
                 if (selectorComponentesVisible) {
                     if (subir) {
@@ -119,6 +147,19 @@ public class PantallaArena extends ScreenAdapter {
                         PantallaArena.this.elegirComponente();
                         manejada = true;
                     }
+                } else if (refrescar) {
+                    PantallaArena.this.refrescarTienda();
+                    manejada = true;
+                } else if (vender) {
+                    PantallaArena.this.venderCampeonSeleccionado();
+                    manejada = true;
+                } else if (cancelar && modoCombinacionObjetos) {
+                    PantallaArena.this.cancelarCombinacionObjetos();
+                    manejada = true;
+                } else if (cancelar && !identificadorSeleccionado.isEmpty()) {
+                    PantallaArena.this.limpiarSeleccion();
+                    PantallaArena.this.limpiarMensaje();
+                    manejada = true;
                 }
                 return manejada;
             }
@@ -126,17 +167,32 @@ public class PantallaArena extends ScreenAdapter {
             @Override
             public boolean touchDown(int x, int y, int pointer, int button) {
                 Vector2 posicion = vista.unproject(new Vector2(x, y));
-                boolean manejado = true;
-                if (selectorComponentesVisible) {
+                boolean manejado = button == Input.Buttons.LEFT;
+                if (manejado && selectorComponentesVisible) {
                     int opcion = buscarOpcionComponente(posicion.x, posicion.y);
                     if (opcion >= 0) {
                         opcionSeleccionada = opcion;
                         PantallaArena.this.elegirComponente();
                     }
-                } else {
+                } else if (manejado) {
                     PantallaArena.this.seleccionarElemento(posicion.x, posicion.y);
                 }
                 return manejado;
+            }
+
+            @Override
+            public boolean scrolled(float amountX, float amountY) {
+                Vector2 posicion = vista.unproject(
+                        new Vector2(Gdx.input.getX(), Gdx.input.getY()));
+                boolean sobreInventario =
+                        posicion.x >= 10
+                                && posicion.x <= ANCHO_PANEL_LATERAL - 10
+                                && posicion.y >= 184
+                                && posicion.y <= POSICION_Y_BOTON_COMBINAR;
+                if (sobreInventario) {
+                    PantallaArena.this.desplazarInventario(amountY);
+                }
+                return sobreInventario;
             }
         };
     }
@@ -153,6 +209,7 @@ public class PantallaArena extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        actualizarMensaje(delta);
         actualizarVista();
         Gdx.gl.glClearColor(0.035f, 0.035f, 0.04f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -161,6 +218,146 @@ public class PantallaArena extends ScreenAdapter {
         dibujarTextos();
         if (selectorComponentesVisible) {
             dibujarSelectorComponentes();
+        }
+    }
+
+    private boolean seleccionarObjetoInventario(float x, float y) {
+        boolean sobreLista =
+                x >= 10
+                        && x <= ANCHO_PANEL_LATERAL - 10
+                        && y >= 184
+                        && y <= POSICION_Y_PRIMER_OBJETO_INVENTARIO + 4;
+        boolean manejado = false;
+        if (sobreLista) {
+            int cantidadVisible = Math.min(
+                    CANTIDAD_OBJETOS_INVENTARIO_VISIBLE,
+                    vistaPartida.obtenerInventario().size() - primerObjetoVisible);
+            for (int indice = 0; indice < cantidadVisible; indice++) {
+                int yObjeto = posicionYObjetoInventario(indice);
+                if (y >= yObjeto - 15 && y <= yObjeto + 3) {
+                    seleccionarObjetoInventario(primerObjetoVisible + indice);
+                    manejado = true;
+                }
+            }
+        }
+        return manejado;
+    }
+
+    private void seleccionarObjetoInventario(int indiceObjeto) {
+        if (modoCombinacionObjetos) {
+            if (indiceObjetoCombinacion < 0) {
+                indiceObjetoCombinacion = indiceObjeto;
+                mostrarMensaje("Elige otro componente para combinar.", false);
+            } else if (indiceObjetoCombinacion == indiceObjeto) {
+                indiceObjetoCombinacion = -1;
+                mostrarMensaje("Selección de combinación cancelada.", false);
+            } else {
+                int primerObjeto = indiceObjetoCombinacion;
+                ejecutarAccionObjetos(
+                        () -> servicio.combinarObjetos(primerObjeto, indiceObjeto),
+                        "Objetos combinados.",
+                        true);
+            }
+        } else if (identificadorSeleccionado.startsWith("TABLERO:")) {
+            int[] posicion = obtenerCoordenadasTableroSeleccionado();
+            ejecutarAccionObjetos(
+                    () -> servicio.equiparObjeto(indiceObjeto, posicion[0], posicion[1]),
+                    "Objeto equipado.",
+                    false);
+        } else {
+            mostrarMensaje(
+                    "Selecciona una unidad aliada desplegada para equipar un objeto.",
+                    true);
+        }
+    }
+
+    private boolean seleccionarObjetoEquipado(float x, float y) {
+        boolean manejado = false;
+        if (campeonSeleccionado != null
+                && identificadorSeleccionado.startsWith("TABLERO:")
+                && x >= 630
+                && x <= ANCHO_VIRTUAL - 8) {
+            int primerY = 500 - 164;
+            List<String> objetosEquipados = campeonSeleccionado.objetos();
+            for (int indice = 0; indice < objetosEquipados.size(); indice++) {
+                int yObjeto = primerY - indice * 17;
+                if (y >= yObjeto - 15 && y <= yObjeto + 3) {
+                    int[] posicion = obtenerCoordenadasTableroSeleccionado();
+                    int indiceObjeto = indice;
+                    ejecutarAccionObjetos(
+                            () -> servicio.desequiparObjeto(
+                                    posicion[0],
+                                    posicion[1],
+                                    indiceObjeto),
+                            "Objeto devuelto al inventario.",
+                            false);
+                    manejado = true;
+                }
+            }
+        }
+        return manejado;
+    }
+
+    private void alternarModoCombinacionObjetos() {
+        modoCombinacionObjetos = !modoCombinacionObjetos;
+        indiceObjetoCombinacion = -1;
+        String mensaje = modoCombinacionObjetos
+                ? "Elige dos componentes del inventario para combinarlos."
+                : "Modo de combinación cancelado.";
+        mostrarMensaje(mensaje, false);
+    }
+
+    private void cancelarCombinacionObjetos() {
+        modoCombinacionObjetos = false;
+        indiceObjetoCombinacion = -1;
+        mostrarMensaje("Modo de combinación cancelado.", false);
+    }
+
+    private void desplazarInventario(float cantidad) {
+        int ultimoPrimerObjeto = Math.max(
+                0,
+                vistaPartida.obtenerInventario().size()
+                        - CANTIDAD_OBJETOS_INVENTARIO_VISIBLE);
+        if (cantidad > 0) {
+            primerObjetoVisible = Math.min(ultimoPrimerObjeto, primerObjetoVisible + 1);
+        } else if (cantidad < 0) {
+            primerObjetoVisible = Math.max(0, primerObjetoVisible - 1);
+        }
+    }
+
+    private int posicionYObjetoInventario(int indiceVisible) {
+        int posicionY = POSICION_Y_PRIMER_OBJETO_INVENTARIO
+                - indiceVisible * ESPACIADO_OBJETOS_INVENTARIO;
+        return posicionY;
+    }
+
+    private void ejecutarAccionObjetos(
+            Runnable accion,
+            String mensajeExito,
+            boolean reiniciarSeleccionCombinacion) {
+        boolean ejecutada = false;
+        try {
+            accion.run();
+            ejecutada = true;
+        } catch (FalloAplicacion fallo) {
+            mostrarMensaje(MensajesArena.paraFallo(fallo.obtenerCodigo()), true);
+        }
+        if (ejecutada) {
+            actualizarVista();
+            actualizarCampeonSeleccionado();
+            if (reiniciarSeleccionCombinacion) {
+                indiceObjetoCombinacion = -1;
+            }
+            mostrarMensaje(mensajeExito, false);
+        }
+    }
+
+    private void actualizarCampeonSeleccionado() {
+        if (identificadorSeleccionado.startsWith("TABLERO:")) {
+            int[] posicion = obtenerCoordenadasTableroSeleccionado();
+            campeonSeleccionado = vistaPartida
+                    .obtenerCampeonEnTablero(posicion[0], posicion[1])
+                    .orElse(null);
         }
     }
 
@@ -183,6 +380,11 @@ public class PantallaArena extends ScreenAdapter {
         vistaPartida = servicio.obtenerVistaPartida();
         selectorComponentesVisible =
                 vistaPartida.obtenerComponentesInicialesRestantes() > 0;
+        int ultimoPrimerObjeto = Math.max(
+                0,
+                vistaPartida.obtenerInventario().size()
+                        - CANTIDAD_OBJETOS_INVENTARIO_VISIBLE);
+        primerObjetoVisible = Math.min(primerObjetoVisible, ultimoPrimerObjeto);
     }
 
     private void dibujarFormas() {
@@ -191,6 +393,7 @@ public class PantallaArena extends ScreenAdapter {
         dibujarPlataformaYTablero();
         dibujarTarjetasInferiores();
         dibujarBotonesBarraSuperior();
+        dibujarControlesObjetos();
         formas.end();
 
         formas.begin(ShapeRenderer.ShapeType.Line);
@@ -308,7 +511,11 @@ public class PantallaArena extends ScreenAdapter {
         for (int indice = 0; indice < banco.size(); indice++) {
             int x = POSICION_X_PRIMERA_CARTA_BANCO
                     + indice * ESPACIADO_CARTAS_BANCO;
-            dibujarMarcoTarjeta(x, 28, ANCHO_CARTA_BANCO, ALTO_CARTA_INFERIOR);
+            dibujarMarcoTarjeta(
+                    x,
+                    POSICION_Y_CARTAS_INFERIORES,
+                    ANCHO_CARTA_BANCO,
+                    ALTO_CARTA_INFERIOR);
         }
     }
 
@@ -316,7 +523,11 @@ public class PantallaArena extends ScreenAdapter {
         List<Optional<VistaPartida.Campeon>> ofertas = vistaPartida.obtenerOfertas();
         for (int indice = 0; indice < ofertas.size(); indice++) {
             int x = POSICION_X_TIENDA + indice * ESPACIADO_CARTAS_TIENDA;
-            dibujarMarcoTarjeta(x, 28, ANCHO_CARTA_TIENDA, ALTO_CARTA_INFERIOR);
+            dibujarMarcoTarjeta(
+                    x,
+                    POSICION_Y_CARTAS_INFERIORES,
+                    ANCHO_CARTA_TIENDA,
+                    ALTO_CARTA_INFERIOR);
         }
     }
 
@@ -326,7 +537,11 @@ public class PantallaArena extends ScreenAdapter {
         formas.setColor(0.42f, 0.34f, 0.19f, 1);
         formas.rect(x + 2, y + 2, ancho - 4, alto - 4);
         formas.setColor(0.12f, 0.12f, 0.12f, 1);
-        formas.rect(x + 5, y + 24, ancho - 10, 42);
+        formas.rect(
+                x + 3,
+                y + POSICION_Y_ARTE_CARTA - 2,
+                ancho - 6,
+                ALTO_ARTE_CARTA + 4);
     }
 
     private void dibujarBotonesBarraSuperior() {
@@ -334,6 +549,35 @@ public class PantallaArena extends ScreenAdapter {
             formas.setColor(0.22f, 0.20f, 0.16f, 1);
             int x = POSICION_X_BOTONES_BARRA + indice * ESPACIADO_BOTON_BARRA;
             formas.rect(x, POSICION_Y_BOTON_BARRA, ANCHO_BOTON_BARRA, 32);
+        }
+        formas.setColor(0.22f, 0.20f, 0.16f, 1);
+        formas.rect(POSICION_X_BOTON_VENDER, POSICION_Y_BOTON_VENDER, ANCHO_BOTON_VENDER, 30);
+    }
+
+    private void dibujarControlesObjetos() {
+        formas.setColor(
+                modoCombinacionObjetos ? 0.38f : 0.22f,
+                modoCombinacionObjetos ? 0.28f : 0.20f,
+                modoCombinacionObjetos ? 0.12f : 0.16f,
+                1);
+        formas.rect(
+                POSICION_X_BOTON_COMBINAR,
+                POSICION_Y_BOTON_COMBINAR,
+                ANCHO_BOTON_COMBINAR,
+                ALTO_BOTON_COMBINAR);
+        List<String> inventario = vistaPartida.obtenerInventario();
+        int cantidadVisible = Math.min(
+                CANTIDAD_OBJETOS_INVENTARIO_VISIBLE,
+                inventario.size() - primerObjetoVisible);
+        for (int indice = 0; indice < cantidadVisible; indice++) {
+            int indiceObjeto = primerObjetoVisible + indice;
+            int y = posicionYObjetoInventario(indice);
+            if (indiceObjeto == indiceObjetoCombinacion) {
+                formas.setColor(0.38f, 0.30f, 0.13f, 1);
+            } else {
+                formas.setColor(0.08f, 0.09f, 0.09f, 1);
+            }
+            formas.rect(12, y - 15, ANCHO_PANEL_LATERAL - 24, 18);
         }
     }
 
@@ -374,11 +618,37 @@ public class PantallaArena extends ScreenAdapter {
         for (int indice = 0; indice < vistaPartida.obtenerBanco().size(); indice++) {
             int x = POSICION_X_PRIMERA_CARTA_BANCO
                     + indice * ESPACIADO_CARTAS_BANCO;
-            formas.rect(x, 28, ANCHO_CARTA_BANCO, ALTO_CARTA_INFERIOR);
+            formas.rect(
+                    x,
+                    POSICION_Y_CARTAS_INFERIORES,
+                    ANCHO_CARTA_BANCO,
+                    ALTO_CARTA_INFERIOR);
+            if (("BANCO:" + indice).equals(identificadorSeleccionado)) {
+                formas.setColor(1, 0.87f, 0.34f, 1);
+                formas.rect(
+                        x + 2,
+                        POSICION_Y_CARTAS_INFERIORES + 2,
+                        ANCHO_CARTA_BANCO - 4,
+                        ALTO_CARTA_INFERIOR - 4);
+                formas.setColor(0.08f, 0.08f, 0.08f, 1);
+            }
         }
         for (int indice = 0; indice < vistaPartida.obtenerOfertas().size(); indice++) {
             int x = POSICION_X_TIENDA + indice * ESPACIADO_CARTAS_TIENDA;
-            formas.rect(x, 28, ANCHO_CARTA_TIENDA, ALTO_CARTA_INFERIOR);
+            formas.rect(
+                    x,
+                    POSICION_Y_CARTAS_INFERIORES,
+                    ANCHO_CARTA_TIENDA,
+                    ALTO_CARTA_INFERIOR);
+            if (("TIENDA:" + indice).equals(identificadorSeleccionado)) {
+                formas.setColor(1, 0.87f, 0.34f, 1);
+                formas.rect(
+                        x + 2,
+                        POSICION_Y_CARTAS_INFERIORES + 2,
+                        ANCHO_CARTA_TIENDA - 4,
+                        ALTO_CARTA_INFERIOR - 4);
+                formas.setColor(0.08f, 0.08f, 0.08f, 1);
+            }
         }
     }
 
@@ -397,6 +667,13 @@ public class PantallaArena extends ScreenAdapter {
         dibujarTexto("INSPECTOR", 636, 535);
         dibujarTexto("BANCA", 18, 158);
         dibujarTexto("TIENDA", POSICION_X_TIENDA + 6, 158);
+        fuente.getData().setScale(0.75f);
+        dibujarTexto("VENDER (E)", POSICION_X_BOTON_VENDER + 5, POSICION_Y_BOTON_VENDER + 19);
+        dibujarTexto(
+                modoCombinacionObjetos ? "CANCELAR COMBINAR" : "MODO COMBINAR",
+                POSICION_X_BOTON_COMBINAR + 7,
+                POSICION_Y_BOTON_COMBINAR + 16);
+        fuente.getData().setScale(1);
         dibujarTexto("ALIADOS", 246, 548);
         dibujarSinergias();
         dibujarInspector();
@@ -404,7 +681,19 @@ public class PantallaArena extends ScreenAdapter {
         dibujarTarjetasBanco();
         dibujarTarjetasTienda();
         dibujarBotonesBarraSuperiorTexto();
+        dibujarMensajeInterfaz();
         lote.end();
+    }
+
+    private void dibujarMensajeInterfaz() {
+        if (mensajeInterfaz != null) {
+            fuente.setColor(mensajeEsError
+                    ? new Color(1, 0.48f, 0.42f, 1)
+                    : new Color(1, 0.87f, 0.34f, 1));
+            GlyphLayout distribucion = new GlyphLayout(fuente, mensajeInterfaz);
+            float x = (ANCHO_VIRTUAL - distribucion.width) / 2;
+            dibujarTexto(mensajeInterfaz, x, 137);
+        }
     }
 
     private void dibujarSinergias() {
@@ -451,9 +740,12 @@ public class PantallaArena extends ScreenAdapter {
                     634,
                     posicionY - 105);
             dibujarTexto("EQUIPADOS", 634, posicionY - 128);
-            int objetoY = posicionY - 146;
+            fuente.getData().setScale(0.75f);
+            dibujarTexto("Clic para devolver", 634, posicionY - 143);
+            fuente.getData().setScale(1);
+            int objetoY = posicionY - 164;
             List<String> objetosEquipados = campeonSeleccionado.objetos();
-            for (int indice = 0; indice < objetosEquipados.size() && indice < 2; indice++) {
+            for (int indice = 0; indice < objetosEquipados.size(); indice++) {
                 dibujarTexto(objetosEquipados.get(indice), 638, objetoY);
                 objetoY -= 17;
             }
@@ -466,12 +758,27 @@ public class PantallaArena extends ScreenAdapter {
 
     private void dibujarInventario() {
         fuente.setColor(0.84f, 0.80f, 0.68f, 1);
-        dibujarTexto("INVENTARIO", 18, 310);
-        int inventarioY = 290;
+        dibujarTexto("INVENTARIO", 18, 340);
         List<String> inventario = vistaPartida.obtenerInventario();
-        for (int indice = 0; indice < inventario.size() && indice < 4; indice++) {
-            dibujarTexto(inventario.get(indice), 22, inventarioY);
-            inventarioY -= 19;
+        int cantidadVisible = Math.min(
+                CANTIDAD_OBJETOS_INVENTARIO_VISIBLE,
+                inventario.size() - primerObjetoVisible);
+        for (int indice = 0; indice < cantidadVisible; indice++) {
+            int indiceObjeto = primerObjetoVisible + indice;
+            fuente.setColor(indiceObjeto == indiceObjetoCombinacion
+                    ? Color.GOLD
+                    : Color.WHITE);
+            String nombreObjeto = inventario.get(indiceObjeto);
+            fuente.getData().setScale(0.72f);
+            dibujarTexto(
+                    nombreObjeto,
+                    16,
+                    posicionYObjetoInventario(indice) - 2);
+            fuente.getData().setScale(1);
+        }
+        if (primerObjetoVisible > 0 || inventario.size() > primerObjetoVisible + cantidadVisible) {
+            fuente.setColor(0.72f, 0.72f, 0.68f, 1);
+            dibujarTexto("Rueda para ver mas", 18, 184);
         }
     }
 
@@ -542,7 +849,7 @@ public class PantallaArena extends ScreenAdapter {
     private void dibujarBotonesBarraSuperiorTexto() {
         fuente.setColor(0.88f, 0.84f, 0.75f, 1);
         fuente.getData().setScale(0.75f);
-        dibujarTextoCentradoEnBoton("REFRESCAR", 0);
+        dibujarTextoCentradoEnBoton("REFRESCAR D", 0);
         dibujarTextoCentradoEnBoton("COMBATIR", 1);
         dibujarTextoCentradoEnBoton("GUARDAR", 2);
         fuente.getData().setScale(1);
@@ -616,8 +923,13 @@ public class PantallaArena extends ScreenAdapter {
     }
 
     private void elegirComponente() {
-        juego.elegirComponenteInicial(opcionSeleccionada);
-        opcionSeleccionada = 0;
+        int componenteElegido = opcionSeleccionada;
+        ejecutarAccion(
+                () -> juego.elegirComponenteInicial(componenteElegido),
+                "Componente elegido.");
+        if (vistaPartida.obtenerComponentesInicialesRestantes() > 0) {
+            opcionSeleccionada = 0;
+        }
     }
 
     private int buscarOpcionComponente(float x, float y) {
@@ -643,20 +955,113 @@ public class PantallaArena extends ScreenAdapter {
     }
 
     private void seleccionarElemento(float x, float y) {
+        boolean dentroDelBotonVender =
+                x >= POSICION_X_BOTON_VENDER
+                        && x < POSICION_X_BOTON_VENDER + ANCHO_BOTON_VENDER
+                        && y >= POSICION_Y_BOTON_VENDER
+                        && y < POSICION_Y_BOTON_VENDER + 30;
+        boolean dentroDelBotonRefrescar =
+                x >= POSICION_X_BOTONES_BARRA
+                        && x < POSICION_X_BOTONES_BARRA + ANCHO_BOTON_BARRA
+                        && y >= POSICION_Y_BOTON_BARRA
+                        && y < POSICION_Y_BOTON_BARRA + 32;
+        boolean dentroDelBotonCombatir =
+                estaDentroDeBotonBarra(x, y, INDICE_BOTON_COMBATIR);
+        boolean dentroDelBotonGuardar =
+                estaDentroDeBotonBarra(x, y, INDICE_BOTON_GUARDAR);
+        boolean dentroDelBotonCombinar =
+                x >= POSICION_X_BOTON_COMBINAR
+                        && x < POSICION_X_BOTON_COMBINAR + ANCHO_BOTON_COMBINAR
+                        && y >= POSICION_Y_BOTON_COMBINAR
+                        && y < POSICION_Y_BOTON_COMBINAR + ALTO_BOTON_COMBINAR;
         boolean dentroDelTablero =
                 x >= POSICION_X_TABLERO
                         && x < POSICION_X_TABLERO + ANCHO_TABLERO
                         && y >= POSICION_Y_TABLERO
                         && y < POSICION_Y_TABLERO + ALTO_TABLERO;
-        if (dentroDelTablero) {
+        if (dentroDelBotonVender) {
+            venderCampeonSeleccionado();
+        } else if (dentroDelBotonRefrescar) {
+            refrescarTienda();
+        } else if (dentroDelBotonCombatir) {
+            iniciarCombate();
+        } else if (dentroDelBotonGuardar) {
+            guardarPartida();
+        } else if (dentroDelBotonCombinar) {
+            alternarModoCombinacionObjetos();
+        } else if (seleccionarObjetoEquipado(x, y)) {
+            // Desequipar se resuelve al hacer clic sobre el objeto del inspector.
+        } else if (seleccionarObjetoInventario(x, y)) {
+            // La selección del inventario ya ejecutó la acción correspondiente.
+        } else if (dentroDelTablero) {
             int columna = (int) ((x - POSICION_X_TABLERO) / TAMANIO_CASILLA);
             int filaVisual = (int) ((y - POSICION_Y_TABLERO) / TAMANIO_CASILLA);
             int filaModelo = CANTIDAD_FILAS - 1 - filaVisual;
-            seleccionarCampeon(
-                    vistaPartida.obtenerCampeonEnTablero(filaModelo, columna),
-                    "TABLERO:" + filaModelo + ":" + columna);
+            seleccionarCasillaTablero(filaModelo, columna);
         } else if (y < ALTO_ZONA_INFERIOR) {
             seleccionarElementoInferior(x);
+        }
+    }
+
+    private boolean estaDentroDeBotonBarra(float x, float y, int indice) {
+        int xBoton = POSICION_X_BOTONES_BARRA + indice * ESPACIADO_BOTON_BARRA;
+        boolean dentro =
+                x >= xBoton
+                        && x < xBoton + ANCHO_BOTON_BARRA
+                        && y >= POSICION_Y_BOTON_BARRA
+                        && y < POSICION_Y_BOTON_BARRA + 32;
+        return dentro;
+    }
+
+    private void guardarPartida() {
+        boolean guardada = false;
+        try {
+            servicio.guardarPartida();
+            guardada = true;
+        } catch (FalloAplicacion fallo) {
+            mostrarMensaje(MensajesArena.paraFallo(fallo.obtenerCodigo()), true);
+        }
+        if (guardada) {
+            mostrarMensaje("Partida guardada.", false);
+        }
+    }
+
+    private void iniciarCombate() {
+        boolean iniciado = false;
+        try {
+            servicio.iniciarCombate();
+            iniciado = true;
+        } catch (FalloAplicacion fallo) {
+            mostrarMensaje(MensajesArena.paraFallo(fallo.obtenerCodigo()), true);
+        }
+        if (iniciado) {
+            juego.mostrarCombate();
+        }
+    }
+
+    private void seleccionarCasillaTablero(int fila, int columna) {
+        String identificadorDestino = "TABLERO:" + fila + ":" + columna;
+        Optional<VistaPartida.Campeon> campeon =
+                vistaPartida.obtenerCampeonEnTablero(fila, columna);
+        if (identificadorSeleccionado.isEmpty()
+                || identificadorSeleccionado.equals(identificadorDestino)) {
+            seleccionarCampeon(campeon, identificadorDestino);
+        } else if (identificadorSeleccionado.startsWith("BANCO:")) {
+            int indiceBanco = obtenerIndiceBancoSeleccionado();
+            ejecutarAccion(
+                    () -> servicio.desplegar(indiceBanco, fila, columna),
+                    "Unidad desplegada.");
+        } else if (identificadorSeleccionado.startsWith("TABLERO:")) {
+            int[] origen = obtenerCoordenadasTableroSeleccionado();
+            ejecutarAccion(
+                    () -> servicio.moverEnTablero(
+                            origen[0],
+                            origen[1],
+                            fila,
+                            columna),
+                    "Unidad movida.");
+        } else {
+            seleccionarCampeon(campeon, identificadorDestino);
         }
     }
 
@@ -667,25 +1072,130 @@ public class PantallaArena extends ScreenAdapter {
                     / ESPACIADO_CARTAS_BANCO);
             List<Optional<VistaPartida.Campeon>> banco = vistaPartida.obtenerBanco();
             if (indice >= 0 && indice < banco.size()) {
-                seleccionarCampeon(banco.get(indice), "BANCO:" + indice);
+                seleccionarPosicionBanco(indice, banco.get(indice));
             }
         } else {
             int indice = (int) ((x - POSICION_X_TIENDA) / ESPACIADO_CARTAS_TIENDA);
             List<Optional<VistaPartida.Campeon>> ofertas = vistaPartida.obtenerOfertas();
             if (indice >= 0 && indice < ofertas.size()) {
-                seleccionarCampeon(ofertas.get(indice), "TIENDA:" + indice);
+                Optional<VistaPartida.Campeon> oferta = ofertas.get(indice);
+                if (oferta.isPresent()) {
+                    ejecutarAccion(
+                            () -> servicio.comprar(indice),
+                            "Unidad comprada.");
+                } else {
+                    seleccionarCampeon(oferta, "TIENDA:" + indice);
+                }
             }
         }
+    }
+
+    private void seleccionarPosicionBanco(
+            int indice,
+            Optional<VistaPartida.Campeon> campeon) {
+        String identificadorDestino = "BANCO:" + indice;
+        if (identificadorSeleccionado.startsWith("TABLERO:")) {
+            int[] origen = obtenerCoordenadasTableroSeleccionado();
+            ejecutarAccion(
+                    () -> servicio.replegar(origen[0], origen[1], indice),
+                    "Unidad replegada.");
+        } else {
+            seleccionarCampeon(campeon, identificadorDestino);
+        }
+    }
+
+    private void refrescarTienda() {
+        ejecutarAccion(servicio::refrescarTienda, "Tienda actualizada.");
+    }
+
+    private void venderCampeonSeleccionado() {
+        if (identificadorSeleccionado.startsWith("BANCO:")) {
+            int indiceBanco = obtenerIndiceBancoSeleccionado();
+            ejecutarAccion(
+                    () -> servicio.venderDelBanco(indiceBanco),
+                    "Unidad vendida.");
+        } else if (identificadorSeleccionado.startsWith("TABLERO:")) {
+            int[] posicion = obtenerCoordenadasTableroSeleccionado();
+            ejecutarAccion(
+                    () -> servicio.venderDelTablero(posicion[0], posicion[1]),
+                    "Unidad vendida.");
+        } else {
+            mostrarMensaje(
+                    "Selecciona un campeón de la banca o del tablero para vender.",
+                    true);
+        }
+    }
+
+    private int obtenerIndiceBancoSeleccionado() {
+        int indice = Integer.parseInt(
+                identificadorSeleccionado.substring("BANCO:".length()));
+        return indice;
+    }
+
+    private int[] obtenerCoordenadasTableroSeleccionado() {
+        String[] partes = identificadorSeleccionado.split(":");
+        int[] coordenadas = {
+                Integer.parseInt(partes[1]),
+                Integer.parseInt(partes[2])
+        };
+        return coordenadas;
     }
 
     private void seleccionarCampeon(
             Optional<VistaPartida.Campeon> campeon, String identificador) {
         if (campeon.isPresent()) {
-            campeonSeleccionado = campeon.get();
-            identificadorSeleccionado = identificador;
-        } else {
+            if (identificador.equals(identificadorSeleccionado)) {
+                limpiarSeleccion();
+                limpiarMensaje();
+            } else {
+                campeonSeleccionado = campeon.get();
+                identificadorSeleccionado = identificador;
+                mostrarMensaje("Seleccionado: " + campeonSeleccionado.nombre() + ".", false);
+            }
+        } else if (identificadorSeleccionado.isEmpty()) {
             campeonSeleccionado = null;
-            identificadorSeleccionado = "";
+        } else {
+            mostrarMensaje("Origen seleccionado; elige un destino o pulsa Esc para cancelar.", false);
+        }
+    }
+
+    private void ejecutarAccion(Runnable accion, String mensajeExito) {
+        boolean ejecutada = false;
+        try {
+            accion.run();
+            ejecutada = true;
+        } catch (FalloAplicacion fallo) {
+            mostrarMensaje(MensajesArena.paraFallo(fallo.obtenerCodigo()), true);
+        }
+        if (ejecutada) {
+            actualizarVista();
+            limpiarSeleccion();
+            mostrarMensaje(mensajeExito, false);
+        }
+    }
+
+    private void limpiarSeleccion() {
+        campeonSeleccionado = null;
+        identificadorSeleccionado = "";
+    }
+
+    private void mostrarMensaje(String mensaje, boolean esError) {
+        mensajeInterfaz = mensaje;
+        tiempoMensaje = 3;
+        mensajeEsError = esError;
+    }
+
+    private void limpiarMensaje() {
+        mensajeInterfaz = null;
+        tiempoMensaje = 0;
+    }
+
+    private void actualizarMensaje(float delta) {
+        if (mensajeInterfaz != null) {
+            tiempoMensaje = Math.max(0, tiempoMensaje - delta);
+            if (tiempoMensaje == 0) {
+                limpiarMensaje();
+            }
         }
     }
 }
